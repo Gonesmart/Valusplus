@@ -1,0 +1,306 @@
+<x-layouts.admin title="Settings">
+    <div class="mx-auto max-w-2xl">
+        <x-admin.page-header title="Settings" subtitle="Pricing controls · replaces the tinker commands, effective on next request">
+            <x-slot:icon><x-icon.cog class="h-5 w-5" /></x-slot:icon>
+        </x-admin.page-header>
+
+        <form method="POST" action="{{ route('admin.settings.update') }}" class="space-y-6">
+            @csrf
+            @method('PUT')
+
+            <!-- Exchange rate -->
+            <div class="accent-card fade-in">
+                <h2 class="text-base font-semibold text-slate-900">USD → NGN Exchange Rate</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Wallets are held in USD; customers pay in NGN. The effective rate is
+                    <span class="font-semibold text-slate-700">rate × (1 + buffer%)</span> — the buffer is your FX margin.
+                </p>
+
+                <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="usd_ngn_rate" class="field-label">Base rate (₦ per $1)</label>
+                        <input id="usd_ngn_rate" type="number" step="0.01" name="usd_ngn_rate"
+                               value="{{ old('usd_ngn_rate', $usdNgnRate) }}" class="field-input">
+                        @error('usd_ngn_rate') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="usd_ngn_buffer_percent" class="field-label">Buffer (%)</label>
+                        <input id="usd_ngn_buffer_percent" type="number" step="0.01" name="usd_ngn_buffer_percent"
+                               value="{{ old('usd_ngn_buffer_percent', $buffer) }}" class="field-input">
+                        @error('usd_ngn_buffer_percent') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <div class="mt-4 flex items-center gap-2 rounded-[var(--radius-control)] px-4 py-3 text-sm" style="background-color: var(--zone-accent-soft); color: var(--zone-accent);">
+                    <x-icon.chart class="h-4 w-4 shrink-0" />
+                    Current cached effective rate: <strong>₦{{ number_format($effectiveRate, 2) }}</strong> per $1
+                </div>
+            </div>
+
+            <!-- Markup -->
+            <div class="accent-card fade-in">
+                <h2 class="text-base font-semibold text-slate-900">Default Markup</h2>
+                <p class="mt-1 text-sm text-slate-500">Applied to every service's provider cost, unless a per-service override is set.</p>
+                <div class="mt-4 max-w-xs">
+                    <label for="default_markup_percentage" class="field-label">Global markup (%)</label>
+                    <input id="default_markup_percentage" type="number" step="0.01" name="default_markup_percentage"
+                           value="{{ old('default_markup_percentage', $markup) }}" class="field-input">
+                    @error('default_markup_percentage') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <!-- Max-price buffer (Daisy/Hero surge-price guard) -->
+            <div class="accent-card fade-in">
+                <h2 class="text-base font-semibold text-slate-900">Provider Max-Price Buffer</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Daisy and Hero surge-price and require a max_price ceiling on every rent call. We send
+                    <span class="font-semibold text-slate-700">our synced cost × (1 + this%)</span> — too low and normal
+                    price drift fails rentals as "unavailable"; too high and a real surge could go through.
+                </p>
+                <div class="mt-4 max-w-xs">
+                    <label for="provider_max_price_buffer_percent" class="field-label">Buffer (%)</label>
+                    <input id="provider_max_price_buffer_percent" type="number" step="0.01" name="provider_max_price_buffer_percent"
+                           value="{{ old('provider_max_price_buffer_percent', $maxPriceBuffer) }}" class="field-input">
+                    @error('provider_max_price_buffer_percent') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <!-- Provider API keys (encrypted, write-only) -->
+            <div class="accent-card fade-in">
+                <h2 class="text-base font-semibold text-slate-900">Provider API Keys</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Stored <span class="font-semibold text-slate-700">encrypted at rest</span>. The saved key is never
+                    shown again — only a masked hint. Leave a field blank to keep the current key; paste a new key to replace it.
+                </p>
+
+                <div class="mt-4 space-y-4">
+                    <div>
+                        <label for="smspool_api_key" class="field-label">SMSPool API key</label>
+                        <input id="smspool_api_key" type="password" name="smspool_api_key" value=""
+                               autocomplete="off" autocorrect="off" spellcheck="false"
+                               placeholder="{{ $smspoolKeyHint ? 'Current: '.$smspoolKeyHint.' — paste to replace' : 'Not set — paste key' }}"
+                               class="field-input">
+                        <p class="mt-1 text-xs text-slate-400">
+                            @if ($smspoolKeyHint)
+                                Current key: <span class="font-mono">{{ $smspoolKeyHint }}</span>
+                            @else
+                                No key stored — using the <span class="font-mono">.env</span> fallback.
+                            @endif
+                        </p>
+                        @error('smspool_api_key') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="getatext_api_key" class="field-label">Get A Text API key</label>
+                        <input id="getatext_api_key" type="password" name="getatext_api_key" value=""
+                               autocomplete="off" autocorrect="off" spellcheck="false"
+                               placeholder="{{ $getatextKeyHint ? 'Current: '.$getatextKeyHint.' — paste to replace' : 'Not set — paste key' }}"
+                               class="field-input">
+                        <p class="mt-1 text-xs text-slate-400">
+                            @if ($getatextKeyHint)
+                                Current key: <span class="font-mono">{{ $getatextKeyHint }}</span>
+                            @else
+                                No key stored — using the <span class="font-mono">.env</span> fallback.
+                            @endif
+                        </p>
+                        @error('getatext_api_key') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="daisy_api_key" class="field-label">Daisy API key</label>
+                        <input id="daisy_api_key" type="password" name="daisy_api_key" value=""
+                               autocomplete="off" autocorrect="off" spellcheck="false"
+                               placeholder="{{ $daisyKeyHint ? 'Current: '.$daisyKeyHint.' — paste to replace' : 'Not set — paste key' }}"
+                               class="field-input">
+                        <p class="mt-1 text-xs text-slate-400">
+                            @if ($daisyKeyHint)
+                                Current key: <span class="font-mono">{{ $daisyKeyHint }}</span>
+                            @else
+                                No key stored — using the <span class="font-mono">.env</span> fallback.
+                            @endif
+                        </p>
+                        @error('daisy_api_key') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="hero_api_key" class="field-label">Hero API key</label>
+                        <input id="hero_api_key" type="password" name="hero_api_key" value=""
+                               autocomplete="off" autocorrect="off" spellcheck="false"
+                               placeholder="{{ $heroKeyHint ? 'Current: '.$heroKeyHint.' — paste to replace' : 'Not set — paste key' }}"
+                               class="field-input">
+                        <p class="mt-1 text-xs text-slate-400">
+                            @if ($heroKeyHint)
+                                Current key: <span class="font-mono">{{ $heroKeyHint }}</span>
+                            @else
+                                No key stored — using the <span class="font-mono">.env</span> fallback.
+                            @endif
+                        </p>
+                        @error('hero_api_key') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Gateway Keys (encrypted, write-only) -->
+            <div class="accent-card fade-in">
+                <h2 class="text-base font-semibold text-slate-900">Payment Gateway Keys</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Stored <span class="font-semibold text-slate-700">encrypted at rest</span>, same as the provider
+                    keys above. The saved key is never shown again — only a masked hint. Leave a field blank to keep
+                    the current key. "Test connection" is read-only — it never creates an order or a payment.
+                </p>
+
+                <div class="mt-4 space-y-6">
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-700">TransactPay</h3>
+                        <div class="mt-3 space-y-4">
+                            <div>
+                                <label for="transactpay_public_key" class="field-label">Public key</label>
+                                <input id="transactpay_public_key" type="password" name="transactpay_public_key" value=""
+                                       autocomplete="off" autocorrect="off" spellcheck="false"
+                                       placeholder="{{ $transactpayPublicKeyHint ? 'Current: '.$transactpayPublicKeyHint.' — paste to replace' : 'Not set — paste key' }}"
+                                       class="field-input">
+                                <p class="mt-1 text-xs text-slate-400">
+                                    @if ($transactpayPublicKeyHint)
+                                        Current key: <span class="font-mono">{{ $transactpayPublicKeyHint }}</span>
+                                    @else
+                                        No key stored — using the <span class="font-mono">.env</span> fallback.
+                                    @endif
+                                </p>
+                                @error('transactpay_public_key') <p class="field-error">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div>
+                                <label for="transactpay_secret_key" class="field-label">Secret key</label>
+                                <input id="transactpay_secret_key" type="password" name="transactpay_secret_key" value=""
+                                       autocomplete="off" autocorrect="off" spellcheck="false"
+                                       placeholder="{{ $transactpaySecretKeyHint ? 'Current: '.$transactpaySecretKeyHint.' — paste to replace' : 'Not set — paste key' }}"
+                                       class="field-input">
+                                <p class="mt-1 text-xs text-slate-400">
+                                    @if ($transactpaySecretKeyHint)
+                                        Current key: <span class="font-mono">{{ $transactpaySecretKeyHint }}</span>
+                                    @else
+                                        No key stored — using the <span class="font-mono">.env</span> fallback.
+                                    @endif
+                                </p>
+                                @error('transactpay_secret_key') <p class="field-error">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div>
+                                <label for="transactpay_encryption_key" class="field-label">Encryption key</label>
+                                <input id="transactpay_encryption_key" type="password" name="transactpay_encryption_key" value=""
+                                       autocomplete="off" autocorrect="off" spellcheck="false"
+                                       placeholder="{{ $transactpayEncryptionKeyHint ? 'Current: '.$transactpayEncryptionKeyHint.' — paste to replace' : 'Not set — paste key' }}"
+                                       class="field-input">
+                                <p class="mt-1 flex items-start gap-1.5 text-xs text-amber-600">
+                                    <x-icon.chart class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                    Change this in lockstep with the TransactPay dashboard — an out-of-sync
+                                    encryption key breaks order creation for live payments.
+                                </p>
+                                <p class="mt-1 text-xs text-slate-400">
+                                    @if ($transactpayEncryptionKeyHint)
+                                        Current key: <span class="font-mono">{{ $transactpayEncryptionKeyHint }}</span>
+                                    @else
+                                        No key stored — using the <span class="font-mono">.env</span> fallback.
+                                    @endif
+                                </p>
+                                @error('transactpay_encryption_key') <p class="field-error">{{ $message }}</p> @enderror
+                            </div>
+
+                            <button type="submit" form="test-transactpay-connection" class="btn-secondary">Test connection</button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100"></div>
+
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-700">NOWPayments</h3>
+                        <div class="mt-3 space-y-4">
+                            <div>
+                                <label for="nowpayments_api_key" class="field-label">API key</label>
+                                <input id="nowpayments_api_key" type="password" name="nowpayments_api_key" value=""
+                                       autocomplete="off" autocorrect="off" spellcheck="false"
+                                       placeholder="{{ $nowpaymentsApiKeyHint ? 'Current: '.$nowpaymentsApiKeyHint.' — paste to replace' : 'Not set — paste key' }}"
+                                       class="field-input">
+                                <p class="mt-1 text-xs text-slate-400">
+                                    @if ($nowpaymentsApiKeyHint)
+                                        Current key: <span class="font-mono">{{ $nowpaymentsApiKeyHint }}</span>
+                                    @else
+                                        No key stored — using the <span class="font-mono">.env</span> fallback.
+                                    @endif
+                                </p>
+                                @error('nowpayments_api_key') <p class="field-error">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div>
+                                <label for="nowpayments_ipn_secret" class="field-label">IPN secret</label>
+                                <input id="nowpayments_ipn_secret" type="password" name="nowpayments_ipn_secret" value=""
+                                       autocomplete="off" autocorrect="off" spellcheck="false"
+                                       placeholder="{{ $nowpaymentsIpnSecretHint ? 'Current: '.$nowpaymentsIpnSecretHint.' — paste to replace' : 'Not set — paste key' }}"
+                                       class="field-input">
+                                <p class="mt-1 flex items-start gap-1.5 text-xs text-amber-600">
+                                    <x-icon.chart class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                    Change this in lockstep with the NOWPayments dashboard's IPN settings — an
+                                    out-of-sync secret breaks webhook signature verification for live payments.
+                                </p>
+                                <p class="mt-1 text-xs text-slate-400">
+                                    @if ($nowpaymentsIpnSecretHint)
+                                        Current key: <span class="font-mono">{{ $nowpaymentsIpnSecretHint }}</span>
+                                    @else
+                                        No key stored — using the <span class="font-mono">.env</span> fallback.
+                                    @endif
+                                </p>
+                                @error('nowpayments_ipn_secret') <p class="field-error">{{ $message }}</p> @enderror
+                            </div>
+
+                            <button type="submit" form="test-nowpayments-connection" class="btn-secondary">Test connection</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Webhook URLs (not secret — copyable) -->
+            <div class="accent-card fade-in">
+                <h2 class="text-base font-semibold text-slate-900">Webhook URLs</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Register these in each provider's dashboard so status updates reach us. Every webhook is
+                    re-verified server-side before anything changes — the URL is not a secret.
+                </p>
+                <dl class="mt-4 space-y-3">
+                    @foreach ($webhookUrls as $hook)
+                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-slate-100 px-4 py-3">
+                            <dt class="text-sm font-medium text-slate-700">{{ $hook['label'] }}</dt>
+                            <dd class="min-w-0">
+                                <x-copyable :value="$hook['url']" text-class="font-mono text-xs text-slate-600" label="Copy webhook URL" />
+                            </dd>
+                        </div>
+                    @endforeach
+                </dl>
+            </div>
+
+            <!-- Site -->
+            <div class="accent-card fade-in">
+                <h2 class="text-base font-semibold text-slate-900">General</h2>
+                <div class="mt-4 max-w-md">
+                    <label for="site_name" class="field-label">Site name</label>
+                    <input id="site_name" type="text" name="site_name" value="{{ old('site_name', $siteName) }}" class="field-input">
+                    @error('site_name') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" class="btn-primary">Save settings</button>
+            </div>
+        </form>
+
+        {{-- Standalone (not nested in the form above — HTML forbids nested
+             forms). Each "Test connection" button above targets one of these
+             via its form="..." attribute. Read-only: never creates an order
+             or a payment. --}}
+        <form id="test-transactpay-connection" method="POST" action="{{ route('admin.settings.test-connection.transactpay') }}" class="hidden">
+            @csrf
+        </form>
+        <form id="test-nowpayments-connection" method="POST" action="{{ route('admin.settings.test-connection.nowpayments') }}" class="hidden">
+            @csrf
+        </form>
+    </div>
+</x-layouts.admin>

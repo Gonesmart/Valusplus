@@ -1,0 +1,110 @@
+<?php
+
+use App\Http\Controllers\AnnouncementDismissalController;
+use App\Http\Controllers\CryptoDepositController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DepositController;
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\WalletController;
+use App\Http\Controllers\Webhooks\NowPaymentsWebhookController;
+use App\Http\Controllers\Webhooks\ProviderWebhookController;
+use App\Http\Controllers\Webhooks\TransactPayWebhookController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+// Server-to-server payment webhook — no auth, no CSRF (see bootstrap/app.php).
+// Authenticity is enforced by re-verifying every event against TransactPay.
+Route::post('/webhooks/transactpay', TransactPayWebhookController::class)->name('webhooks.transactpay');
+
+// NOWPayments IPN — deliberately inert pending increment 4 (see the
+// controller's docblock). Never credits; logs only.
+Route::post('/webhooks/nowpayments', NowPaymentsWebhookController::class)->name('webhooks.nowpayments');
+
+// Provider status webhooks — same trust model: logged + re-verified server-side
+// (OrderService::checkOrderStatus) before any order/money state changes.
+Route::post('/webhooks/smspool', [ProviderWebhookController::class, 'smspool'])->name('webhooks.smspool');
+Route::post('/webhooks/getatext', [ProviderWebhookController::class, 'getatext'])->name('webhooks.getatext');
+Route::post('/webhooks/daisy', [ProviderWebhookController::class, 'daisy'])->name('webhooks.daisy');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/recent-orders', [DashboardController::class, 'recentOrders'])->name('dashboard.recent-orders');
+    Route::get('/dashboard/countries/{country}/services', [DashboardController::class, 'servicesForCountry'])->name('dashboard.country-services');
+
+    Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::get('/orders/{order}/status', [OrderController::class, 'status'])->name('orders.status');
+    Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+
+    Route::post('/favorites/toggle', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
+
+    Route::post('/announcement/dismiss', [AnnouncementDismissalController::class, 'store'])->name('announcement.dismiss');
+
+    Route::get('/deposits', [DepositController::class, 'index'])->name('deposits.index');
+    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
+
+    Route::get('/wallet', [WalletController::class, 'index'])->name('wallet.index');
+    Route::post('/wallet/deposit', [WalletController::class, 'deposit'])->name('wallet.deposit');
+    Route::get('/wallet/transfer/{deposit}', [WalletController::class, 'transfer'])->name('wallet.transfer');
+    Route::get('/wallet/transfer/{deposit}/status', [WalletController::class, 'transferStatus'])->name('wallet.transfer.status');
+    Route::get('/wallet/callback', [WalletController::class, 'callback'])->name('wallet.callback');
+
+    // "Pay with crypto" — never the gateway name to the customer. Gated
+    // entirely off by EnsureCryptoDepositsAreEnabled until increment 4's IPN
+    // crediting path exists (see that middleware's docblock).
+    Route::middleware('crypto-deposits-enabled')->prefix('wallet/crypto')->name('wallet.crypto.')->group(function () {
+        Route::get('/', [CryptoDepositController::class, 'pickCoin'])->name('coin');
+        Route::post('/', [CryptoDepositController::class, 'selectCoin'])->name('coin.select');
+        Route::get('/{currency}/amount', [CryptoDepositController::class, 'amount'])->name('amount');
+        Route::post('/{currency}/amount', [CryptoDepositController::class, 'storeAmount'])->name('amount.store');
+        Route::get('/{deposit}/pay', [CryptoDepositController::class, 'pay'])->name('pay');
+    });
+});
+
+// Admin — gated to role=admin only. This is the one area where real provider
+// names (SMSPool / Get A Text) are shown, via Provider::adminLabel().
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
+    Route::post('/settings/test-connection/transactpay', [\App\Http\Controllers\Admin\SettingController::class, 'testTransactPay'])->name('settings.test-connection.transactpay');
+    Route::post('/settings/test-connection/nowpayments', [\App\Http\Controllers\Admin\SettingController::class, 'testNowPayments'])->name('settings.test-connection.nowpayments');
+
+    Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/{provider}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])->name('reports.show');
+    Route::get('/analytics', [\App\Http\Controllers\Admin\AnalyticsController::class, 'index'])->name('analytics.index');
+
+    Route::get('/rentals', [\App\Http\Controllers\Admin\RentalController::class, 'index'])->name('rentals.index');
+    Route::post('/rentals/{order}/cancel', [\App\Http\Controllers\Admin\RentalController::class, 'cancel'])->name('rentals.cancel');
+
+    Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'show'])->name('users.show');
+    Route::post('/users/{user}/adjust', [\App\Http\Controllers\Admin\UserController::class, 'adjustBalance'])->name('users.adjust');
+
+    Route::get('/services', [\App\Http\Controllers\Admin\ServiceController::class, 'index'])->name('services.index');
+    Route::post('/services/bulk/confirm', [\App\Http\Controllers\Admin\ServiceController::class, 'bulkConfirm'])->name('services.bulk.confirm');
+    Route::post('/services/bulk/apply', [\App\Http\Controllers\Admin\ServiceController::class, 'bulkApply'])->name('services.bulk.apply');
+    Route::get('/services/{service}/edit', [\App\Http\Controllers\Admin\ServiceController::class, 'edit'])->name('services.edit');
+    Route::put('/services/{service}', [\App\Http\Controllers\Admin\ServiceController::class, 'update'])->name('services.update');
+
+    Route::get('/deposits', [\App\Http\Controllers\Admin\DepositController::class, 'index'])->name('deposits.index');
+    Route::post('/deposits/bulk/confirm', [\App\Http\Controllers\Admin\DepositController::class, 'bulkConfirm'])->name('deposits.bulk.confirm');
+    Route::post('/deposits/bulk/apply', [\App\Http\Controllers\Admin\DepositController::class, 'bulkApply'])->name('deposits.bulk.apply');
+    Route::post('/deposits/{deposit}/verify', [\App\Http\Controllers\Admin\DepositController::class, 'verify'])->name('deposits.verify');
+
+    Route::get('/transactions', [\App\Http\Controllers\Admin\TransactionController::class, 'index'])->name('transactions.index');
+
+    Route::get('/announcement', [\App\Http\Controllers\Admin\AnnouncementController::class, 'edit'])->name('announcement.edit');
+    Route::put('/announcement', [\App\Http\Controllers\Admin\AnnouncementController::class, 'update'])->name('announcement.update');
+});
+
+require __DIR__.'/auth.php';

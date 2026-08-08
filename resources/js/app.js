@@ -1,0 +1,450 @@
+// Copy-to-clipboard: Clipboard API with an execCommand fallback for
+// older / non-secure (plain-http, non-localhost) contexts and iOS Safari.
+function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        // iOS Safari needs a selectable range rather than just .select()
+        const range = document.createRange();
+        range.selectNodeContents(ta);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try {
+            ok = document.execCommand('copy');
+        } catch (e) {
+            ok = false;
+        }
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error('Copy command failed'));
+    });
+}
+
+document.querySelectorAll('[data-copy]').forEach((el) => {
+    el.addEventListener('click', () => {
+        const text = el.dataset.copy;
+        copyToClipboard(text).then(() => {
+            const container = el.closest('[data-copyable]');
+            if (!container) return;
+            const idle = container.querySelector('.copy-idle');
+            const done = container.querySelector('.copy-done');
+            const toast = container.querySelector('.copy-toast');
+            idle?.classList.add('hidden');
+            done?.classList.remove('hidden');
+            toast?.classList.remove('hidden');
+            setTimeout(() => {
+                idle?.classList.remove('hidden');
+                done?.classList.add('hidden');
+                toast?.classList.add('hidden');
+            }, 2000);
+        }).catch(() => {});
+    });
+});
+
+// Bank-transfer instructions: poll for confirmation, redirect when credited
+const transferRoot = document.querySelector('[data-transfer-poll]');
+if (transferRoot) {
+    const statusUrl = transferRoot.dataset.transferPoll;
+    const doneUrl = transferRoot.dataset.doneUrl;
+    const label = document.querySelector('[data-transfer-status-label]');
+    const transferTimer = setInterval(() => {
+        fetch(statusUrl, { headers: { Accept: 'application/json' } })
+            .then((res) => res.json())
+            .then((data) => {
+                if (data.status === 'completed') {
+                    clearInterval(transferTimer);
+                    if (label) label.textContent = 'Payment received! Redirecting…';
+                    window.location.href = doneUrl;
+                } else if (data.status === 'failed') {
+                    clearInterval(transferTimer);
+                    if (label) label.textContent = 'This payment failed. Please start a new deposit.';
+                }
+            })
+            .catch(() => {});
+    }, 5000);
+}
+
+// Fund Wallet: quick-amount preset buttons fill the amount input
+const depositAmountInput = document.querySelector('[data-deposit-amount]');
+document.querySelectorAll('[data-preset-amount]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        if (depositAmountInput) depositAmountInput.value = btn.dataset.presetAmount;
+    });
+});
+
+// Dashboard shell: mobile sidebar toggle
+const sidebar = document.querySelector('[data-sidebar]');
+const sidebarOverlay = document.querySelector('[data-sidebar-overlay]');
+function openSidebar() {
+    sidebar?.classList.remove('-translate-x-full');
+    sidebarOverlay?.classList.remove('hidden');
+}
+function closeSidebar() {
+    sidebar?.classList.add('-translate-x-full');
+    sidebarOverlay?.classList.add('hidden');
+}
+document.querySelector('[data-sidebar-open]')?.addEventListener('click', openSidebar);
+sidebarOverlay?.addEventListener('click', closeSidebar);
+
+// Topbar: dropdown menus (notifications, user) — click to toggle, click-away to close
+document.querySelectorAll('[data-dropdown]').forEach((dropdown) => {
+    const toggle = dropdown.querySelector('[data-dropdown-toggle]');
+    const panel = dropdown.querySelector('[data-dropdown-panel]');
+    toggle?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // close any other open panels first
+        document.querySelectorAll('[data-dropdown-panel]').forEach((p) => {
+            if (p !== panel) p.classList.add('hidden');
+        });
+        panel?.classList.toggle('hidden');
+    });
+});
+document.addEventListener('click', () => {
+    document.querySelectorAll('[data-dropdown-panel]').forEach((p) => p.classList.add('hidden'));
+});
+
+// Admin-editable announcement popup: dismiss posts to the server so the
+// session remembers it (keyed to the announcement's version — see
+// AnnouncementDismissalController), then removes the popup from the DOM.
+document.querySelectorAll('[data-announcement-popup]').forEach((popup) => {
+    const dismiss = () => {
+        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        popup.remove();
+        fetch('/announcement/dismiss', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, Accept: 'application/json' },
+        });
+    };
+
+    popup.querySelector('[data-announcement-dismiss]')?.addEventListener('click', dismiss);
+    popup.addEventListener('click', (event) => {
+        if (event.target === popup) dismiss();
+    });
+});
+
+// Storefront: favorite (heart) toggle (US-style flat-list rows only).
+document.querySelectorAll('[data-favorite-toggle]').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+
+        const serviceId = btn.dataset.favoriteToggle;
+        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        btn.classList.toggle('is-favorited');
+        fetch('/favorites/toggle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, Accept: 'application/json' },
+            body: JSON.stringify({ service_id: serviceId }),
+        }).catch(() => btn.classList.toggle('is-favorited')); // revert on failure
+    });
+});
+
+// Storefront: one flat 4-tab strip (US 1 / US 2 / Intl 1 / Intl 2) — each tab IS
+// a masked server directly, no server sub-toggle nested inside a number-type
+// tab anymore. The flat search bar only makes sense for US-style tabs (a plain
+// row list); International tabs search inside their own dropdowns instead.
+document.querySelectorAll('[data-tab-button]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const target = button.dataset.tabButton;
+
+        document.querySelectorAll('[data-tab-button]').forEach((b) => b.classList.remove('is-active'));
+        button.classList.add('is-active');
+
+        document.querySelectorAll('[data-tab-panel]').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.dataset.tabPanel !== target);
+        });
+
+        document.querySelector('[data-flat-search-bar]')?.classList.toggle('hidden', button.dataset.tabInternational === '1');
+        applyFilters();
+    });
+});
+
+// Storefront: search (client-side, US-style flat lists only — International
+// tabs have no [data-service-row] elements, so this is naturally a no-op there).
+const searchInput = document.querySelector('[data-service-search]');
+
+function applyFilters() {
+    const activeTabPanel = document.querySelector('[data-tab-panel]:not(.hidden)');
+    if (!activeTabPanel) return;
+
+    const term = (searchInput?.value ?? '').trim().toLowerCase();
+    let visibleCount = 0;
+
+    activeTabPanel.querySelectorAll('[data-service-row]').forEach((row) => {
+        const visible = !term || row.dataset.serviceName.includes(term);
+        row.classList.toggle('hidden', !visible);
+        if (visible) visibleCount += 1;
+    });
+
+    document.querySelector('[data-no-results]')?.classList.toggle('hidden', visibleCount !== 0);
+}
+
+searchInput?.addEventListener('input', applyFilters);
+
+// Generic searchable dropdown (resources/views/components/combobox.blade.php).
+// Click/search delegation is bound to the static wrapper elements (toggle,
+// panel), so injecting new <li> options via fetch — see the country-first
+// wiring below — keeps working without re-binding anything.
+document.querySelectorAll('[data-combobox]').forEach((combo) => {
+    const toggle = combo.querySelector('[data-combobox-toggle]');
+    const panel = combo.querySelector('[data-combobox-panel]');
+    const search = combo.querySelector('[data-combobox-search]');
+    const valueInput = combo.querySelector('[data-combobox-value]');
+    const labelEl = combo.querySelector('[data-combobox-label]');
+    const emptyEl = combo.querySelector('[data-combobox-empty]');
+    if (!toggle || !panel || !search || !valueInput || !labelEl) return;
+
+    function filterOptions() {
+        const term = search.value.trim().toLowerCase();
+        let visible = 0;
+
+        combo.querySelectorAll('[data-combobox-option]').forEach((opt) => {
+            const match = !term || (opt.dataset.label ?? '').includes(term);
+            opt.classList.toggle('hidden', !match);
+            if (match) visible += 1;
+        });
+
+        emptyEl?.classList.toggle('hidden', visible !== 0);
+    }
+
+    function closePanel() {
+        panel.classList.add('hidden');
+    }
+
+    function openPanel() {
+        if (toggle.disabled) return;
+        document.querySelectorAll('[data-combobox-panel]').forEach((p) => { if (p !== panel) p.classList.add('hidden'); });
+        panel.classList.remove('hidden');
+        search.value = '';
+        filterOptions();
+        search.focus();
+    }
+
+    toggle.addEventListener('click', () => (panel.classList.contains('hidden') ? openPanel() : closePanel()));
+    search.addEventListener('input', filterOptions);
+
+    panel.addEventListener('click', (event) => {
+        const option = event.target.closest('[data-combobox-option]');
+        if (!option || !option.dataset.value) return;
+
+        valueInput.value = option.dataset.value;
+        labelEl.textContent = option.textContent.trim();
+        labelEl.classList.remove('text-slate-400');
+        closePanel();
+        combo.dispatchEvent(new CustomEvent('combobox:change', { detail: { value: option.dataset.value, option } }));
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!combo.contains(event.target)) closePanel();
+    });
+});
+
+// International tabs: country-first cascade. Picking a country fetches that
+// country's services on demand (DashboardController::servicesForCountry()) and
+// injects them into the (until-now disabled) service dropdown; picking a
+// service reveals the result row using data already on the chosen <li> — no
+// third request needed. This is the fix for the catalog being too large to
+// pre-render as one flat list, inverted from the earlier service-first build.
+document.querySelectorAll('[data-country-first-panel]').forEach((panel) => {
+    const countryCombo = panel.querySelector('[data-country-combobox] [data-combobox]');
+    const serviceCombo = panel.querySelector('[data-service-combobox] [data-combobox]');
+    const serviceToggle = serviceCombo?.querySelector('[data-combobox-toggle]');
+    const serviceOptions = serviceCombo?.querySelector('[data-combobox-options]');
+    const serviceLabel = serviceCombo?.querySelector('[data-combobox-label]');
+    const serviceValue = serviceCombo?.querySelector('[data-combobox-value]');
+    const result = panel.querySelector('[data-country-first-result]');
+    const placeholder = panel.querySelector('[data-country-first-placeholder]');
+    if (!countryCombo || !serviceCombo || !serviceToggle || !serviceOptions || !serviceLabel || !serviceValue) return;
+
+    function resetService() {
+        serviceOptions.innerHTML = '';
+        serviceLabel.textContent = 'Search or select a service';
+        serviceLabel.classList.add('text-slate-400');
+        serviceValue.value = '';
+        serviceToggle.disabled = true;
+        result?.classList.add('hidden');
+        placeholder?.classList.remove('hidden');
+    }
+
+    countryCombo.addEventListener('combobox:change', (event) => {
+        resetService();
+
+        fetch(`/dashboard/countries/${event.detail.value}/services`)
+            .then((res) => res.text())
+            .then((html) => {
+                serviceOptions.innerHTML = html;
+                serviceToggle.disabled = false;
+            })
+            .catch(() => {}); // stays disabled — no broken partial state shown
+    });
+
+    serviceCombo.addEventListener('combobox:change', (event) => {
+        const option = event.detail.option;
+        const countryLabel = countryCombo.querySelector('[data-combobox-label]')?.textContent ?? '';
+
+        panel.querySelector('[data-result-service]').textContent = option.textContent.trim();
+        panel.querySelector('[data-result-country]').textContent = countryLabel;
+        panel.querySelector('[data-result-price]').textContent = option.dataset.priceDisplay ?? '';
+        panel.querySelector('[data-result-service-id]').value = option.dataset.value;
+        panel.querySelector('[data-result-country-id]').value = option.dataset.countryId ?? '';
+
+        placeholder?.classList.add('hidden');
+        result?.classList.remove('hidden');
+    });
+});
+
+// Dashboard: poll the "Recent SMS Orders" panel every few seconds
+const recentOrdersPanel = document.querySelector('[data-recent-orders-panel]');
+if (recentOrdersPanel && recentOrdersPanel.dataset.pollUrl) {
+    setInterval(() => {
+        fetch(recentOrdersPanel.dataset.pollUrl)
+            .then((res) => res.text())
+            .then((html) => {
+                recentOrdersPanel.innerHTML = html;
+            })
+            .catch(() => {});
+    }, 5000);
+}
+
+// Order show page: expiry countdown + status polling for the code
+const orderRoot = document.querySelector('[data-order-poll]');
+if (orderRoot) {
+    const statusUrl = orderRoot.dataset.orderPoll;
+    const expiresAt = new Date(orderRoot.dataset.expiresAt).getTime();
+    const countdownEl = document.querySelector('[data-countdown]');
+
+    function tickCountdown() {
+        const remainingMs = expiresAt - Date.now();
+        if (!countdownEl) return;
+
+        if (remainingMs <= 0) {
+            countdownEl.textContent = 'Expired';
+            return;
+        }
+
+        const minutes = Math.floor(remainingMs / 60000);
+        const seconds = Math.floor((remainingMs % 60000) / 1000);
+        countdownEl.textContent = `${minutes}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    tickCountdown();
+    const countdownTimer = setInterval(tickCountdown, 1000);
+
+    function poll() {
+        fetch(statusUrl, { headers: { Accept: 'application/json' } })
+            .then((res) => res.json())
+            .then((data) => {
+                if (data.status !== 'pending') {
+                    clearInterval(countdownTimer);
+                    clearInterval(pollTimer);
+                    window.location.reload();
+                }
+            })
+            .catch(() => {});
+    }
+
+    const pollTimer = setInterval(poll, 3000);
+}
+
+// Crypto deposit pay page: countdown only, deliberately NO status polling —
+// nothing credits this rail yet (increment 4's IPN path doesn't exist), so a
+// poller would spin forever against a permanently-pending deposit.
+const cryptoPayRoot = document.querySelector('[data-crypto-countdown]');
+if (cryptoPayRoot) {
+    const expiresAt = new Date(cryptoPayRoot.dataset.expiresAt).getTime();
+    const countdownEl = cryptoPayRoot.querySelector('[data-countdown]');
+
+    function tickCryptoCountdown() {
+        const remainingMs = expiresAt - Date.now();
+        if (!countdownEl) return;
+
+        if (remainingMs <= 0) {
+            countdownEl.textContent = 'Expired';
+            return;
+        }
+
+        const minutes = Math.floor(remainingMs / 60000);
+        const seconds = Math.floor((remainingMs % 60000) / 1000);
+        countdownEl.textContent = `${minutes}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    tickCryptoCountdown();
+    setInterval(tickCryptoCountdown, 1000);
+}
+
+// Admin Services & Pricing: bulk selection + toolbar. select_mode distinguishes
+// "the rows I checked on this page" from "every service matching my filters" —
+// deliberately explicit (a separate button, not implied by a header checkbox)
+// since silently applying to hundreds of filtered rows is the accident-prone case.
+const bulkForm = document.querySelector('[data-bulk-form]');
+if (bulkForm) {
+    const selectAllPage = bulkForm.querySelector('[data-select-all-page]');
+    const toolbar = bulkForm.querySelector('[data-bulk-toolbar]');
+    const summary = bulkForm.querySelector('[data-bulk-selection-summary]');
+    const selectModeInput = bulkForm.querySelector('[data-select-mode-input]');
+    const selectAllFilteredBtn = bulkForm.querySelector('[data-select-all-filtered]');
+    const actionInput = bulkForm.querySelector('[data-bulk-action-input]');
+    const markupHiddenInput = bulkForm.querySelector('[data-bulk-markup-input]');
+    const markupField = bulkForm.querySelector('[data-markup-percent-field]');
+
+    function rowCheckboxes() {
+        return Array.from(bulkForm.querySelectorAll('[data-row-checkbox]'));
+    }
+
+    function updateToolbar() {
+        const checked = rowCheckboxes().filter((cb) => cb.checked);
+        const allFiltered = selectModeInput.value === 'all_filtered';
+
+        if (!allFiltered && checked.length === 0) {
+            toolbar.classList.add('hidden');
+            return;
+        }
+
+        toolbar.classList.remove('hidden');
+        summary.textContent = allFiltered
+            ? 'All services matching your filters are selected.'
+            : `${checked.length} selected`;
+    }
+
+    selectAllPage?.addEventListener('change', () => {
+        rowCheckboxes().forEach((cb) => { cb.checked = selectAllPage.checked; });
+        selectModeInput.value = 'page';
+        updateToolbar();
+    });
+
+    // Any manual row change breaks out of "all filtered" mode back to the
+    // explicit set of checked rows — adjusting the selection shouldn't silently
+    // keep the broader scope active.
+    bulkForm.addEventListener('change', (event) => {
+        if (!event.target.matches('[data-row-checkbox]')) return;
+        selectModeInput.value = 'page';
+        updateToolbar();
+    });
+
+    selectAllFilteredBtn?.addEventListener('click', () => {
+        selectModeInput.value = 'all_filtered';
+        rowCheckboxes().forEach((cb) => { cb.checked = true; });
+        if (selectAllPage) selectAllPage.checked = true;
+        updateToolbar();
+    });
+
+    markupField?.addEventListener('input', () => {
+        if (markupHiddenInput) markupHiddenInput.value = markupField.value;
+    });
+
+    bulkForm.querySelectorAll('[data-bulk-submit]').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (actionInput) actionInput.value = button.dataset.bulkSubmit;
+        });
+    });
+}

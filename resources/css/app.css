@@ -1,0 +1,620 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/*
+ * Two-zone design tokens (CLAUDE.md locked decision #11).
+ * Every zone-sensitive component below reads --zone-* custom properties
+ * rather than a hardcoded color, so a palette change is an edit to just
+ * these two blocks, not a find-and-replace across every view.
+ */
+[data-zone='public'] {
+    --zone-primary: #0d1b71;
+    --zone-primary-dark: #091454;
+    --zone-primary-soft: #eef1fb;
+    --zone-accent: #5c1a2e;
+    --zone-accent-soft: #fbeef1;
+}
+
+[data-zone='dashboard'] {
+    --zone-primary: #5c1a2e;
+    --zone-primary-dark: #431322;
+    --zone-primary-soft: #fbeef1;
+    --zone-accent: #0d1b71;
+    --zone-accent-soft: #eef1fb;
+}
+
+/*
+ * Customer dashboard zone (decision #11, revised 2026-07-16): white canvas +
+ * wine ACCENT, with the single dark wallet-hero card in blue. Distinct from the
+ * admin panel, which stays on data-zone='dashboard' (wine surface) untouched.
+ * A future palette change is still one edit to these tokens.
+ */
+[data-zone='app'] {
+    --zone-primary: #5c1a2e; /* wine — primary buttons, active nav, badges, active tabs, hovers */
+    --zone-primary-dark: #431322;
+    --zone-primary-soft: #fbeef1;
+    --zone-accent: #0d1b71; /* blue — the one dark card (wallet balance hero) */
+    --zone-accent-dark: #091454;
+    --zone-accent-soft: #eef1fb;
+}
+
+:root {
+    --radius-card: 1rem;
+    --radius-control: 0.75rem;
+    --shadow-card: 0 1px 2px rgba(15, 15, 35, 0.04), 0 8px 24px rgba(15, 15, 35, 0.06);
+}
+
+@layer base {
+    body {
+        @apply bg-slate-50 text-slate-800 antialiased;
+    }
+}
+
+@layer components {
+    /*
+     * Tailwind v4 doesn't allow @apply-ing one custom component class from
+     * inside another, so shared shapes are inlined into each variant rather
+     * than composed through a base class.
+     */
+    .btn-primary,
+    .btn-secondary,
+    .btn-accent {
+        @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .btn-primary {
+        @apply text-white;
+        background-color: var(--zone-primary);
+    }
+    .btn-primary:hover {
+        background-color: var(--zone-primary-dark);
+    }
+    .btn-secondary {
+        @apply bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50;
+    }
+    .btn-accent {
+        @apply text-white;
+        background-color: var(--zone-accent);
+    }
+
+    /* Cards — identical shape in both zones */
+    .card {
+        @apply rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-100;
+        box-shadow: var(--shadow-card);
+    }
+
+    /* List page card — header (title/subtitle + filter form) atop a table */
+    .list-card {
+        @apply overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-slate-100;
+        box-shadow: var(--shadow-card);
+    }
+    .list-card-header {
+        @apply flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 px-6 py-5;
+    }
+    .list-card-title {
+        @apply flex items-center gap-2 text-lg font-semibold text-slate-900;
+    }
+    .list-card-subtitle {
+        @apply mt-1 text-sm text-slate-500;
+    }
+
+    /* Form controls */
+    .field-label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700;
+    }
+    .field-input,
+    .field-select {
+        @apply block w-full rounded-[var(--radius-control)] border-0 px-3.5 py-2.5 text-sm text-slate-900 ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:outline-none focus:ring-2;
+    }
+    .field-input:focus,
+    .field-select:focus {
+        --tw-ring-color: var(--zone-primary);
+    }
+    .field-error {
+        @apply mt-1.5 text-sm text-rose-600;
+    }
+
+    /* Data table (list pages) */
+    .data-table {
+        @apply w-full text-left text-sm;
+    }
+    .data-table thead th {
+        @apply whitespace-nowrap bg-slate-50 px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500;
+    }
+    .data-table tbody td {
+        @apply whitespace-nowrap border-b border-slate-100 px-6 py-4 text-slate-700;
+    }
+    .data-table tbody tr:hover {
+        @apply bg-slate-50/60;
+    }
+    .table-ref-id {
+        @apply font-mono text-xs text-slate-500;
+    }
+
+    /* Empty state */
+    .empty-state {
+        @apply flex flex-col items-center justify-center px-6 py-16 text-center;
+    }
+    .empty-state-icon {
+        @apply mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400;
+    }
+
+    /* Status pills */
+    .pill {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset;
+    }
+    .pill-amber {
+        @apply bg-amber-50 text-amber-700 ring-amber-200;
+    }
+    .pill-green {
+        @apply bg-emerald-50 text-emerald-700 ring-emerald-200;
+    }
+    .pill-blue {
+        @apply bg-blue-50 text-blue-700 ring-blue-200;
+    }
+    .pill-rose {
+        @apply bg-rose-50 text-rose-700 ring-rose-200;
+    }
+    .pill-violet {
+        @apply bg-violet-50 text-violet-700 ring-violet-200;
+    }
+    .pill-slate {
+        @apply bg-slate-100 text-slate-600 ring-slate-200;
+    }
+
+    /* Sidebar (dashboard zone) */
+    .sidebar-heading {
+        @apply px-3 pb-1.5 pt-5 text-xs font-semibold uppercase tracking-wider text-white/40;
+    }
+    .sidebar-link {
+        @apply flex items-center gap-3 rounded-[var(--radius-control)] px-3.5 py-2.5 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white;
+    }
+    .sidebar-link.is-active {
+        @apply text-white;
+        background-color: rgba(255, 255, 255, 0.14);
+    }
+    .sidebar-count {
+        @apply ml-auto inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold text-white;
+    }
+
+    /* Topbar */
+    .topbar-action {
+        @apply relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-700;
+    }
+    .balance-pill {
+        @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-white;
+        background-color: var(--zone-primary);
+    }
+
+    /* Dropdown menu */
+    .dropdown-menu {
+        @apply absolute right-0 z-40 mt-2 w-56 origin-top-right overflow-hidden rounded-[var(--radius-control)] bg-white py-1 ring-1 ring-slate-200;
+        box-shadow: var(--shadow-card);
+    }
+    .dropdown-item {
+        @apply flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50;
+    }
+
+    /* Auth card wordmark logo — shared across both zones */
+    .brand-mark {
+        @apply inline-flex items-center gap-2 text-lg font-bold tracking-tight;
+    }
+    .brand-mark-dot {
+        @apply inline-block h-2.5 w-2.5 rounded-full;
+        background-color: var(--zone-accent);
+    }
+
+    /* Tabs (storefront panels) */
+    .tab-button {
+        @apply inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-4 py-2 text-sm font-semibold text-slate-500 transition hover:text-slate-700;
+    }
+    .tab-button.is-active {
+        @apply text-white;
+        background-color: var(--zone-primary);
+    }
+
+    /* Refund reassurance banner */
+    .refund-banner {
+        @apply flex items-start gap-2.5 rounded-[var(--radius-control)] px-4 py-3 text-sm;
+        background-color: var(--zone-accent-soft);
+        color: var(--zone-accent);
+    }
+
+    /* Favorite heart toggle */
+    .heart-btn {
+        @apply inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-300 transition hover:bg-slate-100 hover:text-rose-400;
+    }
+    .heart-btn.is-favorited {
+        @apply text-rose-500 hover:text-rose-600;
+    }
+
+    /* Landing — stat tiles */
+    .stat-tile {
+        @apply rounded-[var(--radius-card)] bg-white/10 px-6 py-5 text-center backdrop-blur;
+    }
+    .stat-value {
+        @apply text-3xl font-bold text-white;
+    }
+    .stat-label {
+        @apply mt-1 text-sm text-white/70;
+    }
+
+    /* Landing — feature / step / testimonial cards */
+    .feature-card {
+        @apply rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-lg;
+        box-shadow: var(--shadow-card);
+    }
+    .feature-icon {
+        @apply mb-4 inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-control)] text-white;
+        background-color: var(--zone-primary);
+    }
+    .step-number {
+        @apply mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold text-white;
+        background-color: var(--zone-accent);
+    }
+
+    /* Copy-to-clipboard affordance */
+    .copyable {
+        @apply inline-flex items-center gap-2;
+    }
+    .copyable-text {
+        @apply cursor-pointer bg-transparent text-left transition hover:opacity-70;
+    }
+    .copy-btn {
+        /* 36px min tap target for mobile */
+        @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-slate-400 transition hover:bg-slate-100 hover:text-slate-600;
+    }
+    .copy-toast {
+        @apply text-xs font-semibold text-emerald-600;
+    }
+
+    /*
+     * Admin panel — richer, Perry-aligned treatment. Colorful gradient KPI
+     * cards (SMS Villa energy) in our wine/blue palette, gradient-text section
+     * headers, icon tiles, hover lift, staggered fade-in.
+     */
+    .kpi-card {
+        @apply relative overflow-hidden rounded-[var(--radius-card)] p-5 text-white;
+        box-shadow: 0 10px 24px rgba(15, 15, 35, 0.12);
+    }
+    /* Decorative light bloom in the corner */
+    .kpi-card::after {
+        content: '';
+        @apply pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full;
+        background: rgba(255, 255, 255, 0.12);
+    }
+    .kpi-icon {
+        @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-white;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(4px);
+    }
+    .kpi-chip {
+        @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold text-white;
+        background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Admin page header — icon tile + title + subtitle */
+    .admin-header-icon {
+        @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-white;
+        background: linear-gradient(135deg, var(--zone-primary) 0%, var(--zone-accent) 100%);
+        box-shadow: 0 6px 16px rgba(92, 26, 46, 0.28);
+    }
+
+    /* Card with a thin gradient accent bar on top (Perry metric-card cue) */
+    .accent-card {
+        @apply relative overflow-hidden rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-100;
+        box-shadow: var(--shadow-card);
+    }
+    .accent-card::before {
+        content: '';
+        @apply absolute inset-x-0 top-0 h-1;
+        background: linear-gradient(90deg, var(--zone-primary), var(--zone-accent));
+    }
+
+    /* Section heading with an accent-tinted icon chip */
+    .section-title {
+        @apply flex items-center gap-2.5 text-sm font-semibold text-slate-900;
+    }
+    .section-title-icon {
+        @apply inline-flex h-8 w-8 items-center justify-center rounded-lg;
+        background-color: var(--zone-accent-soft);
+        color: var(--zone-accent);
+    }
+
+    /* Recent-activity list row (avatar + label + trailing amount) */
+    .activity-row {
+        @apply flex items-center justify-between gap-3 rounded-[var(--radius-control)] px-3 py-2.5 transition hover:bg-slate-50;
+    }
+    .activity-avatar {
+        @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white;
+    }
+
+    /* Staggered entrance */
+    .fade-in {
+        animation: adminFadeIn 0.5s ease-out both;
+    }
+}
+
+@keyframes adminFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/*
+ * Landing hero visual (PUBLIC / blue zone only — never the dashboard).
+ * A frosted "live verification" card with decorative, made-up codes, plus
+ * two floating accent cards for depth. Purely decorative (aria-hidden): the
+ * codes/services are static placeholders, not real orders. CSS-only motion,
+ * fully disabled under prefers-reduced-motion. Blue palette throughout.
+ */
+.hero-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 26rem;
+}
+
+/* soft glow blobs behind the cards (clipped by the section's overflow-hidden) */
+.hero-glow {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(64px);
+    pointer-events: none;
+}
+.hero-glow-1 {
+    width: 20rem;
+    height: 20rem;
+    top: -4rem;
+    right: -3rem;
+    background: #2f43c9;
+    opacity: 0.45;
+}
+.hero-glow-2 {
+    width: 15rem;
+    height: 15rem;
+    bottom: -3rem;
+    left: 25%;
+    background: #4759e0;
+    opacity: 0.35;
+}
+
+/* main frosted card */
+.verify-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 22rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-card);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 24px 55px rgba(6, 12, 50, 0.45);
+}
+.verify-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+.verify-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.82);
+}
+.verify-live-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: #34d399;
+    animation: verifyPulse 2s ease-out infinite;
+}
+.verify-count {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.verify-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.75rem;
+    border-radius: var(--radius-control);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    opacity: 0;
+    animation: verifyRowIn 0.55s ease-out forwards;
+}
+.verify-row + .verify-row {
+    margin-top: 0.6rem;
+}
+.verify-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 2.5rem;
+    width: 2.5rem;
+    border-radius: 0.7rem;
+    color: #fff;
+    background: linear-gradient(135deg, #3346c4 0%, #5566e6 100%);
+    box-shadow: 0 6px 14px rgba(30, 45, 160, 0.5);
+}
+.verify-meta {
+    min-width: 0;
+    flex: 1;
+}
+.verify-service {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.15;
+}
+.verify-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.1rem;
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+.verify-status svg {
+    color: #34d399;
+}
+.verify-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #fff;
+    white-space: nowrap;
+}
+
+/* floating accent cards — solid white, pop off the glass with depth */
+.float-card {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-control);
+    background: #fff;
+    box-shadow: 0 16px 32px rgba(6, 12, 50, 0.26);
+}
+.float-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 2rem;
+    width: 2rem;
+    border-radius: 0.6rem;
+    color: #fff;
+    background: linear-gradient(135deg, var(--zone-primary) 0%, #2f43c9 100%);
+}
+.float-card-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.1;
+}
+.float-card-sub {
+    font-size: 0.68rem;
+    color: #64748b;
+}
+.float-card-tl {
+    top: 0.5rem;
+    left: -0.5rem;
+}
+.float-card-br {
+    bottom: 0.75rem;
+    right: -0.75rem;
+}
+
+/* depth via different float durations */
+.float-slow {
+    animation: heroFloat 7s ease-in-out infinite;
+}
+.float-fast {
+    animation: heroFloat 5s ease-in-out infinite;
+}
+.float-slower {
+    animation: heroFloat 8.5s ease-in-out infinite;
+}
+
+@keyframes heroFloat {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+@keyframes verifyPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55);
+    }
+    70% {
+        box-shadow: 0 0 0 8px rgba(52, 211, 153, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
+    }
+}
+@keyframes verifyRowIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Decorative float cards would crowd small screens — hide them there. */
+@media (max-width: 639px) {
+    .float-card {
+        display: none;
+    }
+}
+
+/* Respect users who prefer reduced motion: no float, no entrance, no pulse. */
+@media (prefers-reduced-motion: reduce) {
+    .float-slow,
+    .float-fast,
+    .float-slower,
+    .verify-live-dot,
+    .verify-row {
+        animation: none !important;
+    }
+    .verify-row {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+/*
+ * Customer dashboard zone — LIGHT sidebar overrides (decision #11, revised).
+ * The shared .sidebar-* component classes assume a dark surface (white text);
+ * these unlayered, zone-scoped rules flip them to a white sidebar with slate
+ * text and a solid-wine active item. Admin (data-zone='dashboard') is not
+ * matched by these selectors, so its dark wine sidebar is untouched.
+ */
+[data-zone='app'] .sidebar-heading {
+    color: #94a3b8; /* slate-400 */
+}
+[data-zone='app'] .sidebar-link {
+    color: #475569; /* slate-600 */
+}
+[data-zone='app'] .sidebar-link:hover {
+    background-color: #f1f5f9; /* slate-100 */
+    color: #0f172a; /* slate-900 */
+}
+[data-zone='app'] .sidebar-link.is-active,
+[data-zone='app'] .sidebar-link.is-active:hover {
+    background-color: var(--zone-primary); /* solid wine active item */
+    color: #ffffff;
+}
+[data-zone='app'] .sidebar-link.is-active:hover {
+    background-color: var(--zone-primary-dark);
+}

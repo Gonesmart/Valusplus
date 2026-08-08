@@ -1,0 +1,97 @@
+<x-layouts.admin title="User">
+    <a href="{{ route('admin.users.index') }}" class="mb-4 inline-block text-sm text-slate-500 hover:text-slate-700">&larr; Back to Users</a>
+
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <!-- Profile + balance + adjust -->
+        <div class="space-y-6 lg:col-span-1">
+            <div class="card">
+                <div class="flex items-center gap-3">
+                    <span class="flex h-12 w-12 items-center justify-center rounded-full text-lg font-semibold text-white" style="background-color: var(--zone-primary);">
+                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                    </span>
+                    <div class="min-w-0">
+                        <p class="truncate font-semibold text-slate-900">{{ $user->name }}</p>
+                        <p class="truncate text-sm text-slate-500">{{ $user->email }}</p>
+                    </div>
+                </div>
+                <dl class="mt-4 space-y-2 border-t border-slate-100 pt-4 text-sm">
+                    <div class="flex justify-between"><dt class="text-slate-500">Role</dt><dd class="font-medium text-slate-800">{{ ucfirst($user->role->value) }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-500">Status</dt><dd class="font-medium text-slate-800">{{ ucfirst($user->status->value) }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-slate-500">Joined</dt><dd class="font-medium text-slate-800">{{ $user->created_at->format('M j, Y') }}</dd></div>
+                </dl>
+                <div class="mt-4 rounded-[var(--radius-control)] p-4" style="background: linear-gradient(135deg, var(--zone-primary) 0%, var(--zone-primary-dark) 100%);">
+                    <p class="text-xs text-white/70">Wallet balance</p>
+                    <p class="mt-0.5 text-2xl font-bold text-white">{{ \App\Support\Money::ngn($toNgn((float) $user->balance)) }}</p>
+                </div>
+            </div>
+
+            <!-- Manual adjustment -->
+            <div class="card">
+                <h2 class="text-base font-semibold text-slate-900">Adjust balance</h2>
+                <p class="mt-1 text-xs text-slate-500">Positive credits, negative debits. Recorded in the ledger with your note.</p>
+                <form method="POST" action="{{ route('admin.users.adjust', $user) }}" class="mt-4 space-y-3">
+                    @csrf
+                    <div>
+                        <label for="amount_usd" class="field-label">Amount (USD, +/−)</label>
+                        <input id="amount_usd" type="number" step="0.0001" name="amount_usd" placeholder="e.g. 5 or -2.50" class="field-input" required>
+                        @error('amount_usd') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="note" class="field-label">Reason / note</label>
+                        <input id="note" type="text" name="note" maxlength="255" placeholder="e.g. goodwill credit for failed order" class="field-input" required>
+                        @error('note') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <button type="submit" class="btn-primary w-full">Apply adjustment</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Activity -->
+        <div class="space-y-6 lg:col-span-2">
+            <div class="list-card">
+                <div class="border-b border-slate-100 px-6 py-4"><h2 class="text-sm font-semibold text-slate-900">Orders</h2></div>
+                <div class="overflow-x-auto">
+                    <table class="data-table">
+                        <thead><tr><th>Service</th><th>Number</th><th>Status</th><th>Price</th><th>Profit</th><th>Date</th></tr></thead>
+                        <tbody>
+                            @forelse ($user->orders as $o)
+                                <tr>
+                                    <td class="text-slate-700">{{ $o->service->name }}</td>
+                                    <td class="font-mono text-xs">{{ $o->phone_number }}</td>
+                                    <td><x-order-status-badge :status="$o->status" /></td>
+                                    <td class="text-slate-600">{{ \App\Support\Money::ngn($toNgn((float) $o->user_price)) }}</td>
+                                    <td class="{{ (float) $o->profit < 0 ? 'text-rose-600' : 'text-emerald-600' }}">{{ (float) $o->profit < 0 ? '-' : '' }}{{ \App\Support\Money::ngn($toNgn(abs((float) $o->profit))) }}</td>
+                                    <td class="text-slate-500">{{ $o->created_at->format('M j') }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="6" class="px-6 py-5 text-center text-slate-400">No orders.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="list-card">
+                <div class="border-b border-slate-100 px-6 py-4"><h2 class="text-sm font-semibold text-slate-900">Deposits</h2></div>
+                <div class="overflow-x-auto">
+                    <table class="data-table">
+                        <thead><tr><th>Reference</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+                        <tbody>
+                            @forelse ($user->deposits as $d)
+                                <tr>
+                                    <td class="font-mono text-xs">{{ $d->gateway_reference }}</td>
+                                    <td class="font-semibold text-slate-800">{{ \App\Support\Money::depositAmount($d->amount_ngn, $d->amount_usd) }}</td>
+                                    <td class="text-slate-600">{{ ucwords(str_replace('_', ' ', $d->method->value)) }}</td>
+                                    <td><x-deposit-status-badge :status="$d->status" /></td>
+                                    <td class="text-slate-500">{{ $d->created_at->format('M j') }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" class="px-6 py-5 text-center text-slate-400">No deposits.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-layouts.admin>

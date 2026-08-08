@@ -1,0 +1,141 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateSettingsRequest;
+use App\Models\AuditLog;
+use App\Models\Setting;
+use App\Services\PaymentGateways\NowPaymentsService;
+use App\Services\PaymentGateways\TransactPayService;
+use App\Services\PricingCalculator;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
+use Throwable;
+
+class SettingController extends Controller
+{
+    /**
+     * API/secret keys stored encrypted in Settings. Maps the settings key to
+     * the audit subject.
+     *
+     * @var array<string, string>
+     */
+    private const SECRET_KEYS = [
+        'smspool_api_key', 'getatext_api_key', 'daisy_api_key', 'hero_api_key',
+        'transactpay_public_key', 'transactpay_secret_key', 'transactpay_encryption_key',
+        'nowpayments_api_key', 'nowpayments_ipn_secret',
+    ];
+
+    public function __construct(private readonly PricingCalculator $pricing) {}
+
+    public function edit(): View
+    {
+        return view('admin.settings.edit', [
+            'siteName' => Setting::get('site_name', config('app.name')),
+            'usdNgnRate' => Setting::get('usd_ngn_rate', '0'),
+            'buffer' => Setting::get('usd_ngn_buffer_percent', '0'),
+            'markup' => Setting::get('default_markup_percentage', '0'),
+            'maxPriceBuffer' => Setting::get('provider_max_price_buffer_percent', '25'),
+            'effectiveRate' => $this->pricing->effectiveUsdNgnRate(),
+            // Masked hints only — the real keys are never sent to the browser.
+            'smspoolKeyHint' => Setting::maskedSecret('smspool_api_key'),
+            'getatextKeyHint' => Setting::maskedSecret('getatext_api_key'),
+            'daisyKeyHint' => Setting::maskedSecret('daisy_api_key'),
+            'heroKeyHint' => Setting::maskedSecret('hero_api_key'),
+            'transactpayPublicKeyHint' => Setting::maskedSecret('transactpay_public_key'),
+            'transactpaySecretKeyHint' => Setting::maskedSecret('transactpay_secret_key'),
+            'transactpayEncryptionKeyHint' => Setting::maskedSecret('transactpay_encryption_key'),
+            'nowpaymentsApiKeyHint' => Setting::maskedSecret('nowpayments_api_key'),
+            'nowpaymentsIpnSecretHint' => Setting::maskedSecret('nowpayments_ipn_secret'),
+            // Webhook URLs are not secret — shown read-only + copyable. Hero has no
+            // documented SMS webhook (poll only), so it has no entry here.
+            'webhookUrls' => [
+                ['label' => \App\Enums\Provider::SmsPool->adminLabel(), 'url' => route('webhooks.smspool')],
+                ['label' => \App\Enums\Provider::GetAText->adminLabel(), 'url' => route('webhooks.getatext')],
+                ['label' => \App\Enums\Provider::Daisy->adminLabel(), 'url' => route('webhooks.daisy')],
+                ['label' => 'TransactPay', 'url' => route('webhooks.transactpay')],
+            ],
+        ]);
+    }
+
+    public function update(UpdateSettingsRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        // Secrets are handled separately from the plain-settings loop below:
+        // a blank field means "keep the existing key" (never blanks it), and a
+        // non-blank field is stored ENCRYPTED via setSecret() — never the
+        // plaintext Setting::set() path. Each change is audited (who/which/when,
+        // never the value).
+        foreach (self::SECRET_KEYS as $key) {
+            $new = $data[$key] ?? null;
+            unset($data[$key]);
+
+            if ($new === null || trim($new) === '') {
+                continue;
+            }
+
+            Setting::setSecret($key, trim($new));
+            AuditLog::record($request->user(), 'provider_key.updated', $key);
+        }
+
+        foreach ($data as $key => $value) {
+            Setting::set($key, (string) $value);
+        }
+
+        return redirect()->route('admin.settings.edit')->with('status', 'Settings saved.');
+    }
+
+    /**
+     * Read-only: never creates an order, never moves money. Reports whether
+     * the currently-saved TransactPay secret key authenticates.
+     */
+    public function testTransactPay(Request $request, TransactPayService $transactPay): RedirectResponse
+    {
+        try {
+            $ok = $transactPay->testConnection();
+        } catch (Throwable $e) {
+            Log::warning('TransactPay test-connection failed', ['message' => $e->getMessage()]);
+
+            return redirect()->route('admin.settings.edit')->with('error', 'TransactPay: could not reach the gateway. Please try again.');
+        }
+
+        return redirect()->route('admin.settings.edit')->with(
+            $ok ? 'status' : 'error',
+            $ok ? 'TransactPay: connection OK — the saved secret key is valid.' : 'TransactPay: connection failed — the saved secret key was rejected.',
+        );
+    }
+
+    /**
+     * Read-only: never creates a payment, never moves money. Reports whether
+     * the currently-saved NOWPayments API key authenticates — and, on
+     * failure, WHICH kind of failure via NowPaymentsService::lastFailureReason(),
+     * so "no key saved yet" / "key rejected" / "gateway returned something
+     * unexpected" show as three different messages instead of one generic one.
+     */
+    public function testNowPayments(Request $request, NowPaymentsService $nowPayments): RedirectResponse
+    {
+        try {
+            $ok = $nowPayments->testConnection();
+        } catch (Throwable $e) {
+            Log::warning('NOWPayments test-connection failed', ['message' => $e->getMessage()]);
+
+            return redirect()->route('admin.settings.edit')->with('error', 'NOWPayments: could not reach the gateway. Please try again.');
+        }
+
+        if ($ok) {
+            return redirect()->route('admin.settings.edit')->with('status', 'NOWPayments: connection OK — the saved API key is valid.');
+        }
+
+        $message = match ($nowPayments->lastFailureReason()) {
+            'not_configured' => 'NOWPayments: no API key is saved yet — enter one below and save before testing.',
+            'invalid_response' => 'NOWPayments: connection failed — the gateway returned an unexpected response.',
+            default => 'NOWPayments: connection failed — the saved API key was rejected.',
+        };
+
+        return redirect()->route('admin.settings.edit')->with('error', $message);
+    }
+}

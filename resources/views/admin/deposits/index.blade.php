@@ -1,0 +1,106 @@
+<x-layouts.admin title="Deposits">
+    <x-admin.page-header title="Deposits" subtitle="Wallet funding · manual verify re-checks the gateway, never credits on trust">
+        <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
+    </x-admin.page-header>
+
+    <!-- KPI band · amounts are native NGN (deposits arrive in NGN) — shown as-is, never USD-converted -->
+    <div class="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <x-admin.kpi label="Total Deposits" :value="number_format($kpiTotalDeposits)" chip="all" delay="0s"
+            gradient="linear-gradient(135deg,#0d1b71 0%,#1e2a8a 100%)">
+            <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
+        </x-admin.kpi>
+        <x-admin.kpi label="Pending" :value="number_format($kpiPendingCount)" :sub="\App\Support\Money::ngn((float) $kpiPendingNgn)" chip="awaiting" delay="0.06s"
+            gradient="linear-gradient(135deg,#d97706 0%,#b45309 100%)">
+            <x-slot:icon><x-icon.calendar class="h-5 w-5" /></x-slot:icon>
+        </x-admin.kpi>
+        <x-admin.kpi label="Completed" :value="number_format($kpiCompletedCount)" :sub="\App\Support\Money::ngn((float) $kpiCompletedNgn)" chip="settled" delay="0.12s"
+            gradient="linear-gradient(135deg,#059669 0%,#047857 100%)">
+            <x-slot:icon><x-icon.check class="h-5 w-5" /></x-slot:icon>
+        </x-admin.kpi>
+        <x-admin.kpi label="Total Volume" :value="\App\Support\Money::ngn((float) $kpiVolumeNgn)" chip="gross in" delay="0.18s"
+            gradient="linear-gradient(135deg,#5C1A2E 0%,#431322 100%)">
+            <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
+        </x-admin.kpi>
+        <x-admin.kpi label="Fees" :value="\App\Support\Money::ngn((float) $kpiFeesNgn)" chip="gateway" delay="0.24s"
+            gradient="linear-gradient(135deg,#0d1b71 0%,#1e2a8a 100%)">
+            <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
+        </x-admin.kpi>
+    </div>
+
+    <x-list-card search-placeholder="Search reference or email..."
+        :statuses="['pending' => 'Pending', 'completed' => 'Completed', 'failed' => 'Failed', 'partially_paid' => 'Partially Paid', 'expired' => 'Expired', 'refunded' => 'Refunded']">
+        <x-slot:filters>
+            <label class="field-select flex w-auto items-center gap-2 whitespace-nowrap sm:w-auto">
+                <input type="checkbox" name="stale" value="1" @checked(request()->boolean('stale')) class="rounded border-slate-300">
+                Pending, 30+ days old
+            </label>
+        </x-slot:filters>
+
+        @if ($deposits->isEmpty())
+            <x-empty-state title="No deposits found"><x-slot:icon><x-icon.money-bill class="h-6 w-6" /></x-slot:icon></x-empty-state>
+        @else
+            {{-- Bulk delete form wraps the table — separate from list-card's own GET
+                 filter form above (siblings, not nested). Current filters are carried
+                 as hidden fields so "select all matching filters" re-resolves the
+                 identical query server-side in bulkConfirm()/bulkApply(). Mirrors the
+                 bulk form on admin/services/index.blade.php. --}}
+            <form method="POST" action="{{ route('admin.deposits.bulk.confirm') }}" data-bulk-form>
+                @csrf
+                <input type="hidden" name="search" value="{{ request('search') }}">
+                <input type="hidden" name="status" value="{{ request('status') }}">
+                <input type="hidden" name="stale" value="{{ request('stale') }}">
+                <input type="hidden" name="select_mode" value="page" data-select-mode-input>
+
+                {{-- Bulk toolbar — hidden until at least one row is checked. --}}
+                <div class="hidden items-center gap-2 border-b border-slate-100 bg-[var(--zone-accent-soft)] px-6 py-3" data-bulk-toolbar>
+                    <span class="text-sm font-medium text-slate-700" data-bulk-selection-summary></span>
+                    @if ($deposits->total() > $deposits->count())
+                        <button type="button" class="text-sm font-medium underline" style="color: var(--zone-primary);" data-select-all-filtered>
+                            Select all {{ number_format($deposits->total()) }} matching these filters
+                        </button>
+                    @endif
+                    <span class="ml-auto flex flex-wrap items-center gap-2">
+                        <button type="submit" class="btn-primary" data-bulk-submit="delete">Delete Selected</button>
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th class="w-10"><input type="checkbox" data-select-all-page aria-label="Select all on this page"></th>
+                                <th>ID</th><th>User</th><th>Reference</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($deposits as $d)
+                                <tr>
+                                    <td><input type="checkbox" name="deposit_ids[]" value="{{ $d->id }}" class="row-checkbox" data-row-checkbox></td>
+                                    <td class="table-ref-id">{{ $d->id }}</td>
+                                    <td class="max-w-[11rem] truncate text-slate-600">{{ $d->user->email }}</td>
+                                    <td class="font-mono text-xs">{{ $d->gateway_reference }}</td>
+                                    <td class="font-semibold text-slate-800">{{ \App\Support\Money::depositAmount($d->amount_ngn, $d->amount_usd) }}</td>
+                                    <td class="text-slate-600">{{ ucwords(str_replace('_', ' ', $d->method->value)) }}</td>
+                                    <td><x-deposit-status-badge :status="$d->status" /></td>
+                                    <td class="text-slate-500">{{ $d->created_at->format('M j, g:ia') }}</td>
+                                    <td class="text-right">
+                                        @if ($d->status->value === 'pending' && $d->method !== \App\Enums\DepositMethod::Crypto)
+                                            {{-- formaction, not a nested <form> — this row now sits inside the
+                                                 outer bulk-delete form (for the checkbox column), and HTML forms
+                                                 cannot nest. formaction submits THIS button to the verify route
+                                                 while reusing the outer form's method/CSRF token. --}}
+                                            <button type="submit" formaction="{{ route('admin.deposits.verify', $d) }}" class="btn-primary">Verify</button>
+                                        @else
+                                            <span class="text-xs text-slate-300">—</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+            <div class="px-6 py-4">{{ $deposits->links() }}</div>
+        @endif
+    </x-list-card>
+</x-layouts.admin>

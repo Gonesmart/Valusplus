@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Schema hook only, per CLAUDE.md decision 7 — TransactPay's dedicated-account
+        // Schema hook only, per CLAUDE.md decision 7, TransactPay's dedicated-account
         // deposit flow is out of scope at launch. This table exists so a later phase
         // can wire it up without a schema change; nothing writes to it yet.
         Schema::create('virtual_accounts', function (Blueprint $table) {

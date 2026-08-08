@@ -5,15 +5,15 @@
 
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <x-admin.kpi label="Gross Profit" :value="\App\Support\Money::ngn($toNgn($grossProfit))" sub="from completed orders" chip="earned" delay="0s"
-            gradient="linear-gradient(135deg,#059669 0%,#047857 100%)">
+            gradient="#2a5a4e">
             <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Cost Eaten (failed orders)" :value="'-'.\App\Support\Money::ngn($toNgn($costEaten))" sub="provider cost not recovered" chip="loss" delay="0.06s"
-            gradient="linear-gradient(135deg,#e11d48 0%,#9f1239 100%)">
+            gradient="#8c7146">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Net Profit" :value="($netProfit < 0 ? '-' : '').\App\Support\Money::ngn($toNgn(abs($netProfit)))" sub="gross − eaten" chip="net" delay="0.12s"
-            gradient="linear-gradient(135deg,#5C1A2E 0%,#431322 100%)">
+            gradient="#8c7146">
             <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
     </div>
@@ -34,7 +34,7 @@
         </div>
     </div>
 
-    <!-- Per-provider breakdown (REAL supplier names — admin only) -->
+    <!-- Per-provider breakdown (REAL supplier names, admin only) -->
     <div class="mt-6 accent-card fade-in p-0">
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
             <h2 class="section-title"><span class="section-title-icon"><x-icon.device-phone class="h-4 w-4" /></span> By Provider</h2>

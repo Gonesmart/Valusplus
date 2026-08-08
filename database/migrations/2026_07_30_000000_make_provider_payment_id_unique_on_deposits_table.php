@@ -8,7 +8,7 @@ return new class extends Migration
 {
     /**
      * provider_payment_id (NOWPayments' own payment_id) must uniquely
-     * identify a payment — a second deposit row created against the same
+     * identify a payment, a second deposit row created against the same
      * upstream ID would be a duplicate credit risk. The plain index added in
      * 2026_07_24_165213 is redundant once this unique one exists, so it's
      * dropped first. Column stays nullable: MySQL/MariaDB permit multiple
@@ -16,7 +16,7 @@ return new class extends Migration
      * no provider_payment_id) are unaffected.
      *
      * parent_payment_id and purchase_id are deliberately left as plain
-     * indexes — repeat deposits legitimately share a parent_payment_id, and
+     * indexes, repeat deposits legitimately share a parent_payment_id, and
      * multiple payments legitimately share a purchase_id.
      */
     public function up(): void

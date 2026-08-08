@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * A single, admin-managed announcement (singleton row, id=1). Ships with no
- * row at all — {@see current()} lazily creates an empty/inactive one so
+ * row at all, {@see current()} lazily creates an empty/inactive one so
  * nothing customer-facing renders until an admin explicitly writes content.
  */
 #[Fillable(['body', 'button_1_label', 'button_1_url', 'button_2_label', 'button_2_url', 'is_active'])]

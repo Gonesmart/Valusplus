@@ -13,8 +13,8 @@ use Tests\TestCase;
 
 /**
  * Password reset via Laravel's built-in broker (no hand-rolled tokens). The
- * central invariant: the POST send-link response — body, redirect target,
- * AND rate-limit behavior — must never differ based on whether the
+ * central invariant: the POST send-link response, body, redirect target,
+ * AND rate-limit behavior, must never differ based on whether the
  * submitted email has an account. Only response TIMING differs (mail is
  * sent synchronously only for a real user); that's an accepted, out-of-
  * scope side-channel, not something these tests try to close.
@@ -126,7 +126,7 @@ class PasswordResetTest extends TestCase
         $this->travelBack();
 
         // Proving the OLD password still works doesn't prove the new one
-        // wasn't set too — check the new password is rejected as well.
+        // wasn't set too, check the new password is rejected as well.
         $this->post(route('login'), [
             'email' => 'expire-me@example.com',
             'password' => 'new-password123',
@@ -159,7 +159,7 @@ class PasswordResetTest extends TestCase
         ])->assertSessionHasErrors('email');
 
         // Proving the OLD password still works doesn't prove the new one
-        // wasn't set too — check the new password is rejected as well.
+        // wasn't set too, check the new password is rejected as well.
         $this->post(route('login'), [
             'email' => 'tamper-me@example.com',
             'password' => 'new-password123',
@@ -180,7 +180,7 @@ class PasswordResetTest extends TestCase
 
         $user = User::factory()->create(['email' => 'limited@example.com']);
 
-        // config/auth.php: passwords.users.throttle is 60s — the BROKER
+        // config/auth.php: passwords.users.throttle is 60s, the BROKER
         // itself refuses to resend within that window (RESET_THROTTLED,
         // silently discarded by the controller). Advance past it between
         // each request so this test exercises OUR 5/hour limiter, not a
@@ -201,7 +201,7 @@ class PasswordResetTest extends TestCase
 
     /**
      * The per-email limiter is keyed on the raw submitted address, not on a
-     * resolved User — this proves it engages after the same 5 attempts for
+     * resolved User, this proves it engages after the same 5 attempts for
      * an address with NO account, so the limiter's own behavior can't be
      * used to distinguish a real email from a fake one.
      */

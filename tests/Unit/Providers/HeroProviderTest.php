@@ -45,7 +45,7 @@ class HeroProviderTest extends TestCase
 
     /**
      * CONFIRMED from a live getPrices?country=177 response: the country ID wraps
-     * the whole service-code map — {"177": {"ccu": {...}, "am": {...}, ...}} — not
+     * the whole service-code map, {"177": {"ccu": {...}, "am": {...}, ...}}, not
      * the array-wrapped shape an earlier reading of the docs' truncated example
      * assumed. That wrong assumption silently dropped every real row in production
      * (this is the regression this test guards).
@@ -102,7 +102,7 @@ class HeroProviderTest extends TestCase
 
     /**
      * Regression for a live bug: a production Hero order expired 200 minutes
-     * after creation instead of our intended 20 — the old ternary only fell
+     * after creation instead of our intended 20, the old ternary only fell
      * back to our TTL when the provider returned NOTHING, so a long provider
      * expiry always won outright. Our own ceiling must clamp it.
      */
@@ -125,7 +125,7 @@ class HeroProviderTest extends TestCase
 
     /**
      * The provider's own expiry must still win when it's SOONER than our
-     * ceiling — never extend past the provider's window, we'd hold a number
+     * ceiling, never extend past the provider's window, we'd hold a number
      * they've already released.
      */
     public function test_purchase_number_uses_the_providers_expiry_when_it_is_sooner(): void
@@ -208,7 +208,7 @@ class HeroProviderTest extends TestCase
                 ]))
                 // getServices()
                 ->push(json_encode(['status' => 'success', 'services' => [['code' => 'tg', 'name' => 'Telegram']]]))
-                // getPrices(country: 2) — country-ID-wrapped shape, confirmed live.
+                // getPrices(country: 2), country-ID-wrapped shape, confirmed live.
                 ->push(json_encode([
                     '2' => ['tg' => ['cost' => 0.08, 'count' => 100]],
                 ])),
@@ -229,7 +229,7 @@ class HeroProviderTest extends TestCase
     /**
      * Matches the exact shape captured from a live getPrices?country=177 response:
      * multiple services nested under one country-ID key. Also proves the count > 0
-     * filter — 'am' has 0 available numbers and must be excluded, unlike 'ccu'.
+     * filter, 'am' has 0 available numbers and must be excluded, unlike 'ccu'.
      */
     public function test_sync_catalog_unwraps_multiple_services_under_one_country_and_skips_zero_stock(): void
     {
@@ -256,8 +256,7 @@ class HeroProviderTest extends TestCase
 
     /**
      * Regression for a live bug, confirmed against a real BAD_KEY response captured
-     * via curl: Hero reports errors as a JSON object —
-     * {"title":"BAD_KEY","details":"Unauthorized"} — NOT the plain-text
+     * via curl: Hero reports errors as a JSON object, * {"title":"BAD_KEY","details":"Unauthorized"}, NOT the plain-text
      * SMS-Activate sentinel dialect. json_decode() succeeds on it, so it used to
      * flow silently into getCountries()'s array-shaped lookups and produce an
      * empty/garbage result rather than a clear error. Must throw instead.

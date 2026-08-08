@@ -16,8 +16,8 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * SMSPool — https://api.smspool.net/. Auth is the `key` field on every
- * request (form data, not a header). LIVE key, no sandbox — see the
+ * SMSPool, https://api.smspool.net/. Auth is the `key` field on every
+ * request (form data, not a header). LIVE key, no sandbox, see the
  * "Provider keys" guardrail in CLAUDE.md.
  */
 class SmsPoolProvider implements SmsProviderInterface, SupportsCatalogSync
@@ -55,7 +55,7 @@ class SmsPoolProvider implements SmsProviderInterface, SupportsCatalogSync
     /**
      * NOTE: SMSPool's docs list a `request/price` endpoint but don't fully
      * specify its params/response in what we have on file. This assumes the
-     * same `country`/`service` param names purchase/sms uses — verify against
+     * same `country`/`service` param names purchase/sms uses, verify against
      * the live docs before this is ever called for real.
      */
     public function getPrice(string $countryCode, string $serviceCode): float
@@ -84,7 +84,7 @@ class SmsPoolProvider implements SmsProviderInterface, SupportsCatalogSync
         }
 
         // Take whichever of our own TTL ceiling and the provider's own
-        // expires_in is sooner — never extend past the provider's window, or
+        // expires_in is sooner, never extend past the provider's window, or
         // we'd hold a number they've already released.
         $providerExpiry = Carbon::now()->addSeconds((int) $response['expires_in']);
         $ourExpiry = Carbon::now()->addMinutes((int) config('providers.smspool.rental_ttl_minutes', 20));
@@ -101,7 +101,7 @@ class SmsPoolProvider implements SmsProviderInterface, SupportsCatalogSync
      * Uses sms/check (single-order lookup) to match this interface's
      * per-order contract. A future polling job that checks many pending
      * orders at once should call request/active in bulk instead, per
-     * CLAUDE.md — that respects the rate limit far better than one
+     * CLAUDE.md, that respects the rate limit far better than one
      * sms/check call per pending order.
      */
     public function checkStatus(string $providerOrderId): OrderStatusResult
@@ -138,7 +138,7 @@ class SmsPoolProvider implements SmsProviderInterface, SupportsCatalogSync
 
     /**
      * NOTE: request/balance's exact response field isn't confirmed in what
-     * we have on file — assumes `balance`. Verify before relying on this.
+     * we have on file, assumes `balance`. Verify before relying on this.
      */
     public function getBalance(): float
     {
@@ -149,14 +149,14 @@ class SmsPoolProvider implements SmsProviderInterface, SupportsCatalogSync
 
     /**
      * POST /sms/all_stock with no country/service/pool filter returns the
-     * ENTIRE catalog in one call — {service, service_name, country,
+     * ENTIRE catalog in one call, {service, service_name, country,
      * country_name, pool, stock, price} rows. Deliberately NOT /request/pricing
-     * — that endpoint's documented example has no `stock` field at all, so a
+     *, that endpoint's documented example has no `stock` field at all, so a
      * 0-stock row couldn't be filtered from it; /sms/all_stock is a strict
      * superset of the same shape plus `stock`, one call, no extra round trip.
      *
      * CONFIRMED via a real response (the docs' example implied a flat array,
-     * which was wrong): the API double-nests — [[{row},{row},...}]], one outer
+     * which was wrong): the API double-nests, [[{row},{row},...}]], one outer
      * element wrapping the actual flat row array. Unwrapped defensively below
      * rather than assumed, so a flat response (if the API ever returns one)
      * still works unchanged.

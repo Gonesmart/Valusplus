@@ -33,7 +33,7 @@ class ServiceController extends Controller
         $services = $this->filteredQuery($request)
             ->with(['pricing' => fn ($q) => $q->orderBy('country_id')])
             // Sorts by each service's cheapest pricing row (MIN, via a scalar
-            // subquery) rather than a join — a join fanning out over every
+            // subquery) rather than a join, a join fanning out over every
             // matching pricing row would duplicate service rows in the page.
             ->when(
                 in_array($sort, ['price_asc', 'price_desc'], true),
@@ -51,14 +51,13 @@ class ServiceController extends Controller
             'pricing' => $this->pricing,
             'providerName' => fn (string $p) => Provider::adminName($p),
             'providers' => Provider::cases(),
-            // Country options narrow to the currently-filtered provider (if any) —
-            // a country only ever belongs to one provider, so showing every
+            // Country options narrow to the currently-filtered provider (if any), // a country only ever belongs to one provider, so showing every
             // provider's countries when one is already selected would just be noise.
             'countries' => Country::query()
                 ->when($request->filled('provider'), fn ($q) => $q->where('provider', $request->input('provider')))
                 ->orderBy('name')
                 ->get(),
-            // KPI band — Total Revenue reuses AdminMetrics::totalRevenueUsd(),
+            // KPI band, Total Revenue reuses AdminMetrics::totalRevenueUsd(),
             // the SAME method Overview's revenue card uses (reconciles exactly).
             'kpiTotalServices' => $this->metrics->serviceCount(),
             'kpiActiveServices' => $this->metrics->activeServiceCount(),
@@ -82,7 +81,7 @@ class ServiceController extends Controller
     {
         $validated = $request->validate([
             'is_active' => ['required', 'boolean'],
-            // Per service_pricing row: one text box — "25%" (percent) or
+            // Per service_pricing row: one text box, "25%" (percent) or
             // "500" (flat naira). Nullable → falls back to global default.
             'markup' => ['array'],
             'markup.*' => ['nullable', 'string', function ($attribute, $value, $fail) {
@@ -100,7 +99,7 @@ class ServiceController extends Controller
 
         $service->update(['is_active' => (bool) $validated['is_active']]);
 
-        // One transaction for the whole loop — without it, a mid-loop failure
+        // One transaction for the whole loop, without it, a mid-loop failure
         // (e.g. a DB-level rejection on one row) would leave the service
         // split across two markups: rows processed before the failure keep
         // the new value, rows after it keep the old one.
@@ -116,7 +115,7 @@ class ServiceController extends Controller
                 $pricingRow->markup_type = $parsed['type'] ?? 'percent';
                 // Recompute via the SAME method bulk markup uses (PricingCalculator::
                 // userPriceFor(), which reads markup_value/markup_type we just set
-                // and falls back to the global default) — one formula, one place,
+                // and falls back to the global default), one formula, one place,
                 // so single-edit and bulk-edit can never silently diverge.
                 $pricingRow->user_price = $this->pricing->userPriceFor($pricingRow);
                 $pricingRow->save();
@@ -127,7 +126,7 @@ class ServiceController extends Controller
     }
 
     /**
-     * Preview only — never mutates. Shows the admin exactly what bulkApply()
+     * Preview only, never mutates. Shows the admin exactly what bulkApply()
      * would do: the action, the value (for markup), and the affected count,
      * computed by the SAME selection-resolution query apply() will re-run.
      */
@@ -158,7 +157,7 @@ class ServiceController extends Controller
 
     /**
      * Re-validates and re-resolves the selection independently of bulkConfirm()
-     * — never trusts a count or ID list computed earlier. activate/deactivate is
+     *, never trusts a count or ID list computed earlier. activate/deactivate is
      * a single cheap bulk UPDATE; markup recomputes user_price for every
      * affected service_pricing row through PricingCalculator::
      * calculateUserPriceForMarkup() (the identical method update() now uses
@@ -167,7 +166,7 @@ class ServiceController extends Controller
      *
      * markup is split into its own branch because, unlike the single-UPDATE
      * activate/deactivate path, it can fail PARTWAY through (applyMarkup()'s
-     * per-chunk transactions) — that outcome must never be flashed or
+     * per-chunk transactions), that outcome must never be flashed or
      * audit-logged as a plain success.
      */
     public function bulkApply(Request $request): RedirectResponse
@@ -195,7 +194,7 @@ class ServiceController extends Controller
         $result = $this->applyMarkup($serviceIds, $this->pricing->parseMarkupInput($rawMarkup));
 
         // Distinct audit action on failure (never the success action with a
-        // scary-sounding message) — the log itself must be honest about
+        // scary-sounding message), the log itself must be honest about
         // whether the markup actually applied, not just readable.
         AuditLog::record(
             $request->user(),
@@ -215,7 +214,7 @@ class ServiceController extends Controller
         return $request->validate([
             'action' => ['required', Rule::in(['activate', 'deactivate', 'markup'])],
             // Same "25%" (percent) or "500" (flat naira) syntax as the
-            // per-service edit form — parseMarkupInput() rejects flat <= 0,
+            // per-service edit form, parseMarkupInput() rejects flat <= 0,
             // negative/out-of-range percent, and non-numeric input, so
             // there's no separate min/max rule to duplicate that here.
             'markup_percent' => ['required_if:action,markup', 'nullable', 'string', function ($attribute, $value, $fail) {
@@ -254,15 +253,14 @@ class ServiceController extends Controller
     }
 
     /**
-     * The SAME filter logic index() uses, keyed off identically-named inputs —
-     * shared verbatim (not reimplemented) by the "all filtered" bulk-selection
+     * The SAME filter logic index() uses, keyed off identically-named inputs, * shared verbatim (not reimplemented) by the "all filtered" bulk-selection
      * path, via bulkConfirm()/bulkApply()'s hidden form fields carrying the same
      * provider/country_id/status/search names the index page's GET filters use.
      */
     private function filteredQuery(Request $request): Builder
     {
         return Service::query()
-            // Plain input(), never string() — Request::string() returns a
+            // Plain input(), never string(), Request::string() returns a
             // Stringable OBJECT, and comparing that with === against a literal
             // (as the status filter below does) is always false regardless of
             // content, since an object can never be === to a string. That exact
@@ -274,7 +272,7 @@ class ServiceController extends Controller
             ))
             ->when($request->filled('status'), fn ($q) => $q->where('is_active', $request->input('status') === 'active'))
             // min_price/max_price both apply to the SAME pricing row inside one
-            // whereHas — two separate whereHas calls would let a service with a
+            // whereHas, two separate whereHas calls would let a service with a
             // $1 row and a $100 row falsely match min=50&max=60 (each bound
             // satisfied by a different row, neither row actually in range).
             ->when($request->filled('min_price') || $request->filled('max_price'), fn ($q) => $q->whereHas(
@@ -314,16 +312,15 @@ class ServiceController extends Controller
         // cursor() keeps memory bounded even across 16k+ rows (Hero's largest
         // services alone can carry ~195 country rows each). Each row's
         // user_price goes through the same PricingCalculator::
-        // calculateUserPriceForMarkup() update() uses — never a bulk SQL
+        // calculateUserPriceForMarkup() update() uses, never a bulk SQL
         // expression duplicating that formula.
         //
-        // Each 500-row chunk commits in its OWN transaction (deliberate —
-        // holding row locks across every affected row for the whole
+        // Each 500-row chunk commits in its OWN transaction (deliberate, // holding row locks across every affected row for the whole
         // operation is a bigger risk than a partial apply on this
         // multi-admin, money-adjacent app). That means a failure partway
         // through leaves earlier chunks committed to the new markup and
         // later chunks still on the old one. The danger isn't the partial
-        // apply itself, it's doing it SILENTLY — so a failure here is caught
+        // apply itself, it's doing it SILENTLY, so a failure here is caught
         // and reported with an explicit re-run instruction rather than
         // surfacing as a bare, unexplained 500.
         try {
@@ -348,7 +345,7 @@ class ServiceController extends Controller
             return [
                 'success' => false,
                 'message' => "Bulk markup FAILED after updating only {$rowCount} pricing row(s) to {$markupLabel} markup. ".
-                    'The catalogue may now be split across two markups — re-run this bulk action to finish applying it.',
+                    'The catalogue may now be split across two markups, re-run this bulk action to finish applying it.',
             ];
         }
 

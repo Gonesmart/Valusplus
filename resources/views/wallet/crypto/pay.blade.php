@@ -9,7 +9,7 @@
         >
             {{--
                 Safety control, not copy: this must be the first thing read,
-                above the address — a wrong-network send is unrecoverable.
+                above the address, a wrong-network send is unrecoverable.
             --}}
             <div class="flex items-start gap-2 rounded-[var(--radius-control)] bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">
                 <x-icon.shield-check class="h-5 w-5 shrink-0" />

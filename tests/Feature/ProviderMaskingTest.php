@@ -12,7 +12,7 @@ use Tests\TestCase;
 /**
  * CLAUDE.md's non-negotiable rule: customers never see a real supplier name.
  * The storefront is a single flat 4-tab strip (USA 1/USA 2/Intl S1/Intl S2), each
- * tab a masked server directly — this proves it still leaks nothing across
+ * tab a masked server directly, this proves it still leaks nothing across
  * all 4 real providers live on the page at once.
  */
 class ProviderMaskingTest extends TestCase
@@ -23,7 +23,7 @@ class ProviderMaskingTest extends TestCase
 
     public function test_dashboard_never_leaks_a_real_provider_name(): void
     {
-        // Deliberately generic names — must not embed the real provider string,
+        // Deliberately generic names, must not embed the real provider string,
         // otherwise the test would flag its own fixture data as a "leak".
         foreach (['smspool', 'getatext', 'daisy', 'hero'] as $provider) {
             $service = Service::create(['name' => 'WhatsApp', 'provider' => $provider, 'provider_service_code' => 'svc']);
@@ -40,7 +40,7 @@ class ProviderMaskingTest extends TestCase
             $this->assertStringNotContainsString($needle, $lowerHtml, "Rendered dashboard HTML leaked the raw provider string [{$needle}].");
         }
 
-        // The masked labels must still be present — proves this isn't a false
+        // The masked labels must still be present, proves this isn't a false
         // negative from the page failing to render the four tabs at all.
         $this->assertStringContainsString('USA 1', $html);
         $this->assertStringContainsString('USA 2', $html);

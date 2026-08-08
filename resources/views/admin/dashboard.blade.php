@@ -1,10 +1,10 @@
 @php
     use App\Enums\TransactionType;
     $txTint = [
-        'deposit' => ['bg' => 'linear-gradient(135deg,#7c3aed,#5b21b6)', 'pill' => 'pill-violet'],
-        'purchase' => ['bg' => 'linear-gradient(135deg,#059669,#047857)', 'pill' => 'pill-green'],
-        'refund' => ['bg' => 'linear-gradient(135deg,#0d1b71,#1e2a8a)', 'pill' => 'pill-blue'],
-        'adjustment' => ['bg' => 'linear-gradient(135deg,#d97706,#b45309)', 'pill' => 'pill-amber'],
+        'deposit' => ['bg' => '#7c3aed', 'pill' => 'pill-violet'],
+        'purchase' => ['bg' => '#059669', 'pill' => 'pill-green'],
+        'refund' => ['bg' => '#0d1b71', 'pill' => 'pill-blue'],
+        'adjustment' => ['bg' => '#d97706', 'pill' => 'pill-amber'],
     ];
 @endphp
 <x-layouts.admin title="Overview">
@@ -16,9 +16,9 @@
     @if ($pendingDeposits > 0)
         <a href="{{ route('admin.deposits.index', ['status' => 'pending']) }}"
            class="fade-in mb-6 flex items-center justify-between gap-3 rounded-[var(--radius-card)] px-5 py-4 ring-1 ring-inset ring-amber-200 transition hover:brightness-95"
-           style="background: linear-gradient(90deg, #fffbeb 0%, #fff7ed 100%);">
+           style="background: #fffbeb;">
             <div class="flex items-center gap-4">
-                <span class="flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-white" style="background: linear-gradient(135deg,#f59e0b,#d97706);">
+                <span class="flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-white" style="background: #f59e0b;">
                     <x-icon.money-bill class="h-5 w-5" />
                 </span>
                 <div>
@@ -26,26 +26,26 @@
                     <p class="text-sm text-amber-700">Review and verify with the gateway</p>
                 </div>
             </div>
-            <span class="btn-primary" style="background: linear-gradient(135deg,#f59e0b,#d97706);">Check &rarr;</span>
+            <span class="btn-primary" style="background: #f59e0b;">Check &rarr;</span>
         </a>
     @endif
 
     <!-- KPI cards -->
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <x-admin.kpi label="Total Users" :value="number_format($totalUsers)" chip="customers" delay="0s"
-            gradient="linear-gradient(135deg,#0d1b71 0%,#1e2a8a 100%)">
+            gradient="#122f29">
             <x-slot:icon><x-icon.users class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Total Revenue" :value="\App\Support\Money::ngn($toNgn($totalRevenue))" chip="revenue" delay="0.06s"
-            gradient="linear-gradient(135deg,#5C1A2E 0%,#431322 100%)">
+            gradient="#8c7146">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Total Profit" :value="\App\Support\Money::ngn($toNgn($totalProfit))" chip="net" delay="0.12s"
-            gradient="linear-gradient(135deg,#059669 0%,#047857 100%)">
+            gradient="#2a5a4e">
             <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Active Rentals" :value="number_format($activeRentals)" chip="live" delay="0.18s"
-            gradient="linear-gradient(135deg,#d97706 0%,#b45309 100%)">
+            gradient="#a38857">
             <x-slot:icon><x-icon.device-phone class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
     </div>
@@ -59,7 +59,7 @@
             </div>
             <div class="space-y-1">
                 @forelse ($recentTransactions as $t)
-                    @php($tint = $txTint[$t->type->value] ?? ['bg' => 'linear-gradient(135deg,#64748b,#475569)', 'pill' => 'pill-slate'])
+                    @php($tint = $txTint[$t->type->value] ?? ['bg' => '#64748b', 'pill' => 'pill-slate'])
                     <div class="activity-row">
                         <div class="flex min-w-0 items-center gap-3">
                             <span class="activity-avatar" style="background: {{ $tint['bg'] }};">{{ strtoupper(substr($t->user->name, 0, 2)) }}</span>

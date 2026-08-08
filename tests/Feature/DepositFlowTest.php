@@ -35,7 +35,7 @@ class DepositFlowTest extends TestCase
 
     /**
      * Covers the retained bank-transfer fallback (DepositService::initiate()
-     * + payWithBankTransfer()), NOT the live deposit path — WalletController
+     * + payWithBankTransfer()), NOT the live deposit path, WalletController
      * ::deposit() now calls initiateHostedCheckout() instead. A pass here is
      * not evidence the main flow works.
      */
@@ -73,13 +73,13 @@ class DepositFlowTest extends TestCase
         $this->assertSame('TRP3563212', $deposit->meta['account_number']);
         $this->assertSame('Wema Bank', $deposit->meta['bank_name']);
         $this->assertEquals(5075, $deposit->meta['total_ngn']);
-        // Still pending — nothing credited until the transfer is verified.
+        // Still pending, nothing credited until the transfer is verified.
         $this->assertSame('0.0000', (string) $user->fresh()->balance);
     }
 
     /**
      * Covers the retained bank-transfer fallback (DepositService::initiate()
-     * + payWithBankTransfer()), NOT the live deposit path — WalletController
+     * + payWithBankTransfer()), NOT the live deposit path, WalletController
      * ::deposit() now calls initiateHostedCheckout() instead. A pass here is
      * not evidence the main flow works.
      */
@@ -114,7 +114,7 @@ class DepositFlowTest extends TestCase
         });
 
         // PAY matches the documented bank-transfer payload EXACTLY: reference,
-        // paymentoption, country, BankTransfer — and, per the TransactPay spec,
+        // paymentoption, country, BankTransfer, and, per the TransactPay spec,
         // NO mobile/customer block (the order carries the mobile from create).
         Http::assertSent(function (\Illuminate\Http\Client\Request $request) {
             if (! str_contains($request->url(), '/payment/order/pay')) {
@@ -133,7 +133,7 @@ class DepositFlowTest extends TestCase
 
     public function test_create_order_fails_fast_with_a_clear_error_when_user_has_no_phone(): void
     {
-        // No Http::fake — the guard must throw BEFORE any gateway call, so the
+        // No Http::fake, the guard must throw BEFORE any gateway call, so the
         // failure is our clear message, not TransactPay's "Mobile field is required".
         $user = User::factory()->create(['phone' => null]);
 
@@ -146,7 +146,7 @@ class DepositFlowTest extends TestCase
 
     public function test_deposit_requires_a_phone_number_and_makes_no_gateway_call_without_one(): void
     {
-        // No Http::fake — preventStrayRequests would fail if TransactPay were hit.
+        // No Http::fake, preventStrayRequests would fail if TransactPay were hit.
         $user = User::factory()->create(['balance' => 0, 'phone' => null]);
 
         $this->actingAs($user)->post(route('wallet.deposit'), ['amount_ngn' => 5000])
@@ -180,7 +180,7 @@ class DepositFlowTest extends TestCase
         $this->assertSame('2.9709', (string) $deposit->amount_usd);
 
         // The RedirectUrl we hand TransactPay must carry the reference
-        // ourselves — TransactPay is not documented to append one on return.
+        // ourselves, TransactPay is not documented to append one on return.
         Http::assertSent(function ($request) use ($deposit) {
             return str_contains($request->url(), '/payment/create')
                 && str_contains((string) data_get($request->data(), 'payment.RedirectUrl'), $deposit->gateway_reference);
@@ -252,7 +252,7 @@ class DepositFlowTest extends TestCase
         $this->actingAs($user)
             ->get(route('wallet.callback', ['reference' => $deposit->gateway_reference]))
             ->assertRedirect(route('wallet.index'))
-            ->assertSessionHas('status', 'Your payment is still being confirmed — we will credit your wallet automatically once it clears.');
+            ->assertSessionHas('status', 'Your payment is still being confirmed, we will credit your wallet automatically once it clears.');
 
         $this->assertSame(DepositStatus::Pending, $deposit->fresh()->status);
         $this->assertSame('0.0000', (string) $user->fresh()->balance);
@@ -267,7 +267,7 @@ class DepositFlowTest extends TestCase
         [, $deposit] = $this->pendingDeposit();
         $intruder = User::factory()->create(['email_verified_at' => now()]);
 
-        // No Http::fake — preventStrayRequests would fail if TransactPay were
+        // No Http::fake, preventStrayRequests would fail if TransactPay were
         // hit; the ownership check must short-circuit before any verify call.
         $this->actingAs($intruder)
             ->get(route('wallet.callback', ['reference' => $deposit->gateway_reference]))
@@ -351,7 +351,7 @@ class DepositFlowTest extends TestCase
     {
         [$user, $deposit] = $this->pendingDeposit();
 
-        // Verify is the trust anchor — it says Failed, so no matter what the
+        // Verify is the trust anchor, it says Failed, so no matter what the
         // (unsigned) webhook body claims, nothing is credited.
         Http::fake([
             self::BASE.'/payment/order/verify' => $this->verifyResponse(4, 'Failed', 5000),
@@ -405,7 +405,7 @@ class DepositFlowTest extends TestCase
     {
         [$user, $deposit] = $this->pendingDeposit();
 
-        // Verified amount (4000) differs from what we recorded (5000) — refuse.
+        // Verified amount (4000) differs from what we recorded (5000), refuse.
         Http::fake([
             self::BASE.'/payment/order/verify' => $this->verifyResponse(5, 'Successful', 4000),
         ]);
@@ -482,7 +482,7 @@ class DepositFlowTest extends TestCase
         ]);
 
         // Verified amount (4000) would mismatch any real NGN figure, but
-        // there is none to check for this deposit — the NGN guard must not
+        // there is none to check for this deposit, the NGN guard must not
         // run, and the credit must go through on the USD amount.
         Http::fake([
             self::BASE.'/payment/order/verify' => $this->verifyResponse(5, 'Successful', 4000),
@@ -528,7 +528,7 @@ class DepositFlowTest extends TestCase
 
     /**
      * The view's status pill used to be a `match` with no default arm
-     * covering only Completed/Pending/Failed — a customer with a
+     * covering only Completed/Pending/Failed, a customer with a
      * PartiallyPaid, Expired, or Refunded deposit got an UnhandledMatchError
      * (a 500) just from opening their own deposit history. If that
      * regresses, this request stops returning 200.
@@ -562,7 +562,7 @@ class DepositFlowTest extends TestCase
 
     public function test_webhook_for_unknown_reference_is_logged_but_makes_no_api_call(): void
     {
-        // No Http::fake — preventStrayRequests would fail if verify were called.
+        // No Http::fake, preventStrayRequests would fail if verify were called.
         $this->postJson(route('webhooks.transactpay'), $this->webhookPayload('REF-DOESNOTEXIST'))->assertOk();
 
         $log = WebhookLog::sole();

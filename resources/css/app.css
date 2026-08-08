@@ -4,8 +4,21 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* SmartSaints brand palette (from the PinPoint identity) as utility tokens. */
+    --color-pine: #122f29;
+    --color-pine-700: #173a32;
+    --color-pine-600: #1e463c;
+    --color-pine-500: #2a5a4e;
+    --color-gold: #a38857;
+    --color-gold-bright: #b89b68;
+    --color-gold-deep: #8c7146;
+    --color-cream: #f1f1f0;
+    --color-sand: #e9dfcc;
+    --color-muted: #5b6b65;
 }
 
 /*
@@ -15,19 +28,19 @@
  * these two blocks, not a find-and-replace across every view.
  */
 [data-zone='public'] {
-    --zone-primary: #0d1b71;
-    --zone-primary-dark: #091454;
-    --zone-primary-soft: #eef1fb;
-    --zone-accent: #5c1a2e;
-    --zone-accent-soft: #fbeef1;
+    --zone-primary: #122f29; /* pine, hero bg, primary buttons */
+    --zone-primary-dark: #0c211d;
+    --zone-primary-soft: #eef1f0;
+    --zone-accent: #a38857; /* brass gold, step numbers, accent tiles */
+    --zone-accent-soft: #efe7d6;
 }
 
 [data-zone='dashboard'] {
-    --zone-primary: #5c1a2e;
-    --zone-primary-dark: #431322;
-    --zone-primary-soft: #fbeef1;
-    --zone-accent: #0d1b71;
-    --zone-accent-soft: #eef1fb;
+    --zone-primary: #122f29; /* pine surface (admin sidebar) */
+    --zone-primary-dark: #0c211d;
+    --zone-primary-soft: #eef1f0;
+    --zone-accent: #a38857; /* gold accent */
+    --zone-accent-soft: #efe7d6;
 }
 
 /*
@@ -37,12 +50,12 @@
  * A future palette change is still one edit to these tokens.
  */
 [data-zone='app'] {
-    --zone-primary: #5c1a2e; /* wine — primary buttons, active nav, badges, active tabs, hovers */
-    --zone-primary-dark: #431322;
-    --zone-primary-soft: #fbeef1;
-    --zone-accent: #0d1b71; /* blue — the one dark card (wallet balance hero) */
-    --zone-accent-dark: #091454;
-    --zone-accent-soft: #eef1fb;
+    --zone-primary: #a38857; /* brass gold, primary buttons (Buy/Fund), active nav, active tabs, balance pill */
+    --zone-primary-dark: #8c7146;
+    --zone-primary-soft: #efe7d6;
+    --zone-accent: #122f29; /* pine, the one dark card (wallet balance hero) */
+    --zone-accent-dark: #0c211d;
+    --zone-accent-soft: #efe7d6;
 }
 
 :root {
@@ -53,7 +66,7 @@
 
 @layer base {
     body {
-        @apply bg-slate-50 text-slate-800 antialiased;
+        @apply bg-[#f1f1f0] text-slate-800 antialiased;
     }
 }
 
@@ -83,13 +96,13 @@
         background-color: var(--zone-accent);
     }
 
-    /* Cards — identical shape in both zones */
+    /* Cards, identical shape in both zones */
     .card {
         @apply rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-100;
         box-shadow: var(--shadow-card);
     }
 
-    /* List page card — header (title/subtitle + filter form) atop a table */
+    /* List page card, header (title/subtitle + filter form) atop a table */
     .list-card {
         @apply overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-slate-100;
         box-shadow: var(--shadow-card);
@@ -167,6 +180,9 @@
     .pill-slate {
         @apply bg-slate-100 text-slate-600 ring-slate-200;
     }
+    .pill-gold {
+        @apply bg-sand text-gold-deep ring-gold/30;
+    }
 
     /* Sidebar (dashboard zone) */
     .sidebar-heading {
@@ -188,7 +204,7 @@
         @apply relative inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-700;
     }
     .balance-pill {
-        @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-white;
+        @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-sm font-semibold tabular-nums text-white;
         background-color: var(--zone-primary);
     }
 
@@ -201,7 +217,7 @@
         @apply flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 transition hover:bg-slate-50;
     }
 
-    /* Auth card wordmark logo — shared across both zones */
+    /* Auth card wordmark logo, shared across both zones */
     .brand-mark {
         @apply inline-flex items-center gap-2 text-lg font-bold tracking-tight;
     }
@@ -210,13 +226,14 @@
         background-color: var(--zone-accent);
     }
 
-    /* Tabs (storefront panels) */
+    /* Tabs (storefront panels), pill-shaped to match the SmartSaints mockup */
     .tab-button {
-        @apply inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-4 py-2 text-sm font-semibold text-slate-500 transition hover:text-slate-700;
+        @apply inline-flex items-center gap-1.5 rounded-full border border-[#122f29]/15 bg-white px-4 py-2 text-sm font-medium text-muted transition hover:border-gold;
     }
     .tab-button.is-active {
-        @apply text-white;
+        @apply font-semibold text-white;
         background-color: var(--zone-primary);
+        border-color: var(--zone-primary);
     }
 
     /* Refund reassurance banner */
@@ -234,7 +251,7 @@
         @apply text-rose-500 hover:text-rose-600;
     }
 
-    /* Landing — stat tiles */
+    /* Landing, stat tiles */
     .stat-tile {
         @apply rounded-[var(--radius-card)] bg-white/10 px-6 py-5 text-center backdrop-blur;
     }
@@ -245,7 +262,7 @@
         @apply mt-1 text-sm text-white/70;
     }
 
-    /* Landing — feature / step / testimonial cards */
+    /* Landing, feature / step / testimonial cards */
     .feature-card {
         @apply rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-lg;
         box-shadow: var(--shadow-card);
@@ -275,7 +292,7 @@
     }
 
     /*
-     * Admin panel — richer, Perry-aligned treatment. Colorful gradient KPI
+     * Admin panel, richer, Perry-aligned treatment. Colorful gradient KPI
      * cards (SMS Villa energy) in our wine/blue palette, gradient-text section
      * headers, icon tiles, hover lift, staggered fade-in.
      */
@@ -299,11 +316,11 @@
         background: rgba(255, 255, 255, 0.18);
     }
 
-    /* Admin page header — icon tile + title + subtitle */
+    /* Admin page header, icon tile + title + subtitle */
     .admin-header-icon {
         @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-white;
-        background: linear-gradient(135deg, var(--zone-primary) 0%, var(--zone-accent) 100%);
-        box-shadow: 0 6px 16px rgba(92, 26, 46, 0.28);
+        background-color: var(--zone-primary);
+        box-shadow: 0 6px 16px rgba(18, 47, 41, 0.22);
     }
 
     /* Card with a thin gradient accent bar on top (Perry metric-card cue) */
@@ -314,7 +331,7 @@
     .accent-card::before {
         content: '';
         @apply absolute inset-x-0 top-0 h-1;
-        background: linear-gradient(90deg, var(--zone-primary), var(--zone-accent));
+        background-color: var(--zone-accent);
     }
 
     /* Section heading with an accent-tinted icon chip */
@@ -353,7 +370,7 @@
 }
 
 /*
- * Landing hero visual (PUBLIC / blue zone only — never the dashboard).
+ * Landing hero visual (PUBLIC / blue zone only, never the dashboard).
  * A frosted "live verification" card with decorative, made-up codes, plus
  * two floating accent cards for depth. Purely decorative (aria-hidden): the
  * codes/services are static placeholders, not real orders. CSS-only motion,
@@ -369,17 +386,14 @@
 
 /* soft glow blobs behind the cards (clipped by the section's overflow-hidden) */
 .hero-glow {
-    position: absolute;
-    border-radius: 9999px;
-    filter: blur(64px);
-    pointer-events: none;
+    display: none;
 }
 .hero-glow-1 {
     width: 20rem;
     height: 20rem;
     top: -4rem;
     right: -3rem;
-    background: #2f43c9;
+    background: #a38857;
     opacity: 0.45;
 }
 .hero-glow-2 {
@@ -387,7 +401,7 @@
     height: 15rem;
     bottom: -3rem;
     left: 25%;
-    background: #4759e0;
+    background: #2a5a4e;
     opacity: 0.35;
 }
 
@@ -454,8 +468,8 @@
     width: 2.5rem;
     border-radius: 0.7rem;
     color: #fff;
-    background: linear-gradient(135deg, #3346c4 0%, #5566e6 100%);
-    box-shadow: 0 6px 14px rgba(30, 45, 160, 0.5);
+    background: #122f29;
+    box-shadow: 0 6px 14px rgba(18, 47, 41, 0.4);
 }
 .verify-meta {
     min-width: 0;
@@ -487,7 +501,7 @@
     white-space: nowrap;
 }
 
-/* floating accent cards — solid white, pop off the glass with depth */
+/* floating accent cards, solid white, pop off the glass with depth */
 .float-card {
     position: absolute;
     z-index: 3;
@@ -508,7 +522,7 @@
     width: 2rem;
     border-radius: 0.6rem;
     color: #fff;
-    background: linear-gradient(135deg, var(--zone-primary) 0%, #2f43c9 100%);
+    background: var(--zone-primary);
 }
 .float-card-title {
     font-size: 0.8rem;
@@ -571,7 +585,7 @@
     }
 }
 
-/* Decorative float cards would crowd small screens — hide them there. */
+/* Decorative float cards would crowd small screens, hide them there. */
 @media (max-width: 639px) {
     .float-card {
         display: none;
@@ -594,27 +608,50 @@
 }
 
 /*
- * Customer dashboard zone — LIGHT sidebar overrides (decision #11, revised).
- * The shared .sidebar-* component classes assume a dark surface (white text);
- * these unlayered, zone-scoped rules flip them to a white sidebar with slate
- * text and a solid-wine active item. Admin (data-zone='dashboard') is not
- * matched by these selectors, so its dark wine sidebar is untouched.
+ * Customer dashboard zone, DARK PINE sidebar (matches the SmartSaints mockup,
+ * site/dashboard.html). The shared .sidebar-* classes assume a dark surface,
+ * so these zone-scoped rules only retint them to the cream/gold palette: cream
+ * links, a gold-tinted active item with a gold icon, flat (no gradient/glow).
+ * Admin (data-zone='dashboard') is not matched by these selectors.
  */
 [data-zone='app'] .sidebar-heading {
-    color: #94a3b8; /* slate-400 */
+    color: rgba(241, 241, 240, 0.4); /* cream/40 */
 }
 [data-zone='app'] .sidebar-link {
-    color: #475569; /* slate-600 */
+    color: rgba(241, 241, 240, 0.75); /* cream/75 */
 }
 [data-zone='app'] .sidebar-link:hover {
-    background-color: #f1f5f9; /* slate-100 */
-    color: #0f172a; /* slate-900 */
+    background-color: rgba(241, 241, 240, 0.06);
+    color: #f1f1f0; /* cream */
 }
 [data-zone='app'] .sidebar-link.is-active,
 [data-zone='app'] .sidebar-link.is-active:hover {
-    background-color: var(--zone-primary); /* solid wine active item */
-    color: #ffffff;
+    background-color: rgba(163, 136, 87, 0.18); /* gold-tinted active */
+    color: #f1f1f0;
 }
-[data-zone='app'] .sidebar-link.is-active:hover {
-    background-color: var(--zone-primary-dark);
+[data-zone='app'] .sidebar-link.is-active svg {
+    color: #a38857; /* gold icon on the active item */
+}
+
+/*
+ * SmartSaints contrast fix: the app zone's --zone-primary is brass gold, but
+ * the shared component classes hardcode white text (built for the old dark-wine
+ * primary). White-on-gold fails contrast, so these gold-FILLED controls carry
+ * dark pine text instead, matching the gadget-store "Add to cart" look (gold
+ * button, dark label). The sidebar active item is a translucent tint, not a
+ * gold fill, so it keeps cream text (handled above).
+ */
+[data-zone='app'] .btn-primary,
+[data-zone='app'] .btn-primary:hover,
+[data-zone='app'] .tab-button.is-active,
+[data-zone='app'] .balance-pill {
+    color: #122f29;
+}
+/* Gold step numbers on the public landing also need dark text for contrast. */
+[data-zone='public'] .step-number {
+    color: #122f29;
+}
+/* Gold primary CTA on the public landing ("Get started free") needs dark text. */
+[data-zone='public'] .btn-accent {
+    color: #122f29;
 }

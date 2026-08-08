@@ -7,8 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One row per sensitive admin action. Stores who/what/which-subject/when only —
- * NEVER the secret value that changed (that would defeat encrypting it at rest).
+ * One row per sensitive admin action. Stores who/what/which-subject/when only, * NEVER the secret value that changed (that would defeat encrypting it at rest).
  */
 #[Fillable(['user_id', 'action', 'subject'])]
 class AuditLog extends Model

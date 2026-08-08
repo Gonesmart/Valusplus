@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('iso_code', 2)->nullable();
-            // 'smspool' or 'getatext' — generic provider column, never a provider-named FK.
+            // 'smspool' or 'getatext', generic provider column, never a provider-named FK.
             $table->string('provider');
             $table->string('provider_country_code');
             $table->boolean('is_active')->default(true);

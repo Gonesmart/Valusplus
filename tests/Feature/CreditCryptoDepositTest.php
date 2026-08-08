@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
- * DepositService::creditCrypto() — the crediting counterpart to confirm()
+ * DepositService::creditCrypto(), the crediting counterpart to confirm()
  * for the NOWPayments rail, deliberately its OWN method rather than a
  * branch inside confirm() (see that method's docblock for why: branching
  * one function on rail is what created the amount_ngn null trap).
@@ -67,7 +67,7 @@ class CreditCryptoDepositTest extends TestCase
 
     /**
      * partially_paid is not failed (the user sent something) but is
-     * emphatically not a completed payment — no credit, no auto-refund.
+     * emphatically not a completed payment, no credit, no auto-refund.
      */
     public function test_partially_paid_status_is_recorded_and_does_not_credit(): void
     {
@@ -93,7 +93,7 @@ class CreditCryptoDepositTest extends TestCase
 
     /**
      * Every non-finished, non-partially_paid status (waiting here) records
-     * the raw status and stops — no credit. The deposit stays Pending: the
+     * the raw status and stops, no credit. The deposit stays Pending: the
      * status column has no dedicated value for "waiting", so it is not
      * force-mapped onto an inaccurate one.
      */
@@ -121,7 +121,7 @@ class CreditCryptoDepositTest extends TestCase
 
     /**
      * `failed` is the one non-finished status with a dedicated column
-     * value — it maps onto DepositStatus::Failed rather than staying
+     * value, it maps onto DepositStatus::Failed rather than staying
      * Pending or living only in meta.
      */
     public function test_a_failed_status_maps_onto_the_failed_column_value(): void
@@ -147,7 +147,7 @@ class CreditCryptoDepositTest extends TestCase
 
     /**
      * `expired` is terminal (NOWPayments will never move the payment again)
-     * and now has a dedicated column value — if the mapping were missing,
+     * and now has a dedicated column value, if the mapping were missing,
      * this deposit would incorrectly stay Pending forever and keep
      * inflating the admin "Pending" KPI for a payment window that's dead.
      */
@@ -174,7 +174,7 @@ class CreditCryptoDepositTest extends TestCase
     }
 
     /**
-     * `refunded` is likewise terminal and gets its own column value — same
+     * `refunded` is likewise terminal and gets its own column value, same
      * failure mode as expired if the mapping regressed: the row would stay
      * Pending, masking that NOWPayments already returned the funds.
      */
@@ -210,7 +210,7 @@ class CreditCryptoDepositTest extends TestCase
         $user = User::factory()->create(['email_verified_at' => now(), 'balance' => 0]);
         $deposit = $this->pendingCryptoDeposit($user, ['amount_usd' => 50]);
 
-        // Gateway says 40, we recorded 50 — refuse.
+        // Gateway says 40, we recorded 50, refuse.
         Http::fake([
             self::BASE.'/v1/payment/123456789' => Http::response([
                 'payment_id' => '123456789',
@@ -229,7 +229,7 @@ class CreditCryptoDepositTest extends TestCase
 
     /**
      * The tolerance comparison must not refuse a legitimate fractional
-     * amount that matches exactly — proves the 0.005 tolerance doesn't
+     * amount that matches exactly, proves the 0.005 tolerance doesn't
      * accidentally widen into rejecting good matches.
      */
     public function test_a_fractional_amount_that_matches_exactly_credits_successfully(): void
@@ -254,7 +254,7 @@ class CreditCryptoDepositTest extends TestCase
 
     /**
      * A one-cent discrepancy is well outside the 0.005 tolerance and must
-     * still be refused — the tolerance exists for float noise, not for
+     * still be refused, the tolerance exists for float noise, not for
      * genuinely different amounts.
      */
     public function test_a_one_cent_discrepancy_is_still_refused(): void
@@ -279,7 +279,7 @@ class CreditCryptoDepositTest extends TestCase
     }
 
     /**
-     * The happy path: finished status, matching price_amount — credited,
+     * The happy path: finished status, matching price_amount, credited,
      * using price_amount (never actually_paid/outcome_amount) as the
      * credited figure.
      */
@@ -293,8 +293,7 @@ class CreditCryptoDepositTest extends TestCase
                 'payment_id' => '123456789',
                 'payment_status' => 'finished',
                 'price_amount' => 50,
-                // actually_paid deliberately different from price_amount —
-                // proves the credited figure is price_amount, not this.
+                // actually_paid deliberately different from price_amount, // proves the credited figure is price_amount, not this.
                 'actually_paid' => 49.5,
             ], 200),
         ]);
@@ -312,7 +311,7 @@ class CreditCryptoDepositTest extends TestCase
 
     /**
      * Idempotency: a second call for an already-completed deposit must not
-     * credit twice. Only one Http::fake response is registered — the second
+     * credit twice. Only one Http::fake response is registered, the second
      * call's fast idempotent path (status already Completed) must not even
      * re-fetch the gateway status.
      */

@@ -18,7 +18,7 @@ use InvalidArgumentException;
 
 /**
  * Owns wallet funding via TransactPay and NOWPayments. The money-critical
- * rule (CLAUDE.md): a webhook is only a trigger — we ALWAYS re-verify
+ * rule (CLAUDE.md): a webhook is only a trigger, we ALWAYS re-verify
  * server-side before crediting, and crediting is idempotent (locked
  * re-check on the deposit row before every credit) so a webhook firing
  * twice can never double-credit, on either rail.
@@ -37,7 +37,7 @@ class DepositService
      * rate the user saw), create + pay the TransactPay order, and stash the
      * dynamic bank-transfer account the user must send money to. Returns the
      * pending deposit; the user is then shown transfer instructions. Nothing is
-     * credited here — that happens only once the transfer is verified.
+     * credited here, that happens only once the transfer is verified.
      */
     public function initiate(User $user, float $amountNgn): Deposit
     {
@@ -98,8 +98,8 @@ class DepositService
      * Start a hosted-checkout deposit: a single call to TransactPay's
      * /payment/create returns a URL that lets the customer pick card / bank
      * transfer / OPay / PalmPay themselves on TransactPay's own page.
-     * Mirrors initiate() in every respect that touches money — reference
-     * generation, rate locking, USD conversion, deposits row shape — kept as
+     * Mirrors initiate() in every respect that touches money, reference
+     * generation, rate locking, USD conversion, deposits row shape, kept as
      * its OWN method rather than a branch inside initiate(): branching one
      * function on rail is how the amount_ngn null trap was created.
      *
@@ -109,7 +109,7 @@ class DepositService
      * leaves zero deposit rows, not an orphaned Pending one.
      *
      * DepositMethod has no case for "customer picks the method on the
-     * gateway's own page" — BankTransfer is used as the closest existing
+     * gateway's own page", BankTransfer is used as the closest existing
      * label. This is a display value only, not a money-correctness field; a
      * dedicated case needs a migration and belongs with schema work, not
      * this increment.
@@ -144,7 +144,7 @@ class DepositService
     }
 
     /**
-     * Start a crypto deposit via NOWPayments. USD only — there is no NGN
+     * Start a crypto deposit via NOWPayments. USD only, there is no NGN
      * leg and no FX conversion on this rail, so amount_usd is exactly what
      * a future verified credit will use; PricingCalculator is never
      * involved here.
@@ -154,14 +154,14 @@ class DepositService
      * only once that succeeds. initiate() creates its row before calling
      * payWithBankTransfer(), so a failed gateway call there stashes an
      * orphaned Pending row forever (inflating the admin Pending count).
-     * That gap is not reproduced here — if createPayment() throws, it
+     * That gap is not reproduced here, if createPayment() throws, it
      * propagates untouched and no row is ever written.
      *
      * Nothing is credited by this method. WalletService is never touched
-     * here — crediting only happens via creditCrypto(), which re-verifies
+     * here, crediting only happens via creditCrypto(), which re-verifies
      * server-side (NowPaymentsService::getPaymentStatus()) before crediting
      * anything. creditCrypto() is not yet wired to any caller (no webhook,
-     * no poller) — that wiring is a later increment.
+     * no poller), that wiring is a later increment.
      */
     public function initiateCrypto(User $user, float $amountUsd, string $payCurrency): Deposit
     {
@@ -216,7 +216,7 @@ class DepositService
      * The USD floor to enforce for a crypto deposit in $payCurrency: the
      * greater of our business floor (config('services.nowpayments.
      * minimum_deposit_usd')) and NOWPayments' own live per-coin minimum,
-     * read via minimumPaymentAmount()'s fiatEquivalent — the USD figure,
+     * read via minimumPaymentAmount()'s fiatEquivalent, the USD figure,
      * not minAmount, which is in coin units and not USD-comparable.
      *
      * The live figure is rounded UP to whole cents, never down and never to
@@ -224,7 +224,7 @@ class DepositService
      * would let a payment through into NOWPayments' partially_paid state
      * instead of being refused here. Verified live on 30 July 2026:
      * usdttrc20's fixed-rate minimum was $17.92, above the $15 business
-     * floor — the live figure does win in practice, not just in theory.
+     * floor, the live figure does win in practice, not just in theory.
      *
      * A RuntimeException from minimumPaymentAmount() propagates untouched.
      * A missing live minimum means we do not know the floor, and falling
@@ -279,8 +279,7 @@ class DepositService
     }
 
     /**
-     * Verify a payment server-side and credit the wallet if — and only if —
-     * TransactPay confirms it succeeded. Safe to call repeatedly (webhook +
+     * Verify a payment server-side and credit the wallet if, and only if, * TransactPay confirms it succeeded. Safe to call repeatedly (webhook +
      * user redirect both call this); crediting happens at most once.
      */
     public function confirm(string $reference): ?Deposit
@@ -293,7 +292,7 @@ class DepositService
             return null;
         }
 
-        // Fast idempotent path — already credited, no external call needed.
+        // Fast idempotent path, already credited, no external call needed.
         if ($deposit->status === DepositStatus::Completed) {
             return $deposit;
         }
@@ -309,13 +308,13 @@ class DepositService
         }
 
         if (! $verification->isSuccessful()) {
-            // Pending / processing — leave the deposit pending for a later retry.
+            // Pending / processing, leave the deposit pending for a later retry.
             return $deposit;
         }
 
         // NGN-rail tamper guard: compares TransactPay's verified amount against
         // the NGN amount we expected. A null amount_ngn means this deposit is
-        // on a non-NGN rail (e.g. crypto) — that rail must supply its own
+        // on a non-NGN rail (e.g. crypto), that rail must supply its own
         // amount verification before crediting; this check does not apply to it.
         if ($deposit->amount_ngn !== null && $verification->amount !== null && round($verification->amount, 2) !== round((float) $deposit->amount_ngn, 2)) {
             Log::warning('TransactPay verified amount does not match deposit', [
@@ -360,7 +359,7 @@ class DepositService
 
     /**
      * Verify a crypto (NOWPayments) payment server-side and credit the
-     * wallet if — and only if — NOWPayments confirms it finished. This is
+     * wallet if, and only if, NOWPayments confirms it finished. This is
      * the crediting counterpart to confirm() for the crypto rail, kept as
      * its OWN method rather than a branch inside confirm(): branching one
      * function on rail is exactly what created the amount_ngn null trap
@@ -368,40 +367,40 @@ class DepositService
      * have genuinely different amount checks (verified-NGN-vs-deposit there,
      * gateway price_amount-vs-deposit USD here) and genuinely different
      * status vocabularies (TransactPay's isSuccessful()/isFailed() booleans
-     * vs NOWPayments' raw payment_status strings) — forcing them through one
+     * vs NOWPayments' raw payment_status strings), forcing them through one
      * function would recreate that trap in a new shape.
      *
-     * Looked up by provider_payment_id — NOWPayments' own payment ID — NOT
+     * Looked up by provider_payment_id, NOWPayments' own payment ID, NOT
      * gateway_reference, which is our locally-generated order_id set before
      * NOWPayments ever assigns anything. A miss here (e.g. a createPayment()
      * call that timed out after NOWPayments generated a live pay address but
      * before our row was ever written) is logged and returns null without
-     * crediting anything — there is no row to credit.
+     * crediting anything, there is no row to credit.
      *
      * getPaymentStatus() is the trust anchor: only what it returns is ever
      * used here. No caller-supplied payload (a raw IPN body, say) is trusted
-     * for status or amount — see that method's own docblock.
+     * for status or amount, see that method's own docblock.
      *
      * partially_paid is its own branch, checked before the general
      * non-finished branch below: NOWPayments does not consider it failed
      * (the user sent SOMETHING) but it is emphatically not a completed
-     * payment either — no credit, no auto-refund. It is recorded and left
+     * payment either, no credit, no auto-refund. It is recorded and left
      * for manual review.
      *
      * Every other non-finished status records the raw status in `meta` and
-     * stops — no credit. Three of them map onto a dedicated column value:
-     * `failed`→Failed, `expired`→Expired, `refunded`→Refunded — all three
+     * stops, no credit. Three of them map onto a dedicated column value:
+     * `failed`→Failed, `expired`→Expired, `refunded`→Refunded, all three
      * are terminal (NOWPayments will never move the payment again), so
      * leaving them as Pending would make a dead deposit indistinguishable
      * from one still genuinely awaiting payment and permanently inflate the
      * admin "Pending" KPI. `waiting`/`confirming`/`sending` (and anything
-     * unrecognized) are genuinely still in-flight — those correctly stay
+     * unrecognized) are genuinely still in-flight, those correctly stay
      * whatever the deposit's current status already is, not forced onto one.
      *
      * Only a `finished` status reaches the amount check: the gateway's
-     * price_amount — never actually_paid, never outcome_amount, see
+     * price_amount, never actually_paid, never outcome_amount, see
      * getPaymentStatus()'s docblock on why those aren't the crediting figure
-     * — must match the deposit's stored amount_usd. This is crypto's OWN
+     *, must match the deposit's stored amount_usd. This is crypto's OWN
      * tamper guard; confirm()'s NGN one is gated on amount_ngn !== null and
      * deliberately does not run for this rail (see that guard's comment). A
      * mismatch is logged and stops short of crediting.
@@ -423,7 +422,7 @@ class DepositService
             return null;
         }
 
-        // Fast idempotent path — already credited, no external call needed.
+        // Fast idempotent path, already credited, no external call needed.
         if ($deposit->status === DepositStatus::Completed) {
             return $deposit;
         }
@@ -457,13 +456,13 @@ class DepositService
             return $deposit;
         }
 
-        // Crypto's own amount check — deliberately NOT confirm()'s NGN
+        // Crypto's own amount check, deliberately NOT confirm()'s NGN
         // guard, which is gated on amount_ngn !== null and does not apply to
         // this rail (see that guard's comment in confirm()). A tolerance
         // comparison, not round()-then-!==: two floats that are the same
         // amount to the cent can still disagree past the 2nd decimal
         // (e.g. 50.1 vs 50.10000000001), which round() masks but a bare
-        // !== on unrounded floats would not — 0.005 is half a cent, so
+        // !== on unrounded floats would not, 0.005 is half a cent, so
         // anything within a cent of the stored amount passes.
         if (abs($status->priceAmount - (float) $deposit->amount_usd) > 0.005) {
             Log::warning('NOWPayments price_amount does not match deposit', [
@@ -480,7 +479,7 @@ class DepositService
 
     /**
      * Atomically flip the deposit to completed and credit the wallet, with a
-     * lock + re-check so two concurrent calls credit exactly once — the same
+     * lock + re-check so two concurrent calls credit exactly once, the same
      * pattern as creditOnce() above, kept separate rather than shared since
      * creditOnce() is TransactPay-specific (its ledger description says so).
      */

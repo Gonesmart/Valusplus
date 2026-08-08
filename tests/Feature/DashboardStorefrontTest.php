@@ -13,7 +13,7 @@ use Tests\TestCase;
  * The single 4-tab storefront (USA 1/USA 2/Intl S1/Intl S2, no nested server
  * sub-toggle) with a country-first International flow: "1. Select Country"
  * (pre-rendered, bounded by country count) -> "2. Select Service" (fetched on
- * demand once a country is picked — DashboardController::servicesForCountry()).
+ * demand once a country is picked, DashboardController::servicesForCountry()).
  * Inverted from an earlier service-first build; the same performance property
  * holds (never pre-render the full service x country catalog).
  */
@@ -69,7 +69,7 @@ class DashboardStorefrontTest extends TestCase
         $html = $this->actingAs($this->user())->get(route('dashboard', ['tab' => 'intl2']))->assertOk()->getContent();
 
         // Deduplicated: the country appears exactly once in the country
-        // combobox, not once per service — this is the property that keeps the
+        // combobox, not once per service, this is the property that keeps the
         // page cheap regardless of how large a country's service list gets.
         $this->assertSame(1, substr_count($html, 'data-value="'.$country->id.'"'));
     }
@@ -123,7 +123,7 @@ class DashboardStorefrontTest extends TestCase
 
     /**
      * A customer must not be able to tell "this country ID doesn't exist"
-     * apart from "it exists but isn't curated yet" — both must 404 identically.
+     * apart from "it exists but isn't curated yet", both must 404 identically.
      */
     public function test_services_for_country_404s_identically_for_nonexistent_and_inactive_ids(): void
     {
@@ -153,7 +153,7 @@ class DashboardStorefrontTest extends TestCase
     {
         [$country] = $this->makeHeroCountryWithManyServices(3);
         // Also seed a Daisy/SMSPool/Get A Text row so all four providers are live
-        // on the page at once. Deliberately generic names — must not embed the
+        // on the page at once. Deliberately generic names, must not embed the
         // real provider string, or the test would flag its own fixture as a leak.
         foreach (['smspool', 'getatext', 'daisy'] as $provider) {
             $svc = Service::create(['name' => 'Telegram', 'provider' => $provider, 'provider_service_code' => 'svc', 'is_active' => true]);

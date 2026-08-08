@@ -1,240 +1,274 @@
-<!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }} — Instant SMS Verification Numbers</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{ config('app.name') }}, Instant phone numbers for SMS verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          pine:  { DEFAULT: '#122f29', 700: '#173a32', 600: '#1e463c', 500: '#2a5a4e' },
+          gold:  { DEFAULT: '#a38857', bright: '#b89b68', deep: '#8c7146' },
+          cream: '#f1f1f0',
+          sand:  '#e9dfcc',
+          muted: '#5b6b65',
+        },
+        fontFamily: {
+          sans: ['Poppins', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  body { background: #f1f1f0; }
+  .tabnum { font-variant-numeric: tabular-nums; }
+  .card-soft { box-shadow: 0 1px 2px rgba(18,47,41,.05), 0 18px 40px -24px rgba(18,47,41,.35); }
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal { opacity: 0; }
+  .reveal.in { opacity: 1; transform: none; }
+  html:not(.js) .reveal { opacity: 1; transform: none; }
+  @keyframes blip { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .blip { animation: blip 1.4s ease-in-out infinite; }
+  @keyframes drop { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .drop { animation: drop .5s both; }
+  @media (prefers-reduced-motion: reduce){ .reveal{opacity:1;transform:none;transition:none} .blip,.drop{animation:none} }
+  .grain-dark { background-image: none; }
+</style>
 </head>
-<body data-zone="public" class="min-h-screen bg-white">
-    <!-- Nav -->
-    <header class="sticky top-0 z-30 border-b border-slate-100 bg-white/90 backdrop-blur">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-            <a href="/" class="brand-mark" style="color: var(--zone-primary);">
-                <img src="{{ asset('images/logo.svg') }}" alt="Logo" class="h-8 w-auto">
+<body class="font-sans text-pine antialiased selection:bg-gold/30">
+
+@include('partials.site-header')
+
+<main class="mx-auto max-w-6xl px-5">
+
+  <!-- HERO -->
+  <section class="pt-6">
+    <div class="relative overflow-hidden rounded-[1.75rem] bg-pine grain-dark text-cream card-soft">
+      <div class="relative z-10 grid lg:grid-cols-[1.1fr_.9fr] gap-8 p-7 sm:p-10 lg:p-12 items-center">
+        <div>
+          <span class="inline-flex items-center gap-2 rounded-full bg-cream/10 border border-cream/15 px-3 py-1 text-xs text-cream/80">
+            <span class="h-1.5 w-1.5 rounded-full bg-gold blip"></span> Instant numbers · 100+ services · Naira wallet
+          </span>
+          <h1 class="mt-5 font-800 leading-[1.03] tracking-tight text-[2.5rem] sm:text-5xl lg:text-[3.4rem]">
+            Verification codes,<br><span class="text-gold">delivered in seconds.</span>
+          </h1>
+          <p class="mt-5 max-w-md text-cream/70 leading-relaxed">
+            Rent a temporary phone number, receive the SMS code live in your dashboard, and keep your own number private. No code before it expires? You're refunded automatically.
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href="{{ route('register') }}" class="inline-flex items-center gap-2 rounded-full bg-gold hover:bg-gold-bright text-pine font-600 pl-5 pr-1.5 py-1.5 transition-colors">
+              Get a number
+              <span class="grid place-items-center h-8 w-8 rounded-full bg-pine text-gold"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10h9M10 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </a>
-            <nav class="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
-                <a href="#features" class="hover:text-slate-900">Features</a>
-                <a href="#how-it-works" class="hover:text-slate-900">How It Works</a>
-                <a href="#reviews" class="hover:text-slate-900">Reviews</a>
-            </nav>
-            <div class="flex items-center gap-2">
-                <a href="{{ route('login') }}" class="btn-secondary">Log in</a>
-                <a href="{{ route('register') }}" class="btn-primary">Register</a>
-            </div>
+            <a href="#how" class="inline-flex items-center gap-2 rounded-full border border-cream/20 bg-cream/5 px-5 py-3 text-cream/90 font-500 hover:bg-cream/10 transition-colors">See how it works</a>
+          </div>
+          <dl class="mt-9 grid grid-cols-3 gap-5 max-w-md border-t border-cream/10 pt-6">
+            <div><dt class="font-700 text-2xl">10s</dt><dd class="text-xs text-cream/55 mt-0.5">avg. delivery</dd></div>
+            <div><dt class="font-700 text-2xl">100%</dt><dd class="text-xs text-cream/55 mt-0.5">auto-refund</dd></div>
+            <div><dt class="font-700 text-2xl">3,000+</dt><dd class="text-xs text-cream/55 mt-0.5">services</dd></div>
+          </dl>
         </div>
-    </header>
 
-    <!-- Hero: copy (left) + live-verification visual (right) -->
-    <section class="relative overflow-hidden" style="background: linear-gradient(160deg, var(--zone-primary) 0%, var(--zone-primary-dark) 100%);">
-        <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
-        <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
-
-        <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-20 pb-16 lg:grid-cols-2 lg:gap-8">
-            <!-- Left: headline + CTAs -->
-            <div class="text-center lg:text-left">
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/80">
-                    <x-icon.bolt class="h-3.5 w-3.5" style="color: #93c5fd;" />
-                    Instant numbers · 100+ services
-                </span>
-                <h1 class="mt-6 text-4xl font-bold tracking-tight text-white sm:text-5xl">
-                    Instant phone numbers for SMS verification
-                </h1>
-                <p class="mx-auto mt-5 max-w-xl text-lg text-white/70 lg:mx-0">
-                    Fund your wallet, pick a service and country, and receive your code in seconds.
-                    Didn't get a code? You're refunded automatically.
-                </p>
-                <div class="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-                    <a href="{{ route('register') }}" class="btn-accent">Get started free</a>
-                    <a href="{{ route('login') }}" class="btn-secondary">I have an account</a>
+        <!-- live ticket -->
+        <div class="relative">
+          <div class="rounded-2xl bg-cream text-pine p-5 card-soft">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 text-xs text-muted"><span class="h-2 w-2 rounded-full bg-emerald-500 blip"></span> Live rental</span>
+              <span class="font-mono text-[11px] text-muted">#SS-90241</span>
+            </div>
+            <div class="mt-4 rounded-xl border border-pine/10 bg-white p-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="grid place-items-center h-10 w-10 rounded-xl bg-pine text-cream text-xs font-700">WA</span>
+                  <div><div class="text-sm font-600">WhatsApp</div><div class="text-xs text-muted">Server 1 · United States</div></div>
                 </div>
-
-                <!-- Honest, non-numeric feature framing (no invented metrics) -->
-                <div class="mx-auto mt-10 grid max-w-md grid-cols-3 gap-3 lg:mx-0">
-                    <div class="stat-tile">
-                        <div class="stat-value text-xl sm:text-2xl">Instant</div>
-                        <div class="stat-label">Live code delivery</div>
-                    </div>
-                    <div class="stat-tile">
-                        <div class="stat-value text-xl sm:text-2xl">Auto-refund</div>
-                        <div class="stat-label">If no code arrives</div>
-                    </div>
-                    <div class="stat-tile">
-                        <div class="stat-value text-xl sm:text-2xl">Naira</div>
-                        <div class="stat-label">Card or transfer</div>
-                    </div>
-                </div>
+                <span class="text-[11px] rounded-full bg-sand text-gold-deep px-2.5 py-1 font-600">Active</span>
+              </div>
+              <div class="mt-4 flex items-center justify-between font-mono">
+                <span class="text-lg tabnum">+1 725 402 8817</span>
+                <button class="text-[11px] text-muted hover:text-pine border border-pine/15 rounded-md px-2 py-1 transition-colors">Copy</button>
+              </div>
             </div>
-
-            <!-- Right: decorative "live verification" visual (aria-hidden) -->
-            <div class="hero-visual" aria-hidden="true">
-                <!-- Main frosted card: made-up demo codes, not real orders -->
-                <div class="verify-card float-slow">
-                    <div class="verify-card-head">
-                        <span class="verify-live"><span class="verify-live-dot"></span> Live verifications</span>
-                        <span class="verify-count">Demo</span>
-                    </div>
-
-                    <div class="verify-row" style="animation-delay: 0.15s;">
-                        <span class="verify-icon"><x-icon.whatsapp /></span>
-                        <div class="verify-meta">
-                            <p class="verify-service">WhatsApp</p>
-                            <p class="verify-status"><x-icon.check-circle style="width:0.85rem;height:0.85rem;" /> Received · just now</p>
-                        </div>
-                        <span class="verify-code">849&nbsp;021</span>
-                    </div>
-
-                    <div class="verify-row" style="animation-delay: 0.35s;">
-                        <span class="verify-icon"><x-icon.telegram /></span>
-                        <div class="verify-meta">
-                            <p class="verify-service">Telegram</p>
-                            <p class="verify-status"><x-icon.check-circle style="width:0.85rem;height:0.85rem;" /> Received · just now</p>
-                        </div>
-                        <span class="verify-code">512&nbsp;340</span>
-                    </div>
-
-                    <div class="verify-row" style="animation-delay: 0.55s;">
-                        <span class="verify-icon"><x-icon.chat /></span>
-                        <div class="verify-meta">
-                            <p class="verify-service">Instagram</p>
-                            <p class="verify-status"><x-icon.clock style="width:0.85rem;height:0.85rem;" /> Waiting for code…</p>
-                        </div>
-                        <span class="verify-code">— — —</span>
-                    </div>
-                </div>
-
-                <!-- Floating accent cards for depth -->
-                <div class="float-card float-card-tl float-fast">
-                    <span class="float-card-icon"><x-icon.bolt /></span>
-                    <div>
-                        <p class="float-card-title">Instant delivery</p>
-                        <p class="float-card-sub">Codes in seconds</p>
-                    </div>
-                </div>
-                <div class="float-card float-card-br float-slower">
-                    <span class="float-card-icon"><x-icon.shield-check /></span>
-                    <div>
-                        <p class="float-card-title">Secure</p>
-                        <p class="float-card-sub">Private &amp; refunded</p>
-                    </div>
-                </div>
+            <div class="mt-3 rounded-xl bg-pine text-cream p-4 drop">
+              <div class="flex items-center justify-between"><span class="text-xs text-cream/60">Code received</span><span class="text-[11px] text-gold font-600">just now</span></div>
+              <div class="mt-1.5 font-mono font-700 text-3xl tracking-[0.3em]">492306</div>
             </div>
+            <div class="mt-3 flex items-center gap-3">
+              <svg class="h-9 w-9 -rotate-90" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(18,47,41,.12)" stroke-width="3"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="#a38857" stroke-width="3" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="26"/></svg>
+              <div class="text-xs text-muted leading-tight"><span class="text-pine font-mono tabnum">13:42</span> left on this number<br>Auto-refunds if no code arrives.</div>
+            </div>
+          </div>
         </div>
-    </section>
+      </div>
+    </div>
+  </section>
 
-    <!-- Why choose us -->
-    <section id="features" class="mx-auto max-w-6xl px-6 py-20">
-        <div class="mx-auto max-w-2xl text-center">
-            <h2 class="text-3xl font-bold tracking-tight text-slate-900">Why choose {{ config('app.name') }}</h2>
-            <p class="mt-3 text-slate-500">Everything you need for fast, reliable SMS verification — and nothing you don't.</p>
-        </div>
-        <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="feature-card">
-                <span class="feature-icon"><x-icon.bolt class="h-6 w-6" /></span>
-                <h3 class="text-base font-semibold text-slate-900">Instant delivery</h3>
-                <p class="mt-2 text-sm text-slate-500">Codes arrive in your dashboard in seconds, streamed live as they land.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-icon"><x-icon.refresh class="h-6 w-6" /></span>
-                <h3 class="text-base font-semibold text-slate-900">Auto-refunds</h3>
-                <p class="mt-2 text-sm text-slate-500">No code before the number expires? Your wallet is refunded automatically.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-icon"><x-icon.globe class="h-6 w-6" /></span>
-                <h3 class="text-base font-semibold text-slate-900">Global coverage</h3>
-                <p class="mt-2 text-sm text-slate-500">USA numbers and all-country numbers across 100+ verification services.</p>
-            </div>
-            <div class="feature-card">
-                <span class="feature-icon"><x-icon.headset class="h-6 w-6" /></span>
-                <h3 class="text-base font-semibold text-slate-900">Real support</h3>
-                <p class="mt-2 text-sm text-slate-500">A responsive team when you need a hand — not a ticket black hole.</p>
-            </div>
-        </div>
-    </section>
+  <!-- TRUST STRIP -->
+  <section class="mt-4">
+    <div class="rounded-2xl bg-white border border-pine/5 card-soft px-5 py-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm text-muted">
+      <span class="text-xs uppercase tracking-wider text-gold-deep font-600">Numbers for</span>
+      <span class="font-600 text-pine">WhatsApp</span><span class="font-600 text-pine">Telegram</span>
+      <span class="font-600 text-pine">Google</span><span class="font-600 text-pine">OpenAI</span>
+      <span class="font-600 text-pine">Discord</span><span class="font-600 text-pine">Airbnb</span>
+      <span class="text-muted">+ 3,000 more</span>
+    </div>
+  </section>
 
-    <!-- How it works -->
-    <section id="how-it-works" class="bg-slate-50 py-20">
-        <div class="mx-auto max-w-5xl px-6">
-            <div class="mx-auto max-w-2xl text-center">
-                <h2 class="text-3xl font-bold tracking-tight text-slate-900">How it works</h2>
-                <p class="mt-3 text-slate-500">Three steps from sign-up to verification code.</p>
-            </div>
-            <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
-                <div class="text-center">
-                    <span class="step-number">1</span>
-                    <h3 class="text-base font-semibold text-slate-900">Fund your wallet</h3>
-                    <p class="mt-2 text-sm text-slate-500">Top up in Naira via card or bank transfer — funds land instantly.</p>
-                </div>
-                <div class="text-center">
-                    <span class="step-number">2</span>
-                    <h3 class="text-base font-semibold text-slate-900">Pick a service</h3>
-                    <p class="mt-2 text-sm text-slate-500">Choose your service and country, then buy a number in one click.</p>
-                </div>
-                <div class="text-center">
-                    <span class="step-number">3</span>
-                    <h3 class="text-base font-semibold text-slate-900">Receive your code</h3>
-                    <p class="mt-2 text-sm text-slate-500">Watch it arrive live in your dashboard. No code? Instant refund.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+  <!-- POPULAR SERVICES -->
+  <section id="services" class="mt-14">
+    <div class="flex items-end justify-between gap-4">
+      <div class="reveal">
+        <span class="inline-flex items-center gap-2 rounded-full bg-sand text-gold-deep px-3 py-1 text-xs font-600 uppercase tracking-wide">Most rented</span>
+        <h2 class="mt-3 font-700 text-2xl sm:text-3xl tracking-tight">Popular services, live prices</h2>
+      </div>
+      <a href="{{ route('register') }}" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-pine text-cream text-sm font-500 px-4 py-2 hover:bg-pine-600 transition-colors">View all</a>
+    </div>
+    <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div id="popGrid" class="contents"></div>
+    </div>
+  </section>
 
-    <!-- Testimonials -->
-    <section id="reviews" class="mx-auto max-w-6xl px-6 py-20">
-        <div class="mx-auto max-w-2xl text-center">
-            <h2 class="text-3xl font-bold tracking-tight text-slate-900">Loved by thousands</h2>
-            <p class="mt-3 text-slate-500">What our customers say about verifying with {{ config('app.name') }}.</p>
+  <!-- HOW IT WORKS band -->
+  <section id="how" class="mt-16">
+    <div class="rounded-[1.5rem] bg-sand/70 border border-gold/15 p-8 sm:p-10">
+      <div class="text-center max-w-xl mx-auto reveal">
+        <h2 class="font-700 text-2xl sm:text-3xl tracking-tight">Streamlined verification with {{ config('app.name') }}</h2>
+        <p class="mt-3 text-muted">Three steps from sign-up to a code in hand.</p>
+      </div>
+      <div class="mt-9 grid md:grid-cols-3 gap-5">
+        <div class="reveal rounded-2xl bg-white p-6 card-soft">
+          <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div>
+          <h3 class="mt-5 font-600 text-lg">1 · Fund your wallet</h3>
+          <p class="mt-1.5 text-sm text-muted leading-relaxed">Top up in Naira by card, bank transfer, or crypto. Funds land instantly.</p>
         </div>
-        <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-            @foreach ([
-                ['name' => 'Ada N.', 'text' => 'Codes come through in seconds. I have verified dozens of accounts without a single failure.'],
-                ['name' => 'Tunde A.', 'text' => 'The auto-refund is what sold me — I never lose money on a number that does not deliver.'],
-                ['name' => 'Chidi O.', 'text' => 'Clean dashboard, fair prices in Naira, and support that actually replies. Highly recommend.'],
-            ] as $review)
-                <div class="feature-card">
-                    <div class="flex gap-0.5 text-amber-400">
-                        @for ($i = 0; $i < 5; $i++) <x-icon.star class="h-4 w-4" /> @endfor
-                    </div>
-                    <p class="mt-4 text-sm text-slate-600">"{{ $review['text'] }}"</p>
-                    <div class="mt-4 flex items-center gap-2.5">
-                        <span class="flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-white" style="background-color: var(--zone-primary);">
-                            {{ substr($review['name'], 0, 1) }}
-                        </span>
-                        <span class="text-sm font-semibold text-slate-800">{{ $review['name'] }}</span>
-                    </div>
-                </div>
-            @endforeach
+        <div class="reveal rounded-2xl bg-white p-6 card-soft" style="transition-delay:.08s">
+          <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3" stroke-linecap="round"/></svg></div>
+          <h3 class="mt-5 font-600 text-lg">2 · Pick a service</h3>
+          <p class="mt-1.5 text-sm text-muted leading-relaxed">Choose a service and server, then rent a number in one click.</p>
         </div>
-    </section>
+        <div class="reveal rounded-2xl bg-white p-6 card-soft" style="transition-delay:.16s">
+          <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5l-1 4V4Z" stroke-linejoin="round"/><path d="M8 9h8M8 12h5"/></svg></div>
+          <h3 class="mt-5 font-600 text-lg">3 · Receive your code</h3>
+          <p class="mt-1.5 text-sm text-muted leading-relaxed">Watch it arrive live. No code before expiry means an instant refund.</p>
+        </div>
+      </div>
+      <div class="mt-8 text-center">
+        <a href="{{ route('register') }}" class="inline-flex items-center gap-2 rounded-full bg-pine text-cream font-600 pl-6 pr-1.5 py-1.5 hover:bg-pine-600 transition-colors">
+          Start verifying <span class="grid place-items-center h-8 w-8 rounded-full bg-gold text-pine"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10h9M10 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
 
-    <!-- Final CTA -->
-    <section class="px-6 pb-20">
-        <div class="mx-auto max-w-4xl rounded-[var(--radius-card)] px-8 py-14 text-center" style="background: linear-gradient(135deg, var(--zone-primary) 0%, var(--zone-primary-dark) 100%);">
-            <h2 class="text-3xl font-bold tracking-tight text-white">Ready to get your first number?</h2>
-            <p class="mx-auto mt-3 max-w-xl text-white/70">Create an account in under a minute and start receiving verification codes today.</p>
-            <a href="{{ route('register') }}" class="btn-accent mt-8 inline-flex">Create your free account</a>
-        </div>
-    </section>
+  <!-- WHY US -->
+  <section id="why" class="mt-16 grid lg:grid-cols-2 gap-6 items-center">
+    <div class="reveal">
+      <h2 class="font-700 text-2xl sm:text-3xl tracking-tight">Why {{ config('app.name') }}?</h2>
+      <p class="mt-3 text-muted max-w-md">Everything you need to verify, nothing you don't. Built for speed, priced fairly, and covered by automatic refunds.</p>
+      <ul class="mt-7 space-y-5">
+        <li class="flex gap-4">
+          <span class="grid place-items-center h-10 w-10 shrink-0 rounded-xl bg-sand text-gold-deep"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z" stroke-linejoin="round"/></svg></span>
+          <div><h3 class="font-600">Instant delivery</h3><p class="text-sm text-muted mt-0.5">Codes stream into your dashboard live as they land, usually within seconds.</p></div>
+        </li>
+        <li class="flex gap-4">
+          <span class="grid place-items-center h-10 w-10 shrink-0 rounded-xl bg-sand text-gold-deep"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><h3 class="font-600">Automatic refunds</h3><p class="text-sm text-muted mt-0.5">No code before the number expires? Your wallet is refunded in full, automatically.</p></div>
+        </li>
+        <li class="flex gap-4">
+          <span class="grid place-items-center h-10 w-10 shrink-0 rounded-xl bg-sand text-gold-deep"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><h3 class="font-600">Private &amp; secure</h3><p class="text-sm text-muted mt-0.5">Verify accounts without ever exposing your personal phone number.</p></div>
+        </li>
+      </ul>
+    </div>
+    <div class="reveal rounded-[1.5rem] bg-pine grain-dark p-8 text-cream card-soft">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-cream/5 border border-cream/10 p-5"><div class="font-700 text-3xl text-gold">99.9%</div><div class="text-sm text-cream/60 mt-1">Uptime</div></div>
+        <div class="rounded-2xl bg-cream/5 border border-cream/10 p-5"><div class="font-700 text-3xl text-gold">4</div><div class="text-sm text-cream/60 mt-1">Servers</div></div>
+        <div class="rounded-2xl bg-cream/5 border border-cream/10 p-5"><div class="font-700 text-3xl text-gold">₦</div><div class="text-sm text-cream/60 mt-1">Card · transfer · crypto</div></div>
+        <div class="rounded-2xl bg-cream/5 border border-cream/10 p-5"><div class="font-700 text-3xl text-gold">24/7</div><div class="text-sm text-cream/60 mt-1">Support</div></div>
+      </div>
+    </div>
+  </section>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-100 bg-white">
-        <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-6 py-10 sm:flex-row">
-            <div>
-                <a href="/" class="brand-mark" style="color: var(--zone-primary);">
-                    <img src="{{ asset('images/logo.svg') }}" alt="Logo" class="h-8 w-auto">
-                </a>
-                <p class="mt-2 text-sm text-slate-400">Instant SMS verification numbers, refunded if they fail.</p>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="#" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200" aria-label="Telegram"><x-icon.telegram /></a>
-                <a href="#" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200" aria-label="WhatsApp"><x-icon.whatsapp /></a>
-                <a href="#" class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200" aria-label="X"><x-icon.x-twitter /></a>
-            </div>
-        </div>
-        <div class="border-t border-slate-100 py-4 text-center text-xs text-slate-400">
-            &copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.
-            <br>Your Brand
-        </div>
-    </footer>
+  <!-- REVIEWS -->
+  <section id="reviews" class="mt-16">
+    <div class="rounded-[1.5rem] bg-pine grain-dark p-8 sm:p-10 text-cream card-soft">
+      <div class="text-center max-w-xl mx-auto reveal">
+        <span class="inline-flex items-center gap-2 rounded-full bg-cream/10 px-3 py-1 text-xs font-600 uppercase tracking-wide text-gold">Client reviews</span>
+        <h2 class="mt-3 font-700 text-2xl sm:text-3xl tracking-tight">Trusted for the codes that matter</h2>
+      </div>
+      <div class="mt-8 grid md:grid-cols-3 gap-4">
+        <figure class="reveal rounded-2xl bg-cream/5 border border-cream/10 p-6">
+          <div class="text-gold text-sm">★★★★★</div>
+          <blockquote class="mt-3 text-cream/80 text-sm leading-relaxed">"Codes come through in seconds. I've verified dozens of accounts without a single failure."</blockquote>
+          <figcaption class="mt-5 flex items-center gap-3"><span class="grid place-items-center h-9 w-9 rounded-full bg-gold text-pine font-700">A</span><span class="text-sm"><span class="block font-600">Ada N.</span><span class="text-cream/50">Customer since 2024</span></span></figcaption>
+        </figure>
+        <figure class="reveal rounded-2xl bg-cream/5 border border-cream/10 p-6" style="transition-delay:.07s">
+          <div class="text-gold text-sm">★★★★★</div>
+          <blockquote class="mt-3 text-cream/80 text-sm leading-relaxed">"The auto-refund sold me, I never lose money on a number that doesn't deliver."</blockquote>
+          <figcaption class="mt-5 flex items-center gap-3"><span class="grid place-items-center h-9 w-9 rounded-full bg-gold text-pine font-700">T</span><span class="text-sm"><span class="block font-600">Tunde A.</span><span class="text-cream/50">Customer since 2025</span></span></figcaption>
+        </figure>
+        <figure class="reveal rounded-2xl bg-cream/5 border border-cream/10 p-6" style="transition-delay:.14s">
+          <div class="text-gold text-sm">★★★★★</div>
+          <blockquote class="mt-3 text-cream/80 text-sm leading-relaxed">"Clean dashboard, fair Naira prices, and support that actually replies. Recommend."</blockquote>
+          <figcaption class="mt-5 flex items-center gap-3"><span class="grid place-items-center h-9 w-9 rounded-full bg-gold text-pine font-700">C</span><span class="text-sm"><span class="block font-600">Chidi O.</span><span class="text-cream/50">Customer since 2023</span></span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="mt-14 mb-16">
+    <div class="rounded-[1.5rem] bg-sand/70 border border-gold/20 p-10 sm:p-14 text-center">
+      <h2 class="font-700 text-2xl sm:text-4xl tracking-tight">Get your first number today</h2>
+      <p class="mt-3 text-muted max-w-md mx-auto">Create an account in under a minute and start receiving verification codes.</p>
+      <a href="{{ route('register') }}" class="mt-7 inline-flex items-center gap-2 rounded-full bg-pine text-cream font-600 pl-6 pr-1.5 py-1.5 hover:bg-pine-600 transition-colors">
+        Create your free account <span class="grid place-items-center h-8 w-8 rounded-full bg-gold text-pine"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10h9M10 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+@include('partials.site-footer')
+
+@verbatim
+<script>
+  document.documentElement.classList.add('js');
+  // popular services
+  const pop = [
+    ["WhatsApp","WA",911.70,"USA · Server 1"],
+    ["Telegram","TG",695.40,"All Country · S1"],
+    ["ChatGPT / OpenAI","AI",695.40,"USA · Server 2"],
+    ["Airbnb","AB",911.70,"All Country · S2"],
+  ];
+  const naira = n => "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById("popGrid").innerHTML = pop.map(([name,mono,price,srv]) => `
+    <div class="reveal rounded-2xl bg-white border border-pine/5 card-soft p-5 flex flex-col">
+      <div class="flex items-center justify-between">
+        <span class="grid place-items-center h-11 w-11 rounded-xl bg-pine text-cream text-sm font-700">${mono}</span>
+        <span class="text-[11px] rounded-full bg-sand text-gold-deep px-2.5 py-1 font-600">In stock</span>
+      </div>
+      <h3 class="mt-4 font-600 text-pine">${name}</h3>
+      <p class="text-xs text-muted mt-0.5">${srv}</p>
+      <div class="mt-4 flex items-center justify-between">
+        <span class="font-700 text-pine tabnum">${naira(price)}</span>
+        <a href="/register" class="inline-flex items-center gap-1.5 rounded-full bg-gold hover:bg-gold-bright text-pine text-sm font-600 px-3.5 py-2 transition-colors">Rent</a>
+      </div>
+    </div>`).join("");
+
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12,rootMargin:'0px 0px -8% 0px'});
+  reveals.forEach(el=>io.observe(el));
+  window.addEventListener('load',()=>setTimeout(()=>reveals.forEach(el=>el.classList.add('in')),2200));
+</script>
+@endverbatim
 </body>
 </html>

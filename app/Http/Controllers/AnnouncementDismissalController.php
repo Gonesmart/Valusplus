@@ -10,7 +10,7 @@ class AnnouncementDismissalController extends Controller
 {
     /**
      * Remembers the dismissal per-session, keyed to the announcement's current
-     * version — an admin edit bumps the version, so a previously-dismissed
+     * version, an admin edit bumps the version, so a previously-dismissed
      * user sees the new content instead of it staying silently hidden.
      */
     public function store(Request $request): JsonResponse

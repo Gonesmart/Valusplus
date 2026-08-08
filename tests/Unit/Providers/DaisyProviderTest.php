@@ -66,11 +66,10 @@ class DaisyProviderTest extends TestCase
 
     /**
      * Unlike SMSPool/Get A Text/Hero, Daisy's official getNumber response
-     * carries no expiry field at all (confirmed directly against the docs —
-     * just ACCESS_NUMBER:id:phone, no timing data), so there is no provider
-     * expiry to ever take a min() of. Only one TTL test exists here — not
+     * carries no expiry field at all (confirmed directly against the docs, * just ACCESS_NUMBER:id:phone, no timing data), so there is no provider
+     * expiry to ever take a min() of. Only one TTL test exists here, not
      * the "provider expiry wins when sooner" pair the other three
-     * providers get — because that case cannot happen: our own ceiling is
+     * providers get, because that case cannot happen: our own ceiling is
      * the only value this method ever has to work with.
      */
     public function test_purchase_number_always_uses_our_ttl_since_the_provider_returns_no_expiry(): void
@@ -163,7 +162,7 @@ class DaisyProviderTest extends TestCase
 
     /**
      * CONFIRMED shape from a live response: flat {serviceCode: {cost, count,
-     * multi}} — no country nesting. This is the regression for the actual live
+     * multi}}, no country nesting. This is the regression for the actual live
      * bug: the old row-builder assumed a nested country level that doesn't
      * exist, silently dropping every row despite a successful 200 response.
      */
@@ -206,7 +205,7 @@ class DaisyProviderTest extends TestCase
     /**
      * Regression for a live bug: a BAD_KEY response used to be silently swallowed
      * by decodeJsonBody() (it doesn't start with '{') and syncCatalog() would
-     * return an EMPTY collection — reported by the CLI as "Synced 0 catalog
+     * return an EMPTY collection, reported by the CLI as "Synced 0 catalog
      * row(s)" with no indication anything failed. Must throw instead.
      */
     public function test_sync_catalog_throws_on_bad_key_instead_of_silently_returning_nothing(): void

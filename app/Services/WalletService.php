@@ -14,7 +14,7 @@ use InvalidArgumentException;
  * The only place wallet balances are ever mutated. Every call locks the
  * user row for the duration of the balance check + update (never held open
  * across an external HTTP call), and every balance change writes exactly
- * one matching `transactions` ledger row — money never moves silently.
+ * one matching `transactions` ledger row, money never moves silently.
  */
 class WalletService
 {
@@ -33,7 +33,7 @@ class WalletService
             $balanceBefore = (float) $locked->balance;
             $balanceAfter = round($balanceBefore + $amount, 4);
 
-            // Direct property assignment, not update()/fill() — `balance` is
+            // Direct property assignment, not update()/fill(), `balance` is
             // deliberately excluded from User's fillable so it can never be
             // mass-assigned from a request.
             $locked->balance = $balanceAfter;
@@ -75,7 +75,7 @@ class WalletService
     /**
      * Convenience wrapper over credit() with the ledger type fixed to
      * Refund. Order-level idempotency (never double-refund the same order)
-     * is the caller's responsibility — see OrderService::refundOrder(),
+     * is the caller's responsibility, see OrderService::refundOrder(),
      * which locks the order row before ever calling this.
      */
     public function refund(User $user, float $amount, string $description, ?Model $reference = null): Transaction

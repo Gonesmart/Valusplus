@@ -35,7 +35,7 @@
                                     @if ($order->code)
                                         <span class="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-700">{{ $order->code }}</span>
                                     @else
-                                        <span class="text-slate-300">—</span>
+                                        <span class="text-slate-300">, </span>
                                     @endif
                                 </td>
                                 <td class="text-slate-600">{{ \App\Support\Money::ngnFromUsd((float) $order->user_price) }}</td>

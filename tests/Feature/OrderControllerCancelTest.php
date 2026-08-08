@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * Server-side enforcement of the customer self-cancel rules (3-minute wait,
- * 3-per-rolling-hour cap, ownership) — the Blade button only mirrors these,
+ * 3-per-rolling-hour cap, ownership), the Blade button only mirrors these,
  * it never enforces them, so every rule is exercised at the HTTP layer here.
  */
 class OrderControllerCancelTest extends TestCase
@@ -114,7 +114,7 @@ class OrderControllerCancelTest extends TestCase
     }
 
     /**
-     * Real time travel past the window, not a rewritten column — this is the
+     * Real time travel past the window, not a rewritten column, this is the
      * regression test for the updated_at bug: cancelled_at is set once, by
      * cancelOrder()/refundOrder(), when each of the 3 prior orders actually
      * gets cancelled. Nothing here touches the DB directly to fake the
@@ -144,7 +144,7 @@ class OrderControllerCancelTest extends TestCase
 
     /**
      * Direct regression for the reviewed bug: a later, unrelated write to an
-     * already-cancelled order (anything that bumps updated_at — an admin
+     * already-cancelled order (anything that bumps updated_at, an admin
      * edit, a backfill, a stray touch()) must NOT re-arm the hourly limit.
      * Three orders were genuinely cancelled two days ago (cancelled_at is
      * old) but each row was touched again just now (updated_at is fresh).

@@ -22,7 +22,7 @@ class DashboardController extends Controller
         $activeTab = $tabs->firstWhere('key', $request->query('tab')) ? $request->query('tab') : $tabs->first()['key'];
 
         return view('dashboard.index', [
-            // One flat 4-tab strip (USA 1/USA 2/Intl S1/Intl S2) — config('providers.
+            // One flat 4-tab strip (USA 1/USA 2/Intl S1/Intl S2), config('providers.
             // servers') is the single source of truth for tab -> real provider
             // routing, and config('providers.panel_labels') for the label text
             // (never hardcoded here; see CLAUDE.md's provider masking rule).
@@ -33,8 +33,8 @@ class DashboardController extends Controller
     }
 
     /**
-     * One tab per masked server — USA 1/USA 2 (single-country, flat list) and
-     * Intl S1/Intl S2 (many countries — country-first: only a cheap, pre-rendered
+     * One tab per masked server, USA 1/USA 2 (single-country, flat list) and
+     * Intl S1/Intl S2 (many countries, country-first: only a cheap, pre-rendered
      * country list here; the service list for a chosen country is fetched on
      * demand via servicesForCountry() below, never pre-rendered).
      *
@@ -75,13 +75,13 @@ class DashboardController extends Controller
     }
 
     /**
-     * Country-first step 2 — fetched on demand once a country is picked, never
+     * Country-first step 2, fetched on demand once a country is picked, never
      * pre-rendered. Scoped to exactly one country, so this is bounded by however
      * many services that one country offers, regardless of total catalog size.
      *
-     * $country->provider is used only to scope the query — never rendered into
+     * $country->provider is used only to scope the query, never rendered into
      * the response (masking rule: no raw provider string reaches customer-facing
-     * HTML). An inactive country 404s exactly like a nonexistent one — no signal
+     * HTML). An inactive country 404s exactly like a nonexistent one, no signal
      * to distinguish "doesn't exist" from "not curated yet".
      */
     public function servicesForCountry(Country $country): View

@@ -13,7 +13,7 @@ class UpdateAnnouncementRequest extends FormRequest
 
     public function rules(): array
     {
-        // http/https only — blocks javascript:/data:/vbscript: URL-based XSS in
+        // http/https only, blocks javascript:/data:/vbscript: URL-based XSS in
         // the button hrefs. The `url` rule alone is not enough: it accepts any
         // scheme with a valid authority, so the regex is load-bearing here.
         $safeUrl = ['nullable', 'string', 'max:2048', 'url', 'regex:/^https?:\/\//i'];

@@ -34,8 +34,8 @@ class WalletController extends Controller
         $validated = $request->validate([
             'amount_ngn' => ['required', 'numeric', 'min:100', 'max:10000000'],
             // TransactPay's create-payment-link call requires a customer mobile.
-            // A user who already has one on file isn't asked again — the form
-            // omits the field entirely for them — so it's only required here
+            // A user who already has one on file isn't asked again, the form
+            // omits the field entirely for them, so it's only required here
             // when there's nothing already on record.
             'phone' => $user->phone
                 ? ['nullable', 'string', 'regex:/^[0-9+][0-9+\-\s]{6,19}$/']
@@ -54,7 +54,7 @@ class WalletController extends Controller
             return back()->with('error', 'We could not start your payment. Please try again in a moment.');
         }
 
-        // External domain — TransactPay's hosted checkout page, not ours.
+        // External domain, TransactPay's hosted checkout page, not ours.
         return redirect()->away($deposit->meta['redirect_url']);
     }
 
@@ -94,7 +94,7 @@ class WalletController extends Controller
     /**
      * TransactPay's post-payment redirect target, passed as RedirectUrl on
      * both the legacy order-create flow and initiateHostedCheckout()'s
-     * createPaymentLink() call. Never credits on arrival — anyone can type
+     * createPaymentLink() call. Never credits on arrival, anyone can type
      * this URL, so confirm()'s server-side verify is what decides, not the
      * fact that someone landed here. confirm() is idempotent, so repeat
      * visits (a refresh, a double-click) never double-credit.
@@ -109,7 +109,7 @@ class WalletController extends Controller
         }
 
         // A reference with no matching deposit falls through to confirm(),
-        // which logs it and returns null without crediting — nothing to
+        // which logs it and returns null without crediting, nothing to
         // check ownership against, nothing sensitive to leak either way.
         $deposit = Deposit::where('gateway_reference', $reference)->first();
         abort_unless(! $deposit || $deposit->user_id === $request->user()->id, 403);
@@ -123,7 +123,7 @@ class WalletController extends Controller
 
         $message = $confirmed?->status === DepositStatus::Completed
             ? 'Your wallet has been credited. Thank you!'
-            : 'Your payment is still being confirmed — we will credit your wallet automatically once it clears.';
+            : 'Your payment is still being confirmed, we will credit your wallet automatically once it clears.';
 
         return redirect()->route('wallet.index')->with('status', $message);
     }

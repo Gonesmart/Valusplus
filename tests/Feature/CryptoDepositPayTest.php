@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Step 3 of "Pay with crypto" — the instructions page. No status polling:
+ * Step 3 of "Pay with crypto", the instructions page. No status polling:
  * nothing credits this rail yet (increment 4's IPN path doesn't exist), so a
  * poller would spin forever against a permanently-pending deposit.
  */

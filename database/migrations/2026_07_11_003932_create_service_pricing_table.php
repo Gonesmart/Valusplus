@@ -20,7 +20,7 @@ return new class extends Migration
             $table->decimal('cost', 10, 4);
             $table->decimal('user_price', 10, 4);
             // Per-service/per-country override of the global markup percentage.
-            // Schema hook only — unused until a later phase (global default markup
+            // Schema hook only, unused until a later phase (global default markup
             // in `settings` is what's actually applied at launch).
             $table->decimal('markup_value', 5, 2)->nullable();
             $table->timestamp('last_synced_at')->nullable();

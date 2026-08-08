@@ -15,9 +15,9 @@ use Tests\TestCase;
 
 /**
  * `php artisan providers:sync` upserts into the existing, already provider-agnostic
- * services/countries/service_pricing tables — no new schema. New Service rows land
+ * services/countries/service_pricing tables, no new schema. New Service rows land
  * inactive (curated/mapped later on the admin Services & Pricing page); Country rows
- * default active. Only Daisy/Hero implement SupportsCatalogSync — SMSPool/Get A Text
+ * default active. Only Daisy/Hero implement SupportsCatalogSync, SMSPool/Get A Text
  * have no sync command, untouched by this.
  */
 class SyncProviderCatalogTest extends TestCase
@@ -66,14 +66,14 @@ class SyncProviderCatalogTest extends TestCase
         $service->refresh();
         $this->assertSame('WhatsApp (curated name)', $service->name);
         $this->assertTrue($service->is_active);
-        // Cost still refreshes on every sync — only the curated name/activation stick.
+        // Cost still refreshes on every sync, only the curated name/activation stick.
         $this->assertSame('0.5000', (string) $service->pricing()->sole()->cost);
     }
 
     /**
      * Regression: production has 70,345 service_pricing rows and every one of
      * them is markup_type = 'flat'. calculateUserPrice() treats its second
-     * argument as a percentage — feeding it a flat markup_value directly would
+     * argument as a percentage, feeding it a flat markup_value directly would
      * silently misprice every row a sync touches. This proves the flat branch
      * is honoured, and explicitly proves it does NOT collapse to the (wrong)
      * percent result.
@@ -81,7 +81,7 @@ class SyncProviderCatalogTest extends TestCase
     public function test_sync_recalculates_user_price_respecting_an_existing_flat_markup(): void
     {
         // Matches production (see CLAUDE.md: rate 1400, buffer 2%) so the flat
-        // NGN markup converts to a non-zero USD margin — without a seeded
+        // NGN markup converts to a non-zero USD margin, without a seeded
         // rate, convertNgnToUsd() short-circuits to 0.0 and the flat path
         // collapses to the raw cost, which would mask the exact bug this
         // test exists to catch (markup_type silently read as 'percent').
@@ -124,13 +124,13 @@ class SyncProviderCatalogTest extends TestCase
             (float) $pricing->user_price,
         );
         // Guards against the flat conversion silently collapsing to a no-op
-        // (e.g. an unseeded/zero usd_ngn_rate) — the row must show SOME
+        // (e.g. an unseeded/zero usd_ngn_rate), the row must show SOME
         // margin over raw cost, not just "not the percent-branch value".
         $this->assertNotSame(0.45, (float) $pricing->user_price);
     }
 
     /**
-     * Companion to the flat-markup regression above — proves the percent
+     * Companion to the flat-markup regression above, proves the percent
      * branch (an existing markup_value with markup_type = 'percent') still
      * behaves exactly as before this change.
      */
@@ -193,7 +193,7 @@ class SyncProviderCatalogTest extends TestCase
 
     public function test_sync_fails_cleanly_for_an_unconfigured_provider(): void
     {
-        // All four real providers implement SupportsCatalogSync now — this
+        // All four real providers implement SupportsCatalogSync now, this
         // exercises the "no real_class configured at all" path instead.
         $this->artisan('providers:sync', ['provider' => 'not-a-real-provider'])
             ->assertFailed()
@@ -213,7 +213,7 @@ class SyncProviderCatalogTest extends TestCase
         ]);
 
         // Artisan::call() + Artisan::output() instead of the $this->artisan()->
-        // expectsOutputToContain() fluent chain — the latter proved unreliable for
+        // expectsOutputToContain() fluent chain, the latter proved unreliable for
         // multi-substring checks against a single wrapped error() line in this
         // environment; this is the same mechanism the other tests' assertFailed()
         // already exercises under the hood, just asserted directly and reliably.

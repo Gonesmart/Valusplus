@@ -15,8 +15,8 @@ use Tests\TestCase;
 
 /**
  * Admin cancel: same OrderService::cancelOrder() path as the customer
- * self-cancel, but with neither of its guards — no 3-minute wait, no
- * hourly cap — and audit-logged since it acts on another user's order/wallet.
+ * self-cancel, but with neither of its guards, no 3-minute wait, no
+ * hourly cap, and audit-logged since it acts on another user's order/wallet.
  */
 class AdminRentalCancelTest extends TestCase
 {
@@ -96,7 +96,7 @@ class AdminRentalCancelTest extends TestCase
             'api.smspool.net/cancel/sms' => Http::response(['success' => 1, 'message' => 'Order cancelled']),
         ]);
 
-        // 4 admin cancellations in a row — the customer self-cancel cap of 3
+        // 4 admin cancellations in a row, the customer self-cancel cap of 3
         // per hour must not apply here.
         for ($i = 0; $i < 4; $i++) {
             $order = $this->makePendingOrder($customer, now()->subMinute());

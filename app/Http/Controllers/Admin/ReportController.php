@@ -27,11 +27,11 @@ class ReportController extends Controller
         $costEaten = $this->metrics->costEatenUsd();
         $netProfit = $this->metrics->netProfitUsd();
 
-        // Bucketed status counts — the SAME method the Analytics donut reads,
+        // Bucketed status counts, the SAME method the Analytics donut reads,
         // so the two "failed/refunded" numbers are guaranteed to agree.
         $buckets = $this->metrics->rentalStatusBuckets();
 
-        // Per-provider breakdown — admin sees the REAL supplier names here.
+        // Per-provider breakdown, admin sees the REAL supplier names here.
         $byProvider = Order::query()
             ->selectRaw("provider,
                 sum(case when profit > 0 then profit else 0 end) as gross,
@@ -41,7 +41,7 @@ class ReportController extends Controller
             ->groupBy('provider')
             ->get()
             ->map(fn ($r) => [
-                // Raw key too — the view links each row to its drill-down
+                // Raw key too, the view links each row to its drill-down
                 // (route('admin.reports.show', $key)), which needs the
                 // stored provider value, not its admin-facing label.
                 'key' => $r->provider,
@@ -65,7 +65,7 @@ class ReportController extends Controller
     }
 
     /**
-     * Per-provider order drill-down — "which orders ate cost, and did the
+     * Per-provider order drill-down, "which orders ate cost, and did the
      * provider actually keep the money?" Real supplier names are fine here:
      * this whole page is already admin-only and already shows them.
      */

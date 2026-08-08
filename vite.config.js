@@ -9,8 +9,11 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/analytics.js'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Poppins', {
+                    weights: [400, 500, 600, 700, 800],
+                }),
+                bunny('JetBrains Mono', {
+                    weights: [500, 700],
                 }),
             ],
         }),

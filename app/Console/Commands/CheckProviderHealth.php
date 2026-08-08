@@ -13,20 +13,20 @@ use Throwable;
 
 /**
  * Read-only health check against the REAL API for all four providers (or a
- * subset), bypassing PROVIDERS_FAKE the same way providers:sync does — via
+ * subset), bypassing PROVIDERS_FAKE the same way providers:sync does, via
  * ProviderManager::realDriver(). Only calls getBalance()/getServices()/
  * getCountries(), all part of the shared SmsProviderInterface and all
  * documented as read-only lookups (no rent/purchase call anywhere in this
  * file). Safe to run against SMSPool/Get A Text's live, no-sandbox keys under
  * the same "a status/info poll is not a purchase" exception CLAUDE.md already
- * grants the webhook re-verify path — never automated/looped, always a single
+ * grants the webhook re-verify path, never automated/looped, always a single
  * deliberate manual run.
  */
 class CheckProviderHealth extends Command
 {
     protected $signature = 'providers:check {providers?* : Provider keys to check (default: all four)}';
 
-    protected $description = 'Read-only health check (auth, balance, catalog) against the real provider APIs — never rents a number';
+    protected $description = 'Read-only health check (auth, balance, catalog) against the real provider APIs, never rents a number';
 
     private const ALL_PROVIDERS = ['smspool', 'getatext', 'daisy', 'hero'];
 
@@ -34,7 +34,7 @@ class CheckProviderHealth extends Command
     {
         $keys = $this->argument('providers') ?: self::ALL_PROVIDERS;
 
-        $this->warn('Calling the REAL provider APIs (read-only — getBalance/getServices/getCountries only, no purchases).');
+        $this->warn('Calling the REAL provider APIs (read-only, getBalance/getServices/getCountries only, no purchases).');
         $this->newLine();
 
         $rows = [];

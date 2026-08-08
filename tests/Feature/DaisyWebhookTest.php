@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * Same trigger-only trust model as ProviderWebhookTest, for Daisy — its webhook
+ * Same trigger-only trust model as ProviderWebhookTest, for Daisy, its webhook
  * payload uses `activationId` (not order_id/orderid/orderId) to identify the order,
  * per the official docs' webhook JSON sample.
  */
@@ -43,7 +43,7 @@ class DaisyWebhookTest extends TestCase
     {
         $order = $this->makePendingDaisyOrder();
 
-        // The webhook body claims a code — we must ignore it and re-verify via
+        // The webhook body claims a code, we must ignore it and re-verify via
         // getStatus regardless of what the payload says.
         Http::fake([
             'daisysms.io/stubs/handler_api.php*' => Http::response('STATUS_OK:999888'),

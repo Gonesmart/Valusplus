@@ -16,7 +16,7 @@ use Tests\TestCase;
  * Bulk delete of stale pending deposits. The single most important
  * requirement: only DepositStatus::Pending rows older than 30 days may ever
  * be deleted, enforced in the query (DepositController::resolveSelection())
- * — never only by what the UI offers, and never bypassable by a request
+ *, never only by what the UI offers, and never bypassable by a request
  * naming a Completed/recent deposit's ID directly. Never-paid pending
  * deposits have no transactions row and never touched the wallet balance,
  * so a correct delete is a true no-op everywhere except the deposits table.
@@ -81,8 +81,7 @@ class AdminDepositBulkActionsTest extends TestCase
 
         // The critical assertion: if the status guard ever moved to the view
         // (e.g. only hiding the checkbox) instead of staying in the query,
-        // a hand-crafted request naming this ID directly would delete it —
-        // orphaning its transactions row and corrupting the P&L.
+        // a hand-crafted request naming this ID directly would delete it, // orphaning its transactions row and corrupting the P&L.
         $this->assertModelExists($deposit);
     }
 
@@ -114,8 +113,7 @@ class AdminDepositBulkActionsTest extends TestCase
 
         // Wrong: an off-by-one in the age comparison (e.g. deleting anything
         // NOT younger than 29 days instead of strictly older than 30) would
-        // delete a deposit that may still legitimately be paid late —
-        // TransactPay and NOWPayments both allow settlement after the fact.
+        // delete a deposit that may still legitimately be paid late, // TransactPay and NOWPayments both allow settlement after the fact.
         $this->assertModelExists($deposit);
     }
 
@@ -130,7 +128,7 @@ class AdminDepositBulkActionsTest extends TestCase
         $this->applyBulkDelete($this->admin(), [$deposit->id])->assertRedirect();
 
         // Wrong: a never-paid deposit has no ledger row and never touched the
-        // balance — if delete() ever cascaded into WalletService or the
+        // balance, if delete() ever cascaded into WalletService or the
         // transactions table (it must not, and doesn't touch either), this
         // would catch a balance/count drift.
         $this->assertSame('12.5000', (string) $customer->fresh()->balance);

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['service_id', 'country_id', 'cost', 'user_price', 'markup_value', 'markup_type', 'last_synced_at'])]
 class ServicePricing extends Model
 {
-    // Migration table is `service_pricing` (singular) — Eloquent's default
+    // Migration table is `service_pricing` (singular), Eloquent's default
     // pluralization would otherwise guess `service_pricings`.
     protected $table = 'service_pricing';
 

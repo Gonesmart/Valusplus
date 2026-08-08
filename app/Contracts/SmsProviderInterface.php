@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Every SMS/number provider (SMSPool, Get A Text, and any future provider)
- * implements this and only this — app code never calls a provider directly.
+ * implements this and only this, app code never calls a provider directly.
  */
 interface SmsProviderInterface
 {
@@ -40,7 +40,7 @@ interface SmsProviderInterface
     public function resend(string $providerOrderId): bool;
 
     /**
-     * Our remaining balance at the provider — for admin monitoring, not the user wallet.
+     * Our remaining balance at the provider, for admin monitoring, not the user wallet.
      */
     public function getBalance(): float;
 }

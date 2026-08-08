@@ -1,7 +1,7 @@
-// Analytics dashboard charts — Chart.js v4, bundled by Vite (no CDN).
+// Analytics dashboard charts, Chart.js v4, bundled by Vite (no CDN).
 // Only the controllers/elements we use are registered (keeps the bundle small).
 // All values arrive already in NGN from the server; colours are OUR design
-// tokens (wine / blue / green / amber) — no default rainbow palette.
+// tokens (wine / blue / green / amber), no default rainbow palette.
 import {
     Chart,
     LineController, LineElement, PointElement,
@@ -23,10 +23,12 @@ const dataEl = document.getElementById('analytics-data');
 if (dataEl) {
     const d = JSON.parse(dataEl.textContent);
 
-    const WINE = '#5C1A2E';
-    const BLUE = '#0d1b71';
-    const GREEN = '#059669';
-    const AMBER = '#d97706';
+    // SmartSaints brand ramp (was reference wine/blue/green/amber). Names kept
+    // so the chart definitions below read unchanged; only the values are brand.
+    const WINE = '#a38857'; // gold, revenue line + donut slice
+    const BLUE = '#2a5a4e'; // pine-500, top-services bars + user-total line
+    const GREEN = '#122f29'; // pine, profit line + top-users bars
+    const AMBER = '#8c7146'; // gold-deep, donut slice + new-users line
 
     const ngn = (v) => '₦' + Number(v).toLocaleString('en-NG', { maximumFractionDigits: 2 });
 
@@ -37,8 +39,8 @@ if (dataEl) {
             data: {
                 labels: d.trend.labels,
                 datasets: [
-                    { label: 'Revenue', data: d.trend.revenue, borderColor: WINE, backgroundColor: 'rgba(92,26,46,0.12)', fill: true, tension: 0.3, pointRadius: 2 },
-                    { label: 'Profit', data: d.trend.profit, borderColor: GREEN, backgroundColor: 'rgba(5,150,105,0.10)', fill: true, tension: 0.3, pointRadius: 2 },
+                    { label: 'Revenue', data: d.trend.revenue, borderColor: WINE, backgroundColor: 'rgba(163,136,87,0.12)', fill: true, tension: 0.3, pointRadius: 2 },
+                    { label: 'Profit', data: d.trend.profit, borderColor: GREEN, backgroundColor: 'rgba(18,47,41,0.10)', fill: true, tension: 0.3, pointRadius: 2 },
                 ],
             },
             options: {
@@ -99,8 +101,8 @@ if (dataEl) {
             data: {
                 labels: d.userGrowth.labels,
                 datasets: [
-                    { label: 'Total users', data: d.userGrowth.cumulative, borderColor: BLUE, backgroundColor: 'rgba(13,27,113,0.10)', fill: true, tension: 0.3, pointRadius: 2 },
-                    { label: 'New users', data: d.userGrowth.new, borderColor: AMBER, backgroundColor: 'rgba(217,119,6,0.08)', fill: false, tension: 0.3, pointRadius: 2 },
+                    { label: 'Total users', data: d.userGrowth.cumulative, borderColor: BLUE, backgroundColor: 'rgba(42,90,78,0.10)', fill: true, tension: 0.3, pointRadius: 2 },
+                    { label: 'New users', data: d.userGrowth.new, borderColor: AMBER, backgroundColor: 'rgba(140,113,70,0.08)', fill: false, tension: 0.3, pointRadius: 2 },
                 ],
             },
             options: {

@@ -29,7 +29,7 @@ class DepositController extends Controller
 
         return view('admin.deposits.index', [
             'deposits' => $deposits,
-            // KPI band — all NGN figures are the native amount_ngn/fee_ngn
+            // KPI band, all NGN figures are the native amount_ngn/fee_ngn
             // columns (deposits arrive in NGN); NEVER passed through toNgn().
             'kpiTotalDeposits' => $this->metrics->depositCount(),
             'kpiPendingCount' => $this->metrics->depositCountByStatus(DepositStatus::Pending),
@@ -43,7 +43,7 @@ class DepositController extends Controller
 
     /**
      * Manual verify/approve. Runs the SAME idempotent server-side verify the
-     * webhook uses — it re-checks with TransactPay and only credits if the
+     * webhook uses, it re-checks with TransactPay and only credits if the
      * payment genuinely succeeded. It never marks a deposit paid on the
      * admin's say-so alone.
      */
@@ -54,16 +54,16 @@ class DepositController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return back()->with('error', 'Verification failed — could not reach the gateway. Try again.');
+            return back()->with('error', 'Verification failed, could not reach the gateway. Try again.');
         }
 
         $status = $result?->status->value ?? 'unknown';
 
-        return back()->with('status', "Verified with gateway — deposit is now: {$status}. (Credited only if the gateway confirmed payment.)");
+        return back()->with('status', "Verified with gateway, deposit is now: {$status}. (Credited only if the gateway confirmed payment.)");
     }
 
     /**
-     * Preview only — never mutates. Mirrors ServiceController::bulkConfirm():
+     * Preview only, never mutates. Mirrors ServiceController::bulkConfirm():
      * shows the admin exactly what bulkApply() would do, computed by the
      * SAME selection-resolution query apply() will re-run.
      */
@@ -79,14 +79,14 @@ class DepositController extends Controller
             // Carried forward verbatim as hidden fields on the confirm page's
             // form so apply() re-resolves the identical selection rather than
             // trusting a count/ID list that may be stale by the time it's
-            // submitted — same pattern as ServiceController::bulkConfirm().
+            // submitted, same pattern as ServiceController::bulkConfirm().
             'formFields' => $request->only(['select_mode', 'deposit_ids', 'search', 'status', 'stale']),
         ]);
     }
 
     /**
      * Re-validates and re-resolves the selection independently of
-     * bulkConfirm() — never trusts a count or ID list computed earlier.
+     * bulkConfirm(), never trusts a count or ID list computed earlier.
      * Hard delete via a single bulk DELETE (no per-row model events to fire,
      * unlike Services' bulk markup, so there's nothing a cursor/chunk loop
      * would buy here). Every apply writes one AuditLog row.
@@ -128,19 +128,19 @@ class DepositController extends Controller
             ? Deposit::query()->whereIn('id', $validated['deposit_ids'] ?? [])
             : $this->filteredQuery($request);
 
-        // Belt and braces — applies unconditionally, regardless of
+        // Belt and braces, applies unconditionally, regardless of
         // select_mode or which IDs were explicitly submitted. A Completed
         // deposit or one younger than 30 days can NEVER be selected for
         // deletion, even by a crafted request naming its ID directly. This
         // is the single rule the whole increment exists to enforce, so it
-        // lives here in the query — never only in what the view offers.
+        // lives here in the query, never only in what the view offers.
         return $query
             ->where('status', DepositStatus::Pending)
             ->where('created_at', '<=', now()->subDays(30));
     }
 
     /**
-     * The SAME filter logic index() uses — shared (not reimplemented) by the
+     * The SAME filter logic index() uses, shared (not reimplemented) by the
      * "all filtered" bulk-selection path, via bulkConfirm()/bulkApply()'s
      * hidden form fields carrying the same search/status/stale names the
      * index page's GET filters use.
@@ -155,7 +155,7 @@ class DepositController extends Controller
             })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             // Convenience pre-filter so an admin can isolate exactly the rows
-            // bulk-delete would touch before selecting — NOT itself the
+            // bulk-delete would touch before selecting, NOT itself the
             // safety guard. resolveSelection() re-applies the identical
             // pending+30-day check unconditionally, so this filter being
             // absent, wrong, or bypassed changes nothing about what can

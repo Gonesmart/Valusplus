@@ -7,7 +7,7 @@ use Tests\TestCase;
 
 /**
  * `providers:check` is read-only against the REAL APIs (bypasses PROVIDERS_FAKE,
- * same as providers:sync) — these tests exist specifically to prove it never
+ * same as providers:sync), these tests exist specifically to prove it never
  * calls getNumber/getNumberV2/purchase-anything, across all four providers, on
  * both the success and failure paths.
  */
@@ -78,7 +78,7 @@ class CheckProviderHealthTest extends TestCase
 
         $this->artisan('providers:check', ['providers' => ['daisy']])->assertSuccessful();
 
-        // Only Daisy was requested — SMSPool/Get A Text/Hero must never be touched.
+        // Only Daisy was requested, SMSPool/Get A Text/Hero must never be touched.
         Http::assertSentCount(2);
         Http::assertNotSent(fn ($request) => str_contains((string) $request->url(), 'hero-sms.com')
             || str_contains((string) $request->url(), 'smspool.net')

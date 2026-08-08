@@ -1,5 +1,5 @@
 <x-layouts.admin title="Confirm Bulk Delete">
-    <x-admin.page-header title="Confirm Bulk Delete" subtitle="Nothing has been deleted yet — review before applying.">
+    <x-admin.page-header title="Confirm Bulk Delete" subtitle="Nothing has been deleted yet, review before applying.">
         <x-slot:icon><x-icon.shield-check class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
@@ -13,15 +13,14 @@
 
             <div class="mt-4 rounded-[var(--radius-control)] px-4 py-3 text-sm" style="background-color: var(--zone-primary-soft); color: var(--zone-primary);">
                 @if ($selectMode === 'all_filtered')
-                    <strong>Scope: ALL {{ number_format($affectedCount) }} deposits matching your current filters</strong> —
-                    not just the current page. This applies to every deposit that matches, including ones on pages you haven't viewed.
+                    <strong>Scope: ALL {{ number_format($affectedCount) }} deposits matching your current filters</strong>, not just the current page. This applies to every deposit that matches, including ones on pages you haven't viewed.
                 @else
                     <strong>Scope: the {{ number_format($affectedCount) }} deposit(s) you individually selected</strong> on the current page.
                 @endif
             </div>
 
             <p class="mt-3 text-xs text-slate-400">
-                Only deposits that are still Pending AND older than 30 days will actually be deleted — this is
+                Only deposits that are still Pending AND older than 30 days will actually be deleted, this is
                 enforced again on the next step regardless of what was selected. No wallet balance or transaction
                 ledger row is touched; a never-paid deposit has neither.
             </p>

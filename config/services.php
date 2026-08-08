@@ -35,7 +35,7 @@ return [
         ],
     ],
 
-    // LIVE keys — no sandbox exists for either. See the "Provider keys" guardrail
+    // LIVE keys, no sandbox exists for either. See the "Provider keys" guardrail
     // in CLAUDE.md before making any real call against these.
     'smspool' => [
         'base_url' => env('SMSPOOL_BASE_URL', 'https://api.smspool.net/'),
@@ -57,7 +57,7 @@ return [
         'key' => env('HERO_API_KEY'),
     ],
 
-    // TransactPay (Nigeria) — has a real sandbox; safe to test against.
+    // TransactPay (Nigeria), has a real sandbox; safe to test against.
     // Keys are server-side only, never exposed to the front end.
     'transactpay' => [
         'base_url' => env('TRANSACTPAY_BASE_URL', 'https://payment-api-service.transactpay.ai'),
@@ -70,7 +70,7 @@ return [
         // carries no card data. Flip on if the sandbox rejects the plaintext body.
         'encrypt_orders' => env('TRANSACTPAY_ENCRYPT_ORDERS', false),
         // Temporary diagnostics: when true, log the (plaintext) request payload,
-        // the encryption-key fingerprint, and the raw TransactPay response — for
+        // the encryption-key fingerprint, and the raw TransactPay response, for
         // tracing sandbox rejections. Secrets (api-key headers, the raw key) are
         // NEVER logged. Keep OFF except while actively debugging.
         'debug' => env('TRANSACTPAY_DEBUG', false),
@@ -82,7 +82,7 @@ return [
         'base_url' => env('NOWPAYMENTS_BASE_URL', 'https://api.nowpayments.io'),
         'settlement_currency' => env('NOWPAYMENTS_SETTLEMENT_CURRENCY', 'usdttrc20'),
 
-        // The business floor for a crypto deposit, in USD — independent of
+        // The business floor for a crypto deposit, in USD, independent of
         // any coin's own network minimum. DepositService::initiateCrypto()
         // combines this with the live per-coin minimum from
         // NowPaymentsService::minimumPaymentAmount() and enforces whichever
@@ -94,16 +94,16 @@ return [
         // deposit addresses, but nothing credits until the increment-4 IPN
         // path exists, so a customer sending funds right now would have them
         // land unattributed with no automated recovery. Every route in the
-        // flow 404s while this is false — see EnsureCryptoDepositsAreEnabled.
+        // flow 404s while this is false, see EnsureCryptoDepositsAreEnabled.
         'crypto_deposits_enabled' => env('NOWPAYMENTS_CRYPTO_DEPOSITS_ENABLED', false),
 
         // The coins toggled ON in the NOWPayments dashboard as of 30 July 2026.
-        // Deliberately static — must NEVER be replaced with a live call to
+        // Deliberately static, must NEVER be replaced with a live call to
         // GET /v1/currencies: that endpoint has returned an empty list
         // intermittently at HTTP 200 for identical requests minutes apart, so
         // it cannot be trusted as a live source for what we offer customers.
         // Offering a ticker here that has since been toggled OFF in the
-        // dashboard means every attempt on it errors — this list and the
+        // dashboard means every attempt on it errors, this list and the
         // dashboard must be kept in step by hand.
         'offered_currencies' => [
             'btc' => ['label' => 'Bitcoin', 'network' => 'Bitcoin'],

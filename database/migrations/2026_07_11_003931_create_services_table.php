@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('category')->nullable();
             // 'smspool' or 'getatext'. Get A Text only ever serves USA numbers; SMSPool
-            // serves all countries — the storefront's "USA Number" vs "All Country
+            // serves all countries, the storefront's "USA Number" vs "All Country
             // Numbers" panels filter on this column, not on a separate flag.
             $table->string('provider');
             $table->string('provider_service_code');

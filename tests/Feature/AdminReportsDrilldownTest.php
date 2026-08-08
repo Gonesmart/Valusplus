@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * The P&L per-provider drill-down (route: admin.reports.show) — answers
+ * The P&L per-provider drill-down (route: admin.reports.show), answers
  * "which orders ate cost, and did the provider actually keep the money?"
  * Admin-gated, same as the rest of /admin/reports.
  */
@@ -58,7 +58,7 @@ class AdminReportsDrilldownTest extends TestCase
     /**
      * Distinct cost values (rendered as $X.XXXX in the cost column) are used
      * to identify which order's row is/isn't present, since the drill-down
-     * deliberately doesn't render provider_order_id or phone_number — only
+     * deliberately doesn't render provider_order_id or phone_number, only
      * the columns the task specifies (date, service, country, cost, user
      * price, profit, status, provider_refunded, provider_cancelled).
      */

@@ -13,8 +13,7 @@ class DashboardController extends Controller
 
     public function index(): View
     {
-        // Every figure comes from AdminMetrics — the single source of truth —
-        // so Overview can never diverge from P&L or the KPI bands. Revenue and
+        // Every figure comes from AdminMetrics, the single source of truth, // so Overview can never diverge from P&L or the KPI bands. Revenue and
         // profit are USD (accounting currency), converted for display via toNgn.
         return view('admin.dashboard', [
             'totalUsers' => $this->metrics->customerCount(),

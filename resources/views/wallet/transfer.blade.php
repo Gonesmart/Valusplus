@@ -22,7 +22,7 @@
             <div class="mt-6 space-y-3 rounded-[var(--radius-control)] bg-slate-50 p-4">
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-sm text-slate-500">Bank</span>
-                    <span class="text-sm font-semibold text-slate-800">{{ $meta['bank_name'] ?? '—' }}</span>
+                    <span class="text-sm font-semibold text-slate-800">{{ $meta['bank_name'] ?? ', ' }}</span>
                 </div>
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-sm text-slate-500">Account number</span>
@@ -31,7 +31,7 @@
                 </div>
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-sm text-slate-500">Account name</span>
-                    <span class="text-sm font-semibold text-slate-800">{{ $meta['account_name'] ?? '—' }}</span>
+                    <span class="text-sm font-semibold text-slate-800">{{ $meta['account_name'] ?? ', ' }}</span>
                 </div>
             </div>
 
@@ -43,7 +43,7 @@
 
             <div class="mt-4 flex items-start gap-2 text-xs text-slate-500">
                 <x-icon.shield-check class="h-4 w-4 shrink-0" style="color: var(--zone-accent);" />
-                <span>Send the exact amount from your banking app to the account above. Your wallet is credited automatically once we confirm the transfer — usually within a minute. This account is for this payment only.</span>
+                <span>Send the exact amount from your banking app to the account above. Your wallet is credited automatically once we confirm the transfer, usually within a minute. This account is for this payment only.</span>
             </div>
         </div>
     </div>

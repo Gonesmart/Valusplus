@@ -4,11 +4,11 @@
     'disabled' => false,
 ])
 {{--
-    Generic searchable dropdown — vanilla JS, no library (see resources/js/app.js's
+    Generic searchable dropdown, vanilla JS, no library (see resources/js/app.js's
     [data-combobox] block). $slot holds the <li data-combobox-option data-value=""
     data-label=""> items; for a dynamically-populated combobox (services depend on
     the chosen country), leave $slot empty and inject <li>s into
-    [data-combobox-options] via fetch — the click/search delegation is bound to the
+    [data-combobox-options] via fetch, the click/search delegation is bound to the
     static wrapper, so it keeps working after the list's innerHTML is replaced.
 --}}
 <div class="relative" data-combobox>

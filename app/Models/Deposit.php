@@ -31,7 +31,7 @@ class Deposit extends Model
             // decimal:N casts return a STRING, not a float. When the parked
             // overpay/underpay comparison logic (architecture plan §3(c))
             // lands, it must cast to float or use bccomp() before any
-            // arithmetic on these — a naive numeric comparison against the
+            // arithmetic on these, a naive numeric comparison against the
             // raw string could silently mis-credit.
             'pay_amount' => 'decimal:8',
             'actually_paid' => 'decimal:8',

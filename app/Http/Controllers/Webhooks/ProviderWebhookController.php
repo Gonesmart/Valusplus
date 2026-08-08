@@ -19,7 +19,7 @@ use Throwable;
  * Same trust model as the TransactPay webhook: the payload is a TRIGGER ONLY,
  * never trusted. We log the raw body, resolve WHICH of our orders it refers to,
  * then re-verify the real status through our own provider call
- * (OrderService::checkOrderStatus) — which is what actually writes the code on
+ * (OrderService::checkOrderStatus), which is what actually writes the code on
  * completion or auto-refunds on expiry/cancel. checkOrderStatus guards terminal
  * states, so duplicate deliveries are idempotent and no new money logic lives
  * here. (A status poll is not a purchase, so it's allowed under the live-key
@@ -41,7 +41,7 @@ class ProviderWebhookController extends Controller
 
     /**
      * Daisy's webhook (activationId/messageId/service/text/code/country/receivedAt,
-     * no signature) is a trigger only, same as the others — handle() always
+     * no signature) is a trigger only, same as the others, handle() always
      * re-verifies via OrderService::checkOrderStatus() and never acts on the payload.
      */
     public function daisy(Request $request): JsonResponse
@@ -113,7 +113,7 @@ class ProviderWebhookController extends Controller
 
     /**
      * Provider payloads vary in shape (and `data` vs `Data` wrapping). Pull the
-     * provider-side order id from whichever common field is present — Get A Text
+     * provider-side order id from whichever common field is present, Get A Text
      * sends `id`, SMSPool's order id may arrive as `order_id`/`orderid`. Tolerant
      * by design because the id only tells us WHICH order to re-verify; the real
      * status comes from our own call.

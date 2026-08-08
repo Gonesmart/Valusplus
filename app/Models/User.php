@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-// NOTE: intentionally does NOT implement MustVerifyEmail — signup is frictionless
+// NOTE: intentionally does NOT implement MustVerifyEmail, signup is frictionless
 // (no email-verification link/step). Users register and can use the app immediately.
 #[Fillable(['name', 'email', 'password', 'phone'])]
 #[Hidden(['password', 'remember_token', 'api_key'])]

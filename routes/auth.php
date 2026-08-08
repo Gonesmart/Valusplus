@@ -21,6 +21,6 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    // Email verification removed — signup is frictionless (no verify-email routes).
+    // Email verification removed, signup is frictionless (no verify-email routes).
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });

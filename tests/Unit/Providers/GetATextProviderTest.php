@@ -28,8 +28,7 @@ class GetATextProviderTest extends TestCase
      * Regression for a live bug: getServices() assumed a top-level `services`
      * wrapper key (and, before that, `service`/`name` fields that don't exist
      * in the official docs at all). The real envelope, confirmed against a
-     * live response, wraps rows under `prices` alongside `status`/`errors` —
-     * {"status":"success","errors":null,"prices":[...]}. providers:check
+     * live response, wraps rows under `prices` alongside `status`/`errors`, * {"status":"success","errors":null,"prices":[...]}. providers:check
      * reported "Auth OK, 0 services" in production because of this.
      */
     public function test_get_services_maps_provider_shape_to_generic_shape(): void
@@ -240,7 +239,7 @@ class GetATextProviderTest extends TestCase
 
     /**
      * A genuinely empty catalog (no `prices` key, or an empty one) must not
-     * be silently swallowed — it logs a warning so it's distinguishable from
+     * be silently swallowed, it logs a warning so it's distinguishable from
      * a still-wrong shape assumption, without another guess-and-redeploy cycle.
      */
     public function test_get_services_returns_empty_and_warns_when_prices_key_is_missing(): void

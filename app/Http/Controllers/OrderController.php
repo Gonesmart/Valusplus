@@ -33,11 +33,11 @@ class OrderController extends Controller
         try {
             $order = $this->orders->purchaseNumber($request->user(), $service, $country);
         } catch (InsufficientBalanceException) {
-            return back()->with('error', 'Insufficient wallet balance — please fund your wallet first.');
+            return back()->with('error', 'Insufficient wallet balance, please fund your wallet first.');
         } catch (Throwable $e) {
             // The raw provider message (which names the real supplier) is only
             // logged, never shown. The user sees a panel-appropriate message
-            // via the masked display label — never "SMSPool"/"Get A Text".
+            // via the masked display label, never "SMSPool"/"Get A Text".
             report($e);
 
             $label = Provider::displayName($service->provider);
@@ -70,11 +70,11 @@ class OrderController extends Controller
 
         $this->orders->cancelOrder($order, 'Cancelled by customer.');
 
-        return back()->with('status', 'Cancelled successfully — your wallet has been refunded.');
+        return back()->with('status', 'Cancelled successfully, your wallet has been refunded.');
     }
 
     /**
-     * Server-side source of truth for cancel eligibility — the Blade button
+     * Server-side source of truth for cancel eligibility, the Blade button
      * only mirrors this, it never enforces it. Null means eligible.
      */
     private function cancellationBlockReason(Order $order): ?string

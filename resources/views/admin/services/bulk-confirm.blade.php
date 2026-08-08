@@ -1,5 +1,5 @@
 <x-layouts.admin title="Confirm Bulk Change">
-    <x-admin.page-header title="Confirm Bulk Change" subtitle="Nothing has been changed yet — review before applying.">
+    <x-admin.page-header title="Confirm Bulk Change" subtitle="Nothing has been changed yet, review before applying.">
         <x-slot:icon><x-icon.shield-check class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
@@ -20,8 +20,7 @@
 
             <div class="mt-4 rounded-[var(--radius-control)] px-4 py-3 text-sm" style="background-color: var(--zone-primary-soft); color: var(--zone-primary);">
                 @if ($selectMode === 'all_filtered')
-                    <strong>Scope: ALL {{ number_format($affectedCount) }} services matching your current filters</strong> —
-                    not just the current page. This applies to every service that matches, including ones on pages you haven't viewed.
+                    <strong>Scope: ALL {{ number_format($affectedCount) }} services matching your current filters</strong>, not just the current page. This applies to every service that matches, including ones on pages you haven't viewed.
                 @else
                     <strong>Scope: the {{ number_format($affectedCount) }} service(s) you individually selected</strong> on the current page.
                 @endif
@@ -30,7 +29,7 @@
             @if ($action === 'markup')
                 <p class="mt-3 text-xs text-slate-400">
                     Every service_pricing row under these services (every country each one sells into) will have its
-                    markup and final price recomputed — this can be far more rows than the service count above.
+                    markup and final price recomputed, this can be far more rows than the service count above.
                 </p>
             @endif
 

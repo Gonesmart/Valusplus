@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Gate for the entire /admin area. Single admin permission level per CLAUDE.md
- * decision 8 — a user either is an admin or they aren't.
+ * decision 8, a user either is an admin or they aren't.
  */
 class EnsureUserIsAdmin
 {

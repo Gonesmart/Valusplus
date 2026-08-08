@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 /**
  * Admin rentals (orders) list. KPI counts come from AdminMetrics::orderStatusCounts()
- * — the exact same source P&L and the Analytics donut read — so the numbers here
+ *, the exact same source P&L and the Analytics donut read, so the numbers here
  * cannot disagree with those pages.
  */
 class RentalController extends Controller
@@ -44,7 +44,7 @@ class RentalController extends Controller
         return view('admin.rentals.index', [
             'orders' => $orders,
             'statuses' => collect(OrderStatus::cases())->mapWithKeys(fn ($c) => [$c->value => ucfirst($c->value)])->all(),
-            // KPI band — same grouped source as P&L / the donut. "Successful" =
+            // KPI band, same grouped source as P&L / the donut. "Successful" =
             // the completed bucket; Cancelled/Refunded are the individual
             // components that (with expired) make up P&L's "failed" bucket.
             'kpiTotal' => $this->metrics->totalRentals(),

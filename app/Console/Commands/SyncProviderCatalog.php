@@ -15,15 +15,15 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Pulls a provider's service/country/price catalog and upserts it into the existing
- * services/countries/service_pricing tables — no new schema, these are already
+ * services/countries/service_pricing tables, no new schema, these are already
  * provider-agnostic. New Service rows land is_active=false (map/curate the popular
  * ones on the existing admin Services & Pricing page before they go live); new
  * Country rows default active so a synced provider has somewhere to sell into.
  *
- * Only providers implementing SupportsCatalogSync can be synced this way — all
+ * Only providers implementing SupportsCatalogSync can be synced this way, all
  * four (SMSPool, Get A Text, Daisy, Hero) do.
  *
- * Deliberately resolves via ProviderManager::realDriver(), NOT driver() — sync is
+ * Deliberately resolves via ProviderManager::realDriver(), NOT driver(), sync is
  * read-only (a bulk pricing/service-list call, never a rent call), so it stays
  * decoupled from PROVIDERS_FAKE. This lets a demo show a real, priced catalog
  * while PROVIDERS_FAKE=true keeps every purchase fake and zero-spend.
@@ -38,7 +38,7 @@ class SyncProviderCatalog extends Command
     {
         $key = $this->argument('provider');
 
-        // Unconditional — logged BEFORE resolving, so if the command exits before
+        // Unconditional, logged BEFORE resolving, so if the command exits before
         // ever reaching a provider's HTTP call (e.g. realDriver() returns null, or
         // resolves to something unexpected), that's visible in the same log file
         // as sms_activate.request rather than only in CLI stdout that might not
@@ -66,7 +66,7 @@ class SyncProviderCatalog extends Command
         try {
             $rows = $provider->syncCatalog();
         } catch (ProviderApiException $e) {
-            // Previously uncaught — a rejected request (bad key, no balance, etc.)
+            // Previously uncaught, a rejected request (bad key, no balance, etc.)
             // would either crash with a raw stack trace or, worse, get silently
             // swallowed by the provider's own parsing and report "Synced 0 catalog
             // row(s)" as if it succeeded. Now it's unambiguous. One combined
@@ -135,7 +135,7 @@ class SyncProviderCatalog extends Command
         }
 
         $this->info(
-            "Synced {$rows->count()} catalog row(s) for [{$key}] — {$newServices} new service(s), ".
+            "Synced {$rows->count()} catalog row(s) for [{$key}], {$newServices} new service(s), ".
             "{$newCountries} new country(ies). New services are inactive until reviewed on the ".
             'admin Services & Pricing page.',
         );

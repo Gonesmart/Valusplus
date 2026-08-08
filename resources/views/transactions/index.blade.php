@@ -37,7 +37,7 @@
                                 <td class="table-ref-id">{{ $transaction->id }}</td>
                                 <td class="font-semibold text-slate-800">{{ \App\Support\Money::ngnFromUsd((float) $transaction->amount) }}</td>
                                 <td><span class="pill {{ $pill }}">{{ ucfirst($transaction->type->value) }}</span></td>
-                                <td class="max-w-xs truncate text-slate-600" title="{{ $transaction->description }}">{{ $transaction->description ?: '—' }}</td>
+                                <td class="max-w-xs truncate text-slate-600" title="{{ $transaction->description }}">{{ $transaction->description ?: ', ' }}</td>
                                 <td class="text-slate-500">{{ \App\Support\Money::ngnFromUsd((float) $transaction->balance_after) }}</td>
                                 <td class="text-slate-500">{{ $transaction->created_at->format('M j, Y g:ia') }}</td>
                             </tr>

@@ -44,11 +44,11 @@ class AnnouncementPopupTest extends TestCase
         $this->assertStringContainsString('Hi there.', $html);
     }
 
-    /** Masking audit: the popup is a new customer-facing surface — must never leak a real provider name. */
+    /** Masking audit: the popup is a new customer-facing surface, must never leak a real provider name. */
     public function test_announcement_popup_never_leaks_a_real_provider_name(): void
     {
         Announcement::current()->update([
-            'body' => 'Big news — new numbers available today!',
+            'body' => 'Big news, new numbers available today!',
             'button_1_label' => 'See details',
             'button_1_url' => 'https://deraauth.com/news',
             'is_active' => true,
@@ -73,7 +73,7 @@ class AnnouncementPopupTest extends TestCase
     }
 
     /**
-     * Editing content bumps the version — a session that dismissed the OLD
+     * Editing content bumps the version, a session that dismissed the OLD
      * version must see the new one, not stay silently suppressed forever.
      */
     public function test_editing_content_re_shows_it_to_a_session_that_already_dismissed(): void

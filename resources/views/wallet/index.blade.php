@@ -1,7 +1,7 @@
 <x-layouts.dashboard title="Fund Wallet">
     <div class="mx-auto max-w-xl space-y-6">
-        <!-- Balance (the one dark card — front-end blue gradient) -->
-        <div class="card flex items-center justify-between" style="background: linear-gradient(135deg, var(--zone-accent) 0%, var(--zone-accent-dark) 100%);">
+        <!-- Balance (the one dark card, front-end blue gradient) -->
+        <div class="card flex items-center justify-between" style="background-color: var(--zone-accent);">
             <div>
                 <p class="text-sm font-medium text-white/70">Current balance</p>
                 <p class="mt-1 text-3xl font-bold text-white">{{ \App\Support\Money::ngnFromUsd((float) auth()->user()->balance) }}</p>
@@ -58,8 +58,7 @@
                 </p>
             </form>
 
-            {{-- Gated on the same config key EnsureCryptoDepositsAreEnabled checks —
-                 the flow 404s while it's off, so the link must not render then. --}}
+            {{-- Gated on the same config key EnsureCryptoDepositsAreEnabled checks, the flow 404s while it's off, so the link must not render then. --}}
             @if (config('services.nowpayments.crypto_deposits_enabled') === true)
                 <div class="mt-5 border-t border-slate-100 pt-5">
                     <a href="{{ route('wallet.crypto.coin') }}" class="btn-accent w-full">

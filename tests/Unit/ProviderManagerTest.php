@@ -54,7 +54,7 @@ class ProviderManagerTest extends TestCase
     /**
      * The whole point of realDriver(): catalog sync must be able to pull a real,
      * priced catalog for the demo even while PROVIDERS_FAKE=true keeps every
-     * purchase fake — sync is read-only, so it deliberately ignores the fake swap.
+     * purchase fake, sync is read-only, so it deliberately ignores the fake swap.
      */
     public function test_real_driver_resolves_the_real_class_even_when_the_fake_swap_is_active(): void
     {
@@ -68,7 +68,7 @@ class ProviderManagerTest extends TestCase
 
     /**
      * SMSPool/Get A Text don't implement SupportsCatalogSync (no sync command for
-     * them), but they DO have a real_class entry — used by providers:check for a
+     * them), but they DO have a real_class entry, used by providers:check for a
      * read-only health check against their real APIs, bypassing PROVIDERS_FAKE the
      * same way sync does. Distinct from catalog sync support entirely.
      */

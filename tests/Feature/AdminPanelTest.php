@@ -85,7 +85,7 @@ class AdminPanelTest extends TestCase
         $customer = $this->customer();
         $customer->forceFill(['balance' => 2])->save();
 
-        // Overdraw attempt — refused, balance untouched, no ledger row.
+        // Overdraw attempt, refused, balance untouched, no ledger row.
         $this->actingAs($admin)->post(route('admin.users.adjust', $customer), [
             'amount_usd' => '-5',
             'note' => 'clawback',
@@ -114,7 +114,7 @@ class AdminPanelTest extends TestCase
             'method' => DepositMethod::BankTransfer, 'status' => DepositStatus::Pending,
         ]);
 
-        // Gateway says the order is still pending — admin verify must NOT credit.
+        // Gateway says the order is still pending, admin verify must NOT credit.
         Http::fake([
             'payment-api-service.transactpay.ai/payment/order/verify' => Http::response([
                 'status' => 'success', 'statusCode' => '01',
@@ -165,7 +165,7 @@ class AdminPanelTest extends TestCase
 
     /**
      * PartiallyPaid/Expired/Refunded rows previously fell into the ternary's
-     * amber default and rendered the raw enum value via bare ucfirst() — a
+     * amber default and rendered the raw enum value via bare ucfirst(), a
      * literal "Partially_paid" with the underscore intact, not "Partially
      * Paid". If <x-deposit-status-badge> ever dropped a case from its match,
      * this page would throw UnhandledMatchError instead of rendering at all;
@@ -202,7 +202,7 @@ class AdminPanelTest extends TestCase
 
     /**
      * The status filter dropdown previously only offered pending/completed/
-     * failed — there was no way to isolate expired rows at all. If the
+     * failed, there was no way to isolate expired rows at all. If the
      * dropdown option or the controller's status filter regressed, this
      * would return the unfiltered full list (3 rows) instead of just the 1
      * expired row.

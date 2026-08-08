@@ -75,8 +75,8 @@ class OrderServiceTest extends TestCase
         $purchaseTxn = $user->transactions()->where('type', TransactionType::Purchase)->sole();
         $refundTxn = $user->transactions()->where('type', TransactionType::Refund)->sole();
 
-        // No Order ever existed for this failed purchase, so — unlike every
-        // other refund path — this one references the debit Transaction
+        // No Order ever existed for this failed purchase, so, unlike every
+        // other refund path, this one references the debit Transaction
         // instead of an Order. Documented in OrderService; asserted here so
         // a reconciliation query relying on this can't regress silently.
         $this->assertTrue($refundTxn->reference->is($purchaseTxn));
@@ -97,7 +97,7 @@ class OrderServiceTest extends TestCase
 
         $this->orderService()->purchaseNumber($user, $service, $country);
 
-        // Default buffer is 25% (no Setting row seeded in this test) — cost 0.40 -> 0.50.
+        // Default buffer is 25% (no Setting row seeded in this test), cost 0.40 -> 0.50.
         Http::assertSent(fn ($request) => $request['action'] === 'getNumber'
             && (float) $request['max_price'] === 0.50);
     }
@@ -120,7 +120,7 @@ class OrderServiceTest extends TestCase
 
         $this->orderService()->purchaseNumber($user, $service, $country);
 
-        // requires_max_price isn't set for smspool — existing call shape is untouched.
+        // requires_max_price isn't set for smspool, existing call shape is untouched.
         Http::assertSent(fn ($request) => ! isset($request['max_price']));
     }
 
@@ -167,8 +167,7 @@ class OrderServiceTest extends TestCase
         $this->assertTrue($updated->refund_processed);
         $this->assertSame('10.0000', $order->user->fresh()->balance);
 
-        // SMSPool's status 6 explicitly confirms the provider refunded us —
-        // cost recovered, so this order nets to zero, not a loss.
+        // SMSPool's status 6 explicitly confirms the provider refunded us, // cost recovered, so this order nets to zero, not a loss.
         $this->assertTrue($updated->provider_refunded);
         $this->assertSame('1.0000', (string) $updated->provider_refund_amount);
         $this->assertSame('0.0000', (string) $updated->profit);
@@ -193,7 +192,7 @@ class OrderServiceTest extends TestCase
         $this->assertSame('10.0000', $order->user->fresh()->balance);
 
         // Get A Text's cancellation response doesn't confirm a provider-side
-        // refund, so we assume the cost was NOT recovered — this order is a
+        // refund, so we assume the cost was NOT recovered, this order is a
         // real loss of the cost we paid, not a wash.
         $this->assertFalse($updated->provider_refunded);
         $this->assertNull($updated->provider_refund_amount);
@@ -215,7 +214,7 @@ class OrderServiceTest extends TestCase
         $this->assertSame('10.0000', $order->user->fresh()->balance);
 
         // Expiry (no code, no explicit provider action) never confirms a
-        // provider refund either — same "we ate the cost" default as cancel.
+        // provider refund either, same "we ate the cost" default as cancel.
         $this->assertFalse($updated->provider_refunded);
         $this->assertSame('-1.0000', (string) $updated->profit);
     }
@@ -249,10 +248,9 @@ class OrderServiceTest extends TestCase
         $this->assertTrue($updated->refund_processed);
         $this->assertSame('10.0000', $order->user->fresh()->balance);
         // cancelled_at (not updated_at) is what the hourly rate limit counts
-        // on — must be set the moment this order actually becomes Cancelled.
+        // on, must be set the moment this order actually becomes Cancelled.
         $this->assertNotNull($updated->cancelled_at);
-        // A successful provider cancel means they took the cost back —
-        // profit nets to 0, not a loss that never happened.
+        // A successful provider cancel means they took the cost back, // profit nets to 0, not a loss that never happened.
         $this->assertTrue($updated->provider_refunded);
         $this->assertSame('0.0000', (string) $updated->profit);
     }
@@ -289,7 +287,7 @@ class OrderServiceTest extends TestCase
         $this->assertTrue($updated->refund_processed);
         $this->assertSame('10.0000', $order->user->fresh()->balance);
         $this->assertFalse($updated->provider_cancelled);
-        // The cancel call itself failed — no evidence the provider took the
+        // The cancel call itself failed, no evidence the provider took the
         // cost back, so this is a real, recorded loss.
         $this->assertFalse($updated->provider_refunded);
         $this->assertSame('-1.0000', (string) $updated->profit);
@@ -300,7 +298,7 @@ class OrderServiceTest extends TestCase
         $order = $this->makePendingSmsPoolOrder();
         $order->update(['status' => OrderStatus::Completed, 'code' => '123456']);
 
-        // No Http::fake — a stray provider call here would fail the test via
+        // No Http::fake, a stray provider call here would fail the test via
         // Http::preventStrayRequests(), proving isTerminal() short-circuited.
         $updated = $this->orderService()->cancelOrder($order->fresh(), 'Cancelled by customer.');
 
@@ -326,7 +324,7 @@ class OrderServiceTest extends TestCase
 
     /**
      * Expiry (handleStillPending) must follow the same cancel-then-refund
-     * ordering as an explicit cancel — a shorter TTL means we could still be
+     * ordering as an explicit cancel, a shorter TTL means we could still be
      * holding a live number at expiry, so the provider must be told.
      */
     public function test_check_order_status_cancels_at_provider_before_refunding_on_expiry(): void
@@ -343,13 +341,12 @@ class OrderServiceTest extends TestCase
         $this->assertSame(OrderStatus::Expired, $updated->status);
         $this->assertTrue($updated->provider_cancelled);
         $this->assertTrue($updated->refund_processed);
-        // Expired is not Cancelled — cancelled_at must stay null so it never
+        // Expired is not Cancelled, cancelled_at must stay null so it never
         // pollutes the hourly customer-cancel rate limit.
         $this->assertNull($updated->cancelled_at);
         // Deliberate non-inference, pinned: the provider cancel call
         // succeeded (provider_cancelled is true, asserted above), but
-        // expiry has no evidence a successful cancel returns the cost —
-        // that evidence exists only for an explicit cancel (Hero's
+        // expiry has no evidence a successful cancel returns the cost, // that evidence exists only for an explicit cancel (Hero's
         // dashboard). providerRefunded must stay false here regardless.
         $this->assertFalse($updated->provider_refunded);
         $this->assertSame('-1.0000', (string) $updated->profit);

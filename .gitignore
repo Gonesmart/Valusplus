@@ -27,7 +27,7 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# SQLite databases — the local dev DB and any reference DBs hold real/seeded
+# SQLite databases, the local dev DB and any reference DBs hold real/seeded
 # data (users, orders, deposits). Never commit them.
 *.sqlite
 *.sqlite3

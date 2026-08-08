@@ -1,8 +1,8 @@
 {{--
-    Country-first step 2 — fetched on demand by DashboardController::
+    Country-first step 2, fetched on demand by DashboardController::
     servicesForCountry() when a country is picked. Rendered as bare <li> items
     injected straight into the (already on-page, initially disabled) service
-    combobox's option list — see resources/js/app.js's country-first wiring.
+    combobox's option list, see resources/js/app.js's country-first wiring.
     Price is pre-formatted server-side (data-price-display) so the client never
     reformats currency itself.
 --}}

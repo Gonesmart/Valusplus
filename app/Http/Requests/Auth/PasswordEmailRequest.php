@@ -27,7 +27,7 @@ class PasswordEmailRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // No 'exists:users' rule — validating existence here would turn
+            // No 'exists:users' rule, validating existence here would turn
             // a 422 into an account-enumeration oracle before the request
             // even reaches the controller.
             'email' => ['required', 'string', 'email'],
@@ -40,7 +40,7 @@ class PasswordEmailRequest extends FormRequest
             || RateLimiter::tooManyAttempts($this->ipThrottleKey(), self::MAX_ATTEMPTS_PER_IP)) {
             throw ValidationException::withMessages([
                 // Wording is identical no matter which limiter tripped, and
-                // identical to the always-generic success message — the
+                // identical to the always-generic success message, the
                 // rate-limit response itself must not be an oracle either.
                 'email' => 'Too many password reset requests. Please try again later.',
             ]);
@@ -54,7 +54,7 @@ class PasswordEmailRequest extends FormRequest
     }
 
     /**
-     * Keyed on the raw submitted address, not on a resolved User — this
+     * Keyed on the raw submitted address, not on a resolved User, this
      * limiter must engage identically for an unknown email as for a real
      * one, or ITS behavior would leak account existence even though the
      * HTTP response body/redirect stays generic.

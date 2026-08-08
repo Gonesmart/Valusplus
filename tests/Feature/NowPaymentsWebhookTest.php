@@ -31,7 +31,7 @@ class NowPaymentsWebhookTest extends TestCase
 
     /**
      * Same shape/values as NowPaymentsServiceTest::RAW_BODY, but supplied as
-     * a PHP array (payment_id 123456789, price_amount 1) — postJson()
+     * a PHP array (payment_id 123456789, price_amount 1), postJson()
      * re-serializes it, which is fine: verifyIpnSignature() decodes,
      * recursively ksorts, and re-encodes before hashing, so the exact wire
      * byte order never matters, only the decoded content does.
@@ -61,7 +61,7 @@ class NowPaymentsWebhookTest extends TestCase
         ],
     ];
 
-    /** hmac-sha512(canonical(PAYLOAD), SECRET) — precomputed in NowPaymentsServiceTest, reused here. */
+    /** hmac-sha512(canonical(PAYLOAD), SECRET), precomputed in NowPaymentsServiceTest, reused here. */
     private const VALID_SIGNATURE = 'e7dc164f68d8a284c593866a5a288c353b5cf1654db59d27c7747873ae958bdc7557e462a6bbeeff21b0c31256e3787e2854c632d57e6c5ed7f41bea541443ef';
 
     protected function setUp(): void
@@ -83,7 +83,7 @@ class NowPaymentsWebhookTest extends TestCase
     }
 
     /**
-     * NOWPayments must never see a 500 from this endpoint — a malformed or
+     * NOWPayments must never see a 500 from this endpoint, a malformed or
      * empty body must not throw past verifyIpnSignature() (which fails
      * closed on invalid JSON) into an unhandled exception, or a delivery
      * failure would trigger a NOWPayments retry storm.
@@ -134,7 +134,7 @@ class NowPaymentsWebhookTest extends TestCase
     /**
      * If the code credited on a forged signature, or called the gateway
      * before/regardless of verifying, Http::assertNothingSent() would fail
-     * here — checking the balance alone would NOT catch "called the gateway
+     * here, checking the balance alone would NOT catch "called the gateway
      * then declined to credit", since that also leaves the balance unchanged.
      */
     public function test_forged_signature_does_not_credit_and_never_contacts_the_gateway(): void
@@ -188,7 +188,7 @@ class NowPaymentsWebhookTest extends TestCase
     /**
      * If the code re-credited on the second delivery instead of taking the
      * fast idempotent path, the balance would be credited twice and a second
-     * gateway call would fire — either would be caught below.
+     * gateway call would fire, either would be caught below.
      */
     public function test_duplicate_delivery_of_the_same_valid_payload_credits_once(): void
     {

@@ -18,7 +18,7 @@ use stdClass;
  * payment creation (createPayment()), and the server-side re-verify a
  * crediting path needs before trusting any payment as paid
  * (getPaymentStatus()). getPaymentStatus() only reports what the gateway
- * said — no status interpretation, no crediting logic — so no crediting
+ * said, no status interpretation, no crediting logic, so no crediting
  * path may ship until a caller wires it in and does that interpretation
  * itself.
  */
@@ -32,7 +32,7 @@ class NowPaymentsService
 
     /**
      * The merchant's NOWPayments Primary/settlement balance currency
-     * (currently USDT-TRC20) — an ACCOUNT configuration value, not a
+     * (currently USDT-TRC20), an ACCOUNT configuration value, not a
      * secret. Used as `currency_to` on minimumPaymentAmount(); see that
      * method's docblock for why it must match the NOWPayments dashboard.
      */
@@ -57,18 +57,18 @@ class NowPaymentsService
     ) {
         // Key resolution: an explicit constructor arg wins (test seam), then
         // the admin-set encrypted secret in Settings, then the .env/config
-        // fallback — the same 3-tier pattern SmsPoolProvider/GetATextProvider
+        // fallback, the same 3-tier pattern SmsPoolProvider/GetATextProvider
         // already use for their API keys.
         $this->ipnSecret = $ipnSecret ?? (Setting::getSecret('nowpayments_ipn_secret') ?: config('services.nowpayments.ipn_secret'));
         $this->apiKey = $apiKey ?? (Setting::getSecret('nowpayments_api_key') ?: config('services.nowpayments.api_key'));
         $this->baseUrl = rtrim($baseUrl ?? (string) config('services.nowpayments.base_url'), '/');
-        // Plain config, not a secret — no Setting::getSecret() tier here.
+        // Plain config, not a secret, no Setting::getSecret() tier here.
         $this->settlementCurrency = $settlementCurrency ?? (string) config('services.nowpayments.settlement_currency');
     }
 
     /**
      * Verifies an IPN webhook's `x-nowpayments-sig` header against the raw
-     * request body. This proves the message came from NOWPayments — it does
+     * request body. This proves the message came from NOWPayments, it does
      * NOT prove funds arrived; callers must still re-verify via
      * GET /v1/payment/{id} before crediting anything (getPaymentStatus()).
      *
@@ -115,10 +115,9 @@ class NowPaymentsService
     }
 
     /**
-     * Read-only check that the saved API key actually authenticates —
-     * GET /v1/balance (confirmed in the official docs: requires x-api-key,
+     * Read-only check that the saved API key actually authenticates, * GET /v1/balance (confirmed in the official docs: requires x-api-key,
      * returns {"<currency>": {"amount","pendingAmount"}, ...}). Deliberately
-     * NOT GET /v1/status — that endpoint needs no auth at all, so it can't
+     * NOT GET /v1/status, that endpoint needs no auth at all, so it can't
      * prove anything about the key. Never moves money, never creates a
      * payment. A genuine connection failure (Illuminate's ConnectionException)
      * bubbles up uncaught so the caller can distinguish "key rejected" from
@@ -126,12 +125,12 @@ class NowPaymentsService
      *
      * Requires POSITIVE evidence of success: HTTP 200, a JSON body, AND that
      * body shaped like the documented balance response (an object keyed by
-     * currency, each value carrying "amount") — not merely "wasn't a
+     * currency, each value carrying "amount"), not merely "wasn't a
      * 401/403". A 500, an HTML error/proxy page, or a 200 JSON error
-     * envelope are all rejected as false, same as an outright 401/403 — see
+     * envelope are all rejected as false, same as an outright 401/403, see
      * lastFailureReason() to tell those apart without changing this method's
      * bool contract. Short-circuits to false WITHOUT making an HTTP call if
-     * no API key resolved at all (Settings and .env both empty) — otherwise
+     * no API key resolved at all (Settings and .env both empty), otherwise
      * an unset key would hit the gateway with a blank header, come back
      * 401, and misreport as 'key_rejected' rather than "nothing configured".
      */
@@ -166,13 +165,13 @@ class NowPaymentsService
     /**
      * Creates a NOWPayments payment (POST /v1/payment) for a wallet-funding
      * crypto deposit. `is_fixed_rate` and `is_fee_paid_by_user` are
-     * hardcoded true on EVERY call — a locked money-behaviour decision, not
+     * hardcoded true on EVERY call, a locked money-behaviour decision, not
      * a caller-configurable option (is_fee_paid_by_user requires
-     * is_fixed_rate — see reference/Api-docs/nowpayments-endpoints.md).
+     * is_fixed_rate, see reference/Api-docs/nowpayments-endpoints.md).
      * `price_amount` is sent exactly as given: NOWPayments already deducts
      * its own 0.5% on their side, so no markup is applied here.
      *
-     * `->timeout(30)`, no `->retry()` — a retried create-payment call risks
+     * `->timeout(30)`, no `->retry()`, a retried create-payment call risks
      * creating a second, independent upstream payment for the same deposit
      * (there is no idempotency key we control on this endpoint the way
      * gateway_reference works for TransactPay).
@@ -181,7 +180,7 @@ class NowPaymentsService
      * status, a non-JSON body, a 2xx body missing `payment_id`,
      * `pay_address`, `pay_amount`, or `price_amount`, or a 2xx body where
      * `payment_id` is the string `"0"` or `pay_amount`/`price_amount` is
-     * present but not a positive number — a partial or semantically-invalid
+     * present but not a positive number, a partial or semantically-invalid
      * response is never treated as success. Every failure is logged with
      * the order_id and HTTP status; the API key is never logged.
      */
@@ -235,7 +234,7 @@ class NowPaymentsService
 
         // Distinct from the presence check above: payment_id being the
         // string "0", or pay_amount/price_amount being SET but zero, are
-        // different failures from being absent entirely — NOWPayments
+        // different failures from being absent entirely, NOWPayments
         // returning a sentinel "0" ID or a zero amount is still a broken
         // response, just not one isset() catches (payment_id is a numeric
         // string, so empty() would have misreported "0" as missing rather
@@ -264,23 +263,23 @@ class NowPaymentsService
 
     /**
      * The server-side re-verify a crediting path needs before trusting any
-     * NOWPayments payment as paid (GET /v1/payment/{payment_id}) — the
+     * NOWPayments payment as paid (GET /v1/payment/{payment_id}), the
      * trust anchor verifyIpnSignature()'s docblock refers to. An IPN
      * signature only proves the message came from NOWPayments; it does NOT
      * prove funds arrived, so a caller must call this before crediting
      * anything.
      *
      * This method ONLY reports what the gateway said. No status
-     * interpretation lives here — no "is this finished", no branching on
+     * interpretation lives here, no "is this finished", no branching on
      * partially_paid, no comparison against a deposit row. That belongs to
      * the caller, once one exists.
      *
-     * `->timeout(30)`, no `->retry()` — same call shape as createPayment().
+     * `->timeout(30)`, no `->retry()`, same call shape as createPayment().
      *
      * Throws on a non-2xx status, a non-JSON body, a 2xx body missing
      * `payment_status`, `price_amount`, or `payment_id`, `price_amount`
      * present but not a positive number, or a `payment_id` that doesn't
-     * match the one requested — a malformed or mismatched status response
+     * match the one requested, a malformed or mismatched status response
      * must never be mistakable for a valid one. Every failure is logged
      * with the payment_id and HTTP status; the API key is never logged.
      */
@@ -352,24 +351,22 @@ class NowPaymentsService
     }
 
     /**
-     * The minimum payment amount for a currency pair (GET /v1/min-amount) —
-     * must be checked BEFORE createPayment(), since a below-minimum payment
+     * The minimum payment amount for a currency pair (GET /v1/min-amount), * must be checked BEFORE createPayment(), since a below-minimum payment
      * cannot settle (reference/Api-docs/nowpayments-endpoints.md #3).
      *
      * `is_fixed_rate`/`is_fee_paid_by_user` are sent hardcoded true, same
-     * locked decision as createPayment() — the minimum quoted for a
+     * locked decision as createPayment(), the minimum quoted for a
      * floating-rate payment can differ from a fixed-rate one, and a minimum
      * that doesn't match the payment we actually create is worse than
      * useless. Sent as the STRING `'True'`, not a native bool: this is a
      * query string, not createPayment()'s JSON body, and the docs' own
-     * example shows `is_fixed_rate=False` — a capitalized string literal —
-     * not `1`/empty, which is what PHP's query-string serializer would
+     * example shows `is_fixed_rate=False`, a capitalized string literal, * not `1`/empty, which is what PHP's query-string serializer would
      * produce from a native `true`/`false`.
      *
      * `currency_to` is the merchant's NOWPayments Primary/settlement
      * balance currency (USDT-TRC20), read from
      * config('services.nowpayments.settlement_currency') via the
-     * constructor (see $settlementCurrency) — an ACCOUNT configuration
+     * constructor (see $settlementCurrency), an ACCOUNT configuration
      * value, not a hardcoded assumption. If the Primary balance is ever
      * changed in the NOWPayments dashboard, this config value must change
      * to match, or the minimum returned will be for a conversion path our
@@ -377,10 +374,10 @@ class NowPaymentsService
      *
      * `fiat_equivalent` stays hardcoded 'usd': USD is our internal
      * accounting currency, and the floor we ultimately compare against is
-     * a USD figure — this is independent of whatever currency_to is.
+     * a USD figure, this is independent of whatever currency_to is.
      *
-     * `->timeout(15)` — this sits in front of a page render, so it must
-     * fail fast. `->retry(2, 200, throw: false)` — unlike createPayment(),
+     * `->timeout(15)`, this sits in front of a page render, so it must
+     * fail fast. `->retry(2, 200, throw: false)`, unlike createPayment(),
      * this call is read-only and creates nothing upstream, so retrying a
      * transient failure is safe; `throw: false` keeps retry() from raising
      * its own RequestException so the guards below (which log the status
@@ -388,7 +385,7 @@ class NowPaymentsService
      *
      * Throws on a non-2xx status, a non-JSON body, a 2xx body missing
      * `min_amount` or `fiat_equivalent`, or either being present but not a
-     * positive number — returning a default/zero/null here would let a
+     * positive number, returning a default/zero/null here would let a
      * sub-minimum payment through to createPayment(), which NOWPayments
      * would reject or accept into a partially_paid state needing manual
      * review. Every failure is logged with the currency pair and HTTP
@@ -400,7 +397,7 @@ class NowPaymentsService
 
         $response = Http::withHeaders(['x-api-key' => $this->apiKey])
             ->timeout(15)
-            // throw: false — a non-2xx after retries exhausted must return
+            // throw: false, a non-2xx after retries exhausted must return
             // control to the guard below (for logging + our own exception
             // type), not have retry() throw its own RequestException first.
             ->retry(2, 200, throw: false)
@@ -469,26 +466,25 @@ class NowPaymentsService
      * This endpoint has proven unreliable in practice: on 30 July 2026,
      * identical requests minutes apart returned 232 currencies, then 0
      * (`{"currencies":[]}` at HTTP 200), then 232 again. The cause is
-     * unknown — possibly rate limiting that returns an empty payload
+     * unknown, possibly rate limiting that returns an empty payload
      * instead of a 429. Because of this, an empty result here means
      * "unknown", NOT "no coins available", and this method must NEVER sit
-     * in a customer request path — it is an admin diagnostic only.
+     * in a customer request path, it is an admin diagnostic only.
      *
      * Do NOT re-add `fixed_rate` to this request. Not because it was ever
-     * shown to cause the empty list — it wasn't; the bare call with no
-     * params also came back empty — but because it is undocumented in
+     * shown to cause the empty list, it wasn't; the bare call with no
+     * params also came back empty, but because it is undocumented in
      * practice and would add another variable to an already-unreliable
      * endpoint. The reference doc (nowpayments-endpoints.md #2) documents
      * `fixed_rate=true` as the intended query; do not trust that.
      *
      * This is NOT the list of coins we OFFER. What NOWPayments will accept
-     * and what we choose to expose to a customer are separate decisions —
-     * the offered list is config-driven elsewhere. Do not wire this
+     * and what we choose to expose to a customer are separate decisions, * the offered list is config-driven elsewhere. Do not wire this
      * directly into a customer-facing dropdown in a future edit.
      *
      * SHAPE MISMATCH vs the reference doc: nowpayments-endpoints.md #2
      * states `currencies` is a flat array of ticker strings. One LIVE call
-     * instead returned an array of OBJECTS — `{"currency": "...",
+     * instead returned an array of OBJECTS, `{"currency": "...",
      * "min_amount": ..., "max_amount": ...}` per entry. This method accepts
      * EITHER a plain string entry or an object entry (extracting
      * `currency` from it), so it tolerates both without guessing which one
@@ -497,10 +493,10 @@ class NowPaymentsService
      * The per-entry `min_amount`/`max_amount` are DELIBERATELY DISCARDED,
      * not returned: they are in the coin's own units against an unstated
      * currency_to pair, not a USD-comparable figure. Do NOT wire them in
-     * as a deposit minimum anywhere — minimumPaymentAmount() is the
+     * as a deposit minimum anywhere, minimumPaymentAmount() is the
      * endpoint that gives a real, comparable USD floor for a specific pair.
      *
-     * `->timeout(15)`, `->retry(2, 200, throw: false)` — same reasoning as
+     * `->timeout(15)`, `->retry(2, 200, throw: false)`, same reasoning as
      * minimumPaymentAmount(): read-only, creates nothing upstream, so
      * retrying a transient failure is safe, and `throw: false` keeps
      * retry() from raising its own RequestException so the guards below
@@ -509,12 +505,12 @@ class NowPaymentsService
      * Throws on a non-2xx status, a non-JSON body, a body missing
      * `currencies`, `currencies` present but not a non-empty array, or any
      * entry that is neither a string nor an object carrying a string
-     * `currency` key. Never returns an empty array on failure — a silently
+     * `currency` key. Never returns an empty array on failure, a silently
      * empty list would render a deposit page with no coins and look like a
      * deliberate product decision rather than an outage. Every failure is
      * logged with the HTTP status; the API key is never logged.
      *
-     * The return value is deduped — either response shape could repeat a
+     * The return value is deduped, either response shape could repeat a
      * ticker, which would otherwise surface twice in any list built from this.
      *
      * @return array<int, string>
@@ -579,9 +575,9 @@ class NowPaymentsService
 
     /**
      * Why the last testConnection() call failed: 'not_configured' (no API
-     * key resolved at all, from either Settings or .env — no HTTP call was
+     * key resolved at all, from either Settings or .env, no HTTP call was
      * even made), 'key_rejected' (401/403), 'invalid_response' (anything
-     * else — wrong status, non-JSON body, or JSON that isn't
+     * else, wrong status, non-JSON body, or JSON that isn't
      * balance-shaped), or null (last call succeeded, or testConnection()
      * hasn't been called yet).
      */
@@ -592,17 +588,17 @@ class NowPaymentsService
 
     /**
      * True for a 200 response whose body is valid JSON decoding to either an
-     * empty object ({} — a fresh account with no currency balances yet is
+     * empty object ({}, a fresh account with no currency balances yet is
      * still a valid, authenticated response) or a non-empty object where
-     * every value is itself an object carrying an "amount" property — the
+     * every value is itself an object carrying an "amount" property, the
      * documented GET /v1/balance shape.
      *
      * Decodes WITHOUT the assoc flag deliberately: json_decode(..., true)
      * collapses both '{}' and '[]' to the same PHP `[]`, which would make a
      * legitimate empty-object response indistinguishable from a JSON list
      * (which must be rejected). Decoding to stdClass/array instead keeps
-     * that distinction — '{}' becomes an empty stdClass, '[]' an empty
-     * array — so an empty balance object isn't mistaken for a rejected
+     * that distinction, '{}' becomes an empty stdClass, '[]' an empty
+     * array, so an empty balance object isn't mistaken for a rejected
      * shape, and a genuine list still is.
      */
     private function looksLikeBalanceResponse(Response $response): bool

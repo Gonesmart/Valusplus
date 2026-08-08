@@ -49,7 +49,7 @@ class ProviderKeySettingsTest extends TestCase
         $reflected = (new \ReflectionClass(SmsPoolProvider::class))->getProperty('key');
         $this->assertSame(self::FULL_KEY, $reflected->getValue(new SmsPoolProvider()));
 
-        // The change is audited — who/which/when, never the value.
+        // The change is audited, who/which/when, never the value.
         $audit = AuditLog::where('action', 'provider_key.updated')->where('subject', 'smspool_api_key')->first();
         $this->assertNotNull($audit);
         $this->assertNotNull($audit->user_id);
@@ -72,7 +72,7 @@ class ProviderKeySettingsTest extends TestCase
             ->put(route('admin.settings.update'), $this->baseSettings(['smspool_api_key' => '']))
             ->assertRedirect();
 
-        // Still there — a blank field never blanks the key.
+        // Still there, a blank field never blanks the key.
         $this->assertSame(self::FULL_KEY, Setting::getSecret('smspool_api_key'));
         // Blank submit is not an audited change.
         $this->assertSame(0, AuditLog::where('action', 'provider_key.updated')->count());
@@ -85,7 +85,7 @@ class ProviderKeySettingsTest extends TestCase
 
         $html = $this->actingAs($this->admin())->get(route('admin.settings.edit'))->assertOk()->getContent();
 
-        // The real key must be nowhere in the rendered HTML — not in a value,
+        // The real key must be nowhere in the rendered HTML, not in a value,
         // hidden field, placeholder, comment, or data attribute.
         $this->assertStringNotContainsString(self::FULL_KEY, $html);
         // A masked hint (last 3 chars) may appear; the ciphertext must not.

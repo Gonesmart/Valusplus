@@ -5,7 +5,7 @@ namespace App\Contracts;
 use Illuminate\Support\Collection;
 
 /**
- * Optional — deliberately NOT part of SmsProviderInterface, so SMSPool/Get A Text
+ * Optional, deliberately NOT part of SmsProviderInterface, so SMSPool/Get A Text
  * (which have no sync command) are unaffected. Implemented by providers whose
  * catalog is large/dynamic enough to warrant a bulk pull (Daisy, Hero) rather than
  * manual seeding, via `php artisan providers:sync {provider}`.

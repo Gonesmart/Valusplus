@@ -18,14 +18,14 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Daisy (official daisysms.io) — https://daisysms.io/stubs/handler_api.php. Classic
+ * Daisy (official daisysms.io), https://daisysms.io/stubs/handler_api.php. Classic
  * SMS-Activate query-string dialect, auth via `api_key` query param. LIVE key, no
- * sandbox — see the "Provider keys" guardrail in CLAUDE.md. This is the OFFICIAL API;
+ * sandbox, see the "Provider keys" guardrail in CLAUDE.md. This is the OFFICIAL API;
  * do not confuse with the RockySMS Daisy clone under reference/rockysms/api/daisy.php,
  * which CLAUDE.md explicitly keeps off-limits.
  *
  * USA numbers only, USD balance. Daisy surge-prices, so every rent call must carry
- * max_price — enforced defensively here even though OrderService::purchaseNumber()
+ * max_price, enforced defensively here even though OrderService::purchaseNumber()
  * already injects it centrally for every provider flagged requires_max_price.
  */
 class DaisyProvider implements SmsProviderInterface, SupportsCatalogSync
@@ -46,7 +46,7 @@ class DaisyProvider implements SmsProviderInterface, SupportsCatalogSync
 
     /**
      * NOTE: Daisy's getPricesVerification/getPrices don't include a human service
-     * name — only the shortcode. The code is used as the name until services are
+     * name, only the shortcode. The code is used as the name until services are
      * mapped via the admin Services & Pricing page.
      */
     public function getServices(): Collection
@@ -62,7 +62,7 @@ class DaisyProvider implements SmsProviderInterface, SupportsCatalogSync
     }
 
     /**
-     * Daisy has no country selection — USA only, same convention as GetATextProvider.
+     * Daisy has no country selection, USA only, same convention as GetATextProvider.
      */
     public function getCountries(): Collection
     {
@@ -73,7 +73,7 @@ class DaisyProvider implements SmsProviderInterface, SupportsCatalogSync
 
     /**
      * CONFIRMED from a live getPricesVerification response (2026-07-23): the shape
-     * is FLAT — {"<serviceCode>": {"cost": ..., "count": ..., "multi": ...}} — no
+     * is FLAT, {"<serviceCode>": {"cost": ..., "count": ..., "multi": ...}}, no
      * country nesting at all (Daisy is USA-only, so there's no country dimension
      * to nest under, unlike the docs' generic "service => country => data"
      * description). This replaces an earlier, wrong assumption of a nested
@@ -116,10 +116,10 @@ class DaisyProvider implements SmsProviderInterface, SupportsCatalogSync
         $parsed = $this->parseAccessNumber($body);
 
         // Unlike SMSPool/Get A Text/Hero, Daisy's official getNumber response
-        // carries no expiry/duration field at all — confirmed directly
+        // carries no expiry/duration field at all, confirmed directly
         // against the docs: the response is just ACCESS_NUMBER:id:phone, no
         // timing data (the docs' "Long-term rentals / LTR" section, which
-        // might, covers a different, unused request shape — not this one).
+        // might, covers a different, unused request shape, not this one).
         // There is therefore nothing from the provider to take a min() of;
         // this always resolves to our own ceiling. Kept as a named variable
         // for structural symmetry with the other three providers, not
@@ -156,7 +156,7 @@ class DaisyProvider implements SmsProviderInterface, SupportsCatalogSync
     }
 
     /**
-     * Daisy's docs describe no resend-SMS concept — unsupported by design, same as
+     * Daisy's docs describe no resend-SMS concept, unsupported by design, same as
      * GetATextProvider::resend().
      */
     public function resend(string $providerOrderId): bool
@@ -179,17 +179,15 @@ class DaisyProvider implements SmsProviderInterface, SupportsCatalogSync
     }
 
     /**
-     * CONFIRMED from a live getPricesVerification response (2026-07-23): FLAT —
-     * {"<serviceCode>": {"cost": ..., "count": ..., "multi": ...}} — no country
+     * CONFIRMED from a live getPricesVerification response (2026-07-23): FLAT, * {"<serviceCode>": {"cost": ..., "count": ..., "multi": ...}}, no country
      * nesting at all (Daisy is USA-only; synthesizes the single 'US' country
      * locally, same as getCountries()). `multi` (multi-SMS support) isn't
-     * captured — nothing in this schema uses it yet; only cost/count matter.
+     * captured, nothing in this schema uses it yet; only cost/count matter.
      *
      * This replaces an earlier, wrong assumption of a nested country level
      * (inferred from the docs' generic "service => country => data" wording).
      * The step-by-step logging below was what pinpointed it: the request was
-     * genuinely being sent and logged, and 224 service codes decoded correctly —
-     * the bug was entirely in the row-builder, which looked for a nested map that
+     * genuinely being sent and logged, and 224 service codes decoded correctly, * the bug was entirely in the row-builder, which looked for a nested map that
      * doesn't exist, got the `cost` float back from reset() instead, failed the
      * is_array() check, and silently dropped every row.
      */
@@ -212,7 +210,7 @@ class DaisyProvider implements SmsProviderInterface, SupportsCatalogSync
                 'body_preview' => Str::limit($body, 500),
             ]);
 
-            // Previously missing here — a BAD_KEY (or any other sentinel) response
+            // Previously missing here, a BAD_KEY (or any other sentinel) response
             // doesn't start with '{', so decodeJsonBody() silently returned [] and
             // the command reported "Synced 0 catalog row(s)" with no indication
             // anything was wrong. Now throws a typed, loggable ProviderApiException.
@@ -243,7 +241,7 @@ class DaisyProvider implements SmsProviderInterface, SupportsCatalogSync
         } catch (Throwable $e) {
             // Defensive net: if anything above throws a type this method doesn't
             // already handle as a typed ProviderApiException, log it in full
-            // (class + message, never the key) before rethrowing — nothing should
+            // (class + message, never the key) before rethrowing, nothing should
             // ever be able to swallow a failure here silently.
             Log::error('daisy.sync_catalog.exception', [
                 'exception' => $e::class,
@@ -267,7 +265,7 @@ class DaisyProvider implements SmsProviderInterface, SupportsCatalogSync
     private function decodeJsonBody(string $body): array
     {
         $trimmed = trim($body);
-        // Accept both '{' and '[' — an empty PHP-side catalog can legitimately
+        // Accept both '{' and '[', an empty PHP-side catalog can legitimately
         // serialize as either an empty object or an empty array depending on the
         // provider's JSON encoder; only checking '{' silently dropped the '[' case.
         $isJson = str_starts_with($trimmed, '{') || str_starts_with($trimmed, '[');

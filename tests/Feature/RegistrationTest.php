@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * Frictionless signup: a public user registers and is immediately logged in and
- * usable — no email-verification link/step, nothing blocking on a sent email.
+ * usable, no email-verification link/step, nothing blocking on a sent email.
  * Also locks the public-safety scoping: a fresh customer is a normal user who
  * cannot reach admin or another user's data.
  */
@@ -48,7 +48,7 @@ class RegistrationTest extends TestCase
     {
         $this->register();
 
-        // A protected route loads directly — no redirect to any verify-email page.
+        // A protected route loads directly, no redirect to any verify-email page.
         $this->get(route('orders.index'))->assertOk();
         $this->get(route('wallet.index'))->assertOk();
     }

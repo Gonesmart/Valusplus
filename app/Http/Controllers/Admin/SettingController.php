@@ -40,7 +40,7 @@ class SettingController extends Controller
             'markup' => Setting::get('default_markup_percentage', '0'),
             'maxPriceBuffer' => Setting::get('provider_max_price_buffer_percent', '25'),
             'effectiveRate' => $this->pricing->effectiveUsdNgnRate(),
-            // Masked hints only — the real keys are never sent to the browser.
+            // Masked hints only, the real keys are never sent to the browser.
             'smspoolKeyHint' => Setting::maskedSecret('smspool_api_key'),
             'getatextKeyHint' => Setting::maskedSecret('getatext_api_key'),
             'daisyKeyHint' => Setting::maskedSecret('daisy_api_key'),
@@ -50,7 +50,7 @@ class SettingController extends Controller
             'transactpayEncryptionKeyHint' => Setting::maskedSecret('transactpay_encryption_key'),
             'nowpaymentsApiKeyHint' => Setting::maskedSecret('nowpayments_api_key'),
             'nowpaymentsIpnSecretHint' => Setting::maskedSecret('nowpayments_ipn_secret'),
-            // Webhook URLs are not secret — shown read-only + copyable. Hero has no
+            // Webhook URLs are not secret, shown read-only + copyable. Hero has no
             // documented SMS webhook (poll only), so it has no entry here.
             'webhookUrls' => [
                 ['label' => \App\Enums\Provider::SmsPool->adminLabel(), 'url' => route('webhooks.smspool')],
@@ -67,7 +67,7 @@ class SettingController extends Controller
 
         // Secrets are handled separately from the plain-settings loop below:
         // a blank field means "keep the existing key" (never blanks it), and a
-        // non-blank field is stored ENCRYPTED via setSecret() — never the
+        // non-blank field is stored ENCRYPTED via setSecret(), never the
         // plaintext Setting::set() path. Each change is audited (who/which/when,
         // never the value).
         foreach (self::SECRET_KEYS as $key) {
@@ -105,13 +105,13 @@ class SettingController extends Controller
 
         return redirect()->route('admin.settings.edit')->with(
             $ok ? 'status' : 'error',
-            $ok ? 'TransactPay: connection OK — the saved secret key is valid.' : 'TransactPay: connection failed — the saved secret key was rejected.',
+            $ok ? 'TransactPay: connection OK, the saved secret key is valid.' : 'TransactPay: connection failed, the saved secret key was rejected.',
         );
     }
 
     /**
      * Read-only: never creates a payment, never moves money. Reports whether
-     * the currently-saved NOWPayments API key authenticates — and, on
+     * the currently-saved NOWPayments API key authenticates, and, on
      * failure, WHICH kind of failure via NowPaymentsService::lastFailureReason(),
      * so "no key saved yet" / "key rejected" / "gateway returned something
      * unexpected" show as three different messages instead of one generic one.
@@ -127,13 +127,13 @@ class SettingController extends Controller
         }
 
         if ($ok) {
-            return redirect()->route('admin.settings.edit')->with('status', 'NOWPayments: connection OK — the saved API key is valid.');
+            return redirect()->route('admin.settings.edit')->with('status', 'NOWPayments: connection OK, the saved API key is valid.');
         }
 
         $message = match ($nowPayments->lastFailureReason()) {
-            'not_configured' => 'NOWPayments: no API key is saved yet — enter one below and save before testing.',
-            'invalid_response' => 'NOWPayments: connection failed — the gateway returned an unexpected response.',
-            default => 'NOWPayments: connection failed — the saved API key was rejected.',
+            'not_configured' => 'NOWPayments: no API key is saved yet, enter one below and save before testing.',
+            'invalid_response' => 'NOWPayments: connection failed, the gateway returned an unexpected response.',
+            default => 'NOWPayments: connection failed, the saved API key was rejected.',
         };
 
         return redirect()->route('admin.settings.edit')->with('error', $message);

@@ -15,7 +15,7 @@ class TransactPayWebhookController extends Controller
 
     /**
      * TransactPay posts payment events here. There is NO signature/HMAC on the
-     * payload, so this endpoint does not trust it — it logs the raw body and
+     * payload, so this endpoint does not trust it, it logs the raw body and
      * hands off to DepositService, which independently calls the verify API
      * before any wallet is credited.
      */
@@ -33,7 +33,7 @@ class TransactPayWebhookController extends Controller
             return response()->json(['status' => 'error'], 500);
         }
 
-        // Always 200 once handled — idempotency guards against duplicate deliveries.
+        // Always 200 once handled, idempotency guards against duplicate deliveries.
         return response()->json(['status' => 'ok']);
     }
 }

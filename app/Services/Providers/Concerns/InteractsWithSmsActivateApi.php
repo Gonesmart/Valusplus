@@ -16,13 +16,13 @@ use RuntimeException;
  * `getNumber` / `getStatus` response shapes and the sentinel error strings. Each
  * provider's own class still handles its own auth param name, done/cancel actions
  * (these differ: Daisy uses `setStatus` text sentinels, Hero uses dedicated
- * `finishActivation`/`cancelActivation` actions returning HTTP 204) — no inheritance
+ * `finishActivation`/`cancelActivation` actions returning HTTP 204), no inheritance
  * coupling, just this shared parsing.
  */
 trait InteractsWithSmsActivateApi
 {
     /**
-     * Every call is logged — action, params (never api_key, which is merged in
+     * Every call is logged, action, params (never api_key, which is merged in
      * separately and never included in $params), status, and a truncated raw body.
      * Added after a live sync silently returned 0 rows with no error surfaced
      * anywhere; this is what makes the actual provider response visible without
@@ -66,7 +66,7 @@ trait InteractsWithSmsActivateApi
 
     /**
      * Parses "STATUS_OK:<code>" / "STATUS_WAIT_CODE" / "STATUS_CANCEL" /
-     * "NO_ACTIVATION" — the identical getStatus dialect both providers use.
+     * "NO_ACTIVATION", the identical getStatus dialect both providers use.
      *
      * @return array{status: OrderStatus, code: ?string}
      */
@@ -89,7 +89,7 @@ trait InteractsWithSmsActivateApi
     /**
      * Throws a typed ProviderApiException for a known sentinel error string. Callers
      * check this BEFORE attempting to parse a success response (ACCESS_NUMBER: etc).
-     * Union of both providers' documented error sentinels — harmless for either to
+     * Union of both providers' documented error sentinels, harmless for either to
      * check the full set, since a given provider only ever returns its own.
      */
     private function assertNotSentinelError(string $body): void
@@ -99,7 +99,7 @@ trait InteractsWithSmsActivateApi
         $messages = [
             'MAX_PRICE_EXCEEDED' => 'The current price exceeds the configured maximum.',
             'NO_NUMBERS' => 'No numbers available for this service/country.',
-            'TOO_MANY_ACTIVE_RENTALS' => 'Too many active rentals — finish or cancel one first.',
+            'TOO_MANY_ACTIVE_RENTALS' => 'Too many active rentals, finish or cancel one first.',
             'NO_MONEY' => 'Insufficient provider balance.',
             'NO_BALANCE' => 'Insufficient provider balance.',
             'BAD_KEY' => 'Invalid provider API key.',
@@ -117,11 +117,11 @@ trait InteractsWithSmsActivateApi
     /**
      * Hero's JSON-returning endpoints (getCountries/getServicesList/getPrices/
      * getNumberV2/etc, confirmed against a live BAD_KEY response) report errors as
-     * a JSON object — `{"title":"BAD_KEY","details":"Unauthorized"}` — a completely
+     * a JSON object, `{"title":"BAD_KEY","details":"Unauthorized"}`, a completely
      * different shape from the plain-text sentinel dialect assertNotSentinelError()
      * checks. Without this, such a response either silently decodes into "0 rows"
      * (an array-shaped lookup on it just finds nothing) or crashes deep in a
-     * downstream map() with a confusing type error — neither surfaces the real
+     * downstream map() with a confusing type error, neither surfaces the real
      * problem. Silently no-ops for any body that isn't this shape.
      */
     private function assertNotJsonError(string $body): void

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * The provider webhook is a TRIGGER ONLY — it identifies which order to
+ * The provider webhook is a TRIGGER ONLY, it identifies which order to
  * re-check, and the real status comes from our own verified provider call.
  * These tests prove the receiver logs, resolves, re-verifies, and stays
  * idempotent without ever trusting the payload's claimed status.
@@ -88,11 +88,11 @@ class ProviderWebhookTest extends TestCase
         ]);
 
         $this->postJson(route('webhooks.smspool'), ['order_id' => '555'])->assertOk();
-        // Second delivery: order is already terminal — checkOrderStatus short-circuits.
+        // Second delivery: order is already terminal, checkOrderStatus short-circuits.
         $this->postJson(route('webhooks.smspool'), ['order_id' => '555'])->assertOk();
 
         $this->assertSame(OrderStatus::Completed, $order->fresh()->status);
-        // Only one purchase debit + no refunds — the code never changed.
+        // Only one purchase debit + no refunds, the code never changed.
         $this->assertSame('999888', $order->fresh()->code);
         $this->assertSame(2, WebhookLog::where('source', WebhookSource::SmsPool)->count());
     }

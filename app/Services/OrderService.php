@@ -31,7 +31,7 @@ class OrderService
      * Check balance → debit → call the provider → create the order.
      *
      * The debit commits (and is visible) BEFORE the provider is ever called
-     * — per CLAUDE.md's money-flow rule, a slow external HTTP call must
+     *, per CLAUDE.md's money-flow rule, a slow external HTTP call must
      * never happen while a DB transaction/row lock is held open. If the
      * provider call then fails, the debit is reversed immediately rather
      * than left stranded for a background sweep to find.
@@ -53,8 +53,8 @@ class OrderService
         $userPrice = (float) $pricing->user_price;
 
         // Daisy/Hero surge-price and require a max_price ceiling on every rent call
-        // (CLAUDE.md guardrail). Injected centrally here — keyed off the config flag,
-        // not the provider class — so SMSPool/Get A Text's existing call shape is
+        // (CLAUDE.md guardrail). Injected centrally here, keyed off the config flag,
+        // not the provider class, so SMSPool/Get A Text's existing call shape is
         // untouched. Buffer is admin-settable (provider_max_price_buffer_percent)
         // since a hard ceiling equal to our synced cost would fail on any normal
         // price drift, not just a real surge.
@@ -77,10 +77,10 @@ class OrderService
                 $options,
             );
         } catch (Throwable $e) {
-            // Already debited, provider never fulfilled it — reverse now. No
+            // Already debited, provider never fulfilled it, reverse now. No
             // Order exists yet at this point (the provider call is what would
             // have produced provider_order_id), so this refund's reference is
-            // the debit Transaction rather than an Order — the one deliberate
+            // the debit Transaction rather than an Order, the one deliberate
             // exception to "refunds reference the Order" elsewhere in this
             // class. Distinguishable via reference_type in reconciliation
             // queries. No provider cost was ever paid here either (the
@@ -88,7 +88,7 @@ class OrderService
             $this->wallet->refund(
                 user: $user,
                 amount: $userPrice,
-                description: "Refund: provider purchase failed for {$service->name} ({$country->name}) — {$e->getMessage()}",
+                description: "Refund: provider purchase failed for {$service->name} ({$country->name}), {$e->getMessage()}",
                 reference: $debit,
             );
 
@@ -110,7 +110,7 @@ class OrderService
         ]);
 
         // Retroactively link the purchase ledger row to the order it paid
-        // for — it didn't exist yet at debit time.
+        // for, it didn't exist yet at debit time.
         $debit->reference()->associate($order)->save();
 
         return $order;
@@ -122,7 +122,7 @@ class OrderService
      * provider-side refund, cancellation, or expiry with no code received.
      *
      * $providerRefunded on each refundOrder() call reflects what we actually
-     * know from the provider's response — only SMSPool's status 6 ("This
+     * know from the provider's response, only SMSPool's status 6 ("This
      * order has been refunded") explicitly confirms the provider gave us the
      * cost back. Cancellation and expiry carry no such confirmation in the
      * response shapes we have on file, so they default to false (we ate the
@@ -155,15 +155,14 @@ class OrderService
     /**
      * The single auto-refund path for every trigger (expiry, provider
      * refund, cancellation). Locks the order row so two concurrent callers
-     * (e.g. a poll job and a manual admin retry) can never double-refund —
-     * `refund_processed` is checked only after the lock is held.
+     * (e.g. a poll job and a manual admin retry) can never double-refund, * `refund_processed` is checked only after the lock is held.
      *
      * The user is always refunded their user_price in full regardless of
-     * $providerRefunded — the business absorbs provider losses, the user
+     * $providerRefunded, the business absorbs provider losses, the user
      * never does. What $providerRefunded changes is whether this order's
      * `profit` reflects the originally-anticipated spread (provider gave the
      * cost back, net effect zero) or a real loss equal to the cost we paid
-     * and never recovered — that loss is what makes total business
+     * and never recovered, that loss is what makes total business
      * profitability visible: `Order::where('profit', '<', 0)->sum('profit')`
      * (negated) is the total cost eaten on failed orders.
      */
@@ -188,7 +187,7 @@ class OrderService
                 'provider_refunded' => $providerRefunded,
                 'provider_refund_amount' => $providerRefunded ? $cost : null,
                 'profit' => $providerRefunded ? 0 : round(-$cost, 4),
-                // Written once, here, only on the Cancelled transition — see
+                // Written once, here, only on the Cancelled transition, see
                 // the migration's comment for why this must never be
                 // conflated with updated_at.
                 'cancelled_at' => $terminalStatus === OrderStatus::Cancelled ? now() : $locked->cancelled_at,
@@ -210,7 +209,7 @@ class OrderService
     /**
      * Cancels a still-active order: tells the provider first, then always
      * refunds the customer in full, win or lose at the provider. Used by
-     * both the customer self-cancel and admin-cancel paths — $isAdmin only
+     * both the customer self-cancel and admin-cancel paths, $isAdmin only
      * changes what gets logged if the provider call fails, never the refund
      * outcome.
      */
@@ -224,7 +223,7 @@ class OrderService
 
         // providerRefunded now reflects the observed cancel result, not a
         // hardcoded false. Direct evidence for Hero: its dashboard shows
-        // cancelled orders refunded — 8 cancelled orders, only $0.165
+        // cancelled orders refunded, 8 cancelled orders, only $0.165
         // actually spent, matching the 3 orders that actually completed. A
         // successful provider cancel means they took the number back, so
         // profit should net to 0, not record a loss that never happened.
@@ -236,11 +235,11 @@ class OrderService
      * money-flow rule: never hold a row lock across an external HTTP call)
      * and records only whether that call itself succeeded on
      * `provider_cancelled`. A failed call (exception or a false return) is
-     * logged but never thrown — the caller must still proceed to refund the
+     * logged but never thrown, the caller must still proceed to refund the
      * customer regardless of what the provider did.
      *
      * provider_cancelled records only that the cancel request was
-     * acknowledged — it is NOT, by itself, a statement that the provider
+     * acknowledged, it is NOT, by itself, a statement that the provider
      * refunded us. Whether callers may treat a successful cancel as a
      * refund is a per-caller, evidence-based decision, not something this
      * method decides: cancelOrder() has direct evidence for Hero (a
@@ -278,14 +277,14 @@ class OrderService
             $this->cancelAtProvider($order);
 
             // Deliberately still hardcoded false here, unlike cancelOrder()
-            // above — we have direct evidence a successful CANCEL returns
+            // above, we have direct evidence a successful CANCEL returns
             // the cost (Hero's dashboard), but none at all about EXPIRY;
             // no provider API documents what happens to the reserved cost
             // when a number simply times out unclaimed. Same discipline
             // that produced provider_cancelled in the first place: record
             // what's observed, infer nothing. Do not extend this to
             // providerRefunded: true without direct evidence for expiry
-            // specifically — a successful cancelAtProvider() call here only
+            // specifically, a successful cancelAtProvider() call here only
             // confirms the provider acknowledged the cancel, not that the
             // reserved cost was returned.
             return $this->refundOrder(

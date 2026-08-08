@@ -17,10 +17,10 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Get A Text — https://getatext.com/api/v1/. Auth is an `Auth: KEY` header.
- * LIVE key, no sandbox — see the "Provider keys" guardrail in CLAUDE.md.
+ * Get A Text, https://getatext.com/api/v1/. Auth is an `Auth: KEY` header.
+ * LIVE key, no sandbox, see the "Provider keys" guardrail in CLAUDE.md.
  *
- * Get A Text only ever rents USA numbers (CLAUDE.md decision 4) — there is no
+ * Get A Text only ever rents USA numbers (CLAUDE.md decision 4), there is no
  * country selection in its API, so every method here either ignores the
  * country argument or asserts it's "US".
  */
@@ -66,13 +66,12 @@ class GetATextProvider implements SmsProviderInterface, SupportsCatalogSync
 
     /**
      * CONFIRMED against a real live response: GET /prices-info wraps the row
-     * array under a `prices` key, alongside `status`/`errors` —
-     * {"status":"success","errors":null,"prices":[...]}. Row field names
+     * array under a `prices` key, alongside `status`/`errors`, * {"status":"success","errors":null,"prices":[...]}. Row field names
      * (`api_name`/`service_name`/`price`/`stock`) were already correct; the
      * bug was purely the top-level envelope key (the earlier guess checked a
-     * bare array / `services` / `data`, none of which matched — found via
+     * bare array / `services` / `data`, none of which matched, found via
      * providers:check reporting "Auth OK, 0 services"). Still warns if
-     * `prices` is missing/empty — a genuinely empty catalog looks identical
+     * `prices` is missing/empty, a genuinely empty catalog looks identical
      * to a still-wrong shape assumption, and the warning is the fastest way
      * to tell the two apart.
      *
@@ -97,9 +96,9 @@ class GetATextProvider implements SmsProviderInterface, SupportsCatalogSync
     }
 
     /**
-     * USA-only (single country, like Daisy) — one prices-info call maps every
+     * USA-only (single country, like Daisy), one prices-info call maps every
      * row onto 'US'. Only imports rows with stock > 0, same discipline as
-     * Daisy/Hero's count > 0 filter — a 0-stock service isn't purchasable.
+     * Daisy/Hero's count > 0 filter, a 0-stock service isn't purchasable.
      */
     public function syncCatalog(): Collection
     {
@@ -133,7 +132,7 @@ class GetATextProvider implements SmsProviderInterface, SupportsCatalogSync
         }
 
         // Take whichever of our own TTL ceiling and the provider's own
-        // end_time is sooner — never extend past the provider's window, or
+        // end_time is sooner, never extend past the provider's window, or
         // we'd hold a number they've already released.
         $providerExpiry = Carbon::parse($response['end_time']);
         $ourExpiry = Carbon::now()->addMinutes((int) config('providers.getatext.rental_ttl_minutes', 20));
@@ -174,7 +173,7 @@ class GetATextProvider implements SmsProviderInterface, SupportsCatalogSync
 
     /**
      * Get A Text has no resend-SMS endpoint (its `re-rent` renews the rental
-     * for a new charge, it doesn't resend a code) — unsupported by design.
+     * for a new charge, it doesn't resend a code), unsupported by design.
      */
     public function resend(string $providerOrderId): bool
     {
@@ -183,7 +182,7 @@ class GetATextProvider implements SmsProviderInterface, SupportsCatalogSync
 
     /**
      * NOTE: GET /balance's exact response field isn't confirmed in what we
-     * have on file — assumes `balance`. Verify before relying on this.
+     * have on file, assumes `balance`. Verify before relying on this.
      */
     public function getBalance(): float
     {
@@ -228,9 +227,9 @@ class GetATextProvider implements SmsProviderInterface, SupportsCatalogSync
     }
 
     /**
-     * Every call is logged — method, endpoint, params (never the Auth header
+     * Every call is logged, method, endpoint, params (never the Auth header
      * value), status, and a truncated raw body. Added after providers:check
-     * reported "Auth OK, 0 services" — getBalance() succeeding but getServices()
+     * reported "Auth OK, 0 services", getBalance() succeeding but getServices()
      * returning nothing, with no prior visibility into what prices-info actually
      * sends back. key_length (never the key itself) helps rule a stored-key issue
      * in/out without ever logging a secret.

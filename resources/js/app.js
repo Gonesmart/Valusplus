@@ -97,7 +97,15 @@ function closeSidebar() {
 document.querySelector('[data-sidebar-open]')?.addEventListener('click', openSidebar);
 sidebarOverlay?.addEventListener('click', closeSidebar);
 
-// Topbar: dropdown menus (notifications, user) — click to toggle, click-away to close
+// Public landing: mobile nav toggle
+const mobileNav = document.querySelector('[data-mobile-nav]');
+document.querySelector('[data-mobile-nav-toggle]')?.addEventListener('click', (e) => {
+    const hidden = mobileNav?.classList.toggle('hidden');
+    e.currentTarget.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+});
+mobileNav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => mobileNav.classList.add('hidden')));
+
+// Topbar: dropdown menus (notifications, user), click to toggle, click-away to close
 document.querySelectorAll('[data-dropdown]').forEach((dropdown) => {
     const toggle = dropdown.querySelector('[data-dropdown-toggle]');
     const panel = dropdown.querySelector('[data-dropdown-panel]');
@@ -115,7 +123,7 @@ document.addEventListener('click', () => {
 });
 
 // Admin-editable announcement popup: dismiss posts to the server so the
-// session remembers it (keyed to the announcement's version — see
+// session remembers it (keyed to the announcement's version, see
 // AnnouncementDismissalController), then removes the popup from the DOM.
 document.querySelectorAll('[data-announcement-popup]').forEach((popup) => {
     const dismiss = () => {
@@ -149,7 +157,7 @@ document.querySelectorAll('[data-favorite-toggle]').forEach((btn) => {
     });
 });
 
-// Storefront: one flat 4-tab strip (US 1 / US 2 / Intl 1 / Intl 2) — each tab IS
+// Storefront: one flat 4-tab strip (US 1 / US 2 / Intl 1 / Intl 2), each tab IS
 // a masked server directly, no server sub-toggle nested inside a number-type
 // tab anymore. The flat search bar only makes sense for US-style tabs (a plain
 // row list); International tabs search inside their own dropdowns instead.
@@ -169,7 +177,7 @@ document.querySelectorAll('[data-tab-button]').forEach((button) => {
     });
 });
 
-// Storefront: search (client-side, US-style flat lists only — International
+// Storefront: search (client-side, US-style flat lists only, International
 // tabs have no [data-service-row] elements, so this is naturally a no-op there).
 const searchInput = document.querySelector('[data-service-search]');
 
@@ -193,8 +201,8 @@ searchInput?.addEventListener('input', applyFilters);
 
 // Generic searchable dropdown (resources/views/components/combobox.blade.php).
 // Click/search delegation is bound to the static wrapper elements (toggle,
-// panel), so injecting new <li> options via fetch — see the country-first
-// wiring below — keeps working without re-binding anything.
+// panel), so injecting new <li> options via fetch, see the country-first
+// wiring below, keeps working without re-binding anything.
 document.querySelectorAll('[data-combobox]').forEach((combo) => {
     const toggle = combo.querySelector('[data-combobox-toggle]');
     const panel = combo.querySelector('[data-combobox-panel]');
@@ -252,7 +260,7 @@ document.querySelectorAll('[data-combobox]').forEach((combo) => {
 // International tabs: country-first cascade. Picking a country fetches that
 // country's services on demand (DashboardController::servicesForCountry()) and
 // injects them into the (until-now disabled) service dropdown; picking a
-// service reveals the result row using data already on the chosen <li> — no
+// service reveals the result row using data already on the chosen <li>, no
 // third request needed. This is the fix for the catalog being too large to
 // pre-render as one flat list, inverted from the earlier service-first build.
 document.querySelectorAll('[data-country-first-panel]').forEach((panel) => {
@@ -285,7 +293,7 @@ document.querySelectorAll('[data-country-first-panel]').forEach((panel) => {
                 serviceOptions.innerHTML = html;
                 serviceToggle.disabled = false;
             })
-            .catch(() => {}); // stays disabled — no broken partial state shown
+            .catch(() => {}); // stays disabled, no broken partial state shown
     });
 
     serviceCombo.addEventListener('combobox:change', (event) => {
@@ -356,8 +364,7 @@ if (orderRoot) {
     const pollTimer = setInterval(poll, 3000);
 }
 
-// Crypto deposit pay page: countdown only, deliberately NO status polling —
-// nothing credits this rail yet (increment 4's IPN path doesn't exist), so a
+// Crypto deposit pay page: countdown only, deliberately NO status polling, // nothing credits this rail yet (increment 4's IPN path doesn't exist), so a
 // poller would spin forever against a permanently-pending deposit.
 const cryptoPayRoot = document.querySelector('[data-crypto-countdown]');
 if (cryptoPayRoot) {
@@ -383,8 +390,7 @@ if (cryptoPayRoot) {
 }
 
 // Admin Services & Pricing: bulk selection + toolbar. select_mode distinguishes
-// "the rows I checked on this page" from "every service matching my filters" —
-// deliberately explicit (a separate button, not implied by a header checkbox)
+// "the rows I checked on this page" from "every service matching my filters", // deliberately explicit (a separate button, not implied by a header checkbox)
 // since silently applying to hundreds of filtered rows is the accident-prone case.
 const bulkForm = document.querySelector('[data-bulk-form]');
 if (bulkForm) {
@@ -423,7 +429,7 @@ if (bulkForm) {
     });
 
     // Any manual row change breaks out of "all filtered" mode back to the
-    // explicit set of checked rows — adjusting the selection shouldn't silently
+    // explicit set of checked rows, adjusting the selection shouldn't silently
     // keep the broader scope active.
     bulkForm.addEventListener('change', (event) => {
         if (!event.target.matches('[data-row-checkbox]')) return;

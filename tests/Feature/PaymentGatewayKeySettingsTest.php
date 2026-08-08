@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * Mirrors ProviderKeySettingsTest.php's exact pattern, extended to the 5
- * payment-gateway keys (TransactPay + NOWPayments) — same masked/
+ * payment-gateway keys (TransactPay + NOWPayments), same masked/
  * encrypted/audited mechanism, not a parallel one.
  */
 class PaymentGatewayKeySettingsTest extends TestCase
@@ -61,7 +61,7 @@ class PaymentGatewayKeySettingsTest extends TestCase
             // But it decrypts back to the real key.
             $this->assertSame(self::FULL_KEY, Setting::getSecret($key));
 
-            // The change is audited — who/which/when, never the value.
+            // The change is audited, who/which/when, never the value.
             $audit = AuditLog::where('action', 'provider_key.updated')->where('subject', $key)->first();
             $this->assertNotNull($audit, "No audit row for {$key}.");
             $this->assertNotNull($audit->user_id);
@@ -76,7 +76,7 @@ class PaymentGatewayKeySettingsTest extends TestCase
             ->put(route('admin.settings.update'), $this->baseSettings(['transactpay_secret_key' => '']))
             ->assertRedirect();
 
-        // Still there — a blank field never blanks the key.
+        // Still there, a blank field never blanks the key.
         $this->assertSame(self::FULL_KEY, Setting::getSecret('transactpay_secret_key'));
         // Blank submit is not an audited change.
         $this->assertSame(0, AuditLog::where('action', 'provider_key.updated')->count());
@@ -90,7 +90,7 @@ class PaymentGatewayKeySettingsTest extends TestCase
 
         $html = $this->actingAs($this->admin())->get(route('admin.settings.edit'))->assertOk()->getContent();
 
-        // The real key must be nowhere in the rendered HTML — not in a value,
+        // The real key must be nowhere in the rendered HTML, not in a value,
         // hidden field, placeholder, comment, or data attribute.
         $this->assertStringNotContainsString(self::FULL_KEY, $html);
         // A masked hint (last 3 chars) may appear; the ciphertext must not.
@@ -152,7 +152,7 @@ class PaymentGatewayKeySettingsTest extends TestCase
         $this->actingAs($this->admin())
             ->post(route('admin.settings.test-connection.nowpayments'))
             ->assertRedirect(route('admin.settings.edit'))
-            ->assertSessionHas('status', 'NOWPayments: connection OK — the saved API key is valid.');
+            ->assertSessionHas('status', 'NOWPayments: connection OK, the saved API key is valid.');
     }
 
     public function test_nowpayments_test_connection_reports_key_rejected(): void
@@ -166,11 +166,11 @@ class PaymentGatewayKeySettingsTest extends TestCase
         $this->actingAs($this->admin())
             ->post(route('admin.settings.test-connection.nowpayments'))
             ->assertRedirect(route('admin.settings.edit'))
-            ->assertSessionHas('error', 'NOWPayments: connection failed — the saved API key was rejected.');
+            ->assertSessionHas('error', 'NOWPayments: connection failed, the saved API key was rejected.');
     }
 
     /**
-     * No key saved at all must report distinctly from a rejected key — and
+     * No key saved at all must report distinctly from a rejected key, and
      * must not even attempt the HTTP call (NowPaymentsService's
      * not_configured short-circuit). Http::fake([]) + assertNothingSent()
      * proves that, on top of preventStrayRequests() failing the test if it
@@ -183,14 +183,13 @@ class PaymentGatewayKeySettingsTest extends TestCase
         $this->actingAs($this->admin())
             ->post(route('admin.settings.test-connection.nowpayments'))
             ->assertRedirect(route('admin.settings.edit'))
-            ->assertSessionHas('error', 'NOWPayments: no API key is saved yet — enter one below and save before testing.');
+            ->assertSessionHas('error', 'NOWPayments: no API key is saved yet, enter one below and save before testing.');
 
         Http::assertNothingSent();
     }
 
     /**
-     * A 500/invalid body is a different failure mode than a rejected key —
-     * confirms the admin sees a distinct message, not the generic
+     * A 500/invalid body is a different failure mode than a rejected key, * confirms the admin sees a distinct message, not the generic
      * "was rejected" text, when the gateway responds but not validly.
      */
     public function test_nowpayments_test_connection_reports_invalid_response(): void
@@ -204,11 +203,11 @@ class PaymentGatewayKeySettingsTest extends TestCase
         $this->actingAs($this->admin())
             ->post(route('admin.settings.test-connection.nowpayments'))
             ->assertRedirect(route('admin.settings.edit'))
-            ->assertSessionHas('error', 'NOWPayments: connection failed — the gateway returned an unexpected response.');
+            ->assertSessionHas('error', 'NOWPayments: connection failed, the gateway returned an unexpected response.');
     }
 
     /**
-     * A genuine transport failure (DNS, timeout, refused connection — not an
+     * A genuine transport failure (DNS, timeout, refused connection, not an
      * HTTP response at all) is a third distinct case from a rejected key or
      * an invalid response: NowPaymentsService::testConnection() doesn't
      * catch Illuminate's ConnectionException, so it bubbles up to the
@@ -230,8 +229,7 @@ class PaymentGatewayKeySettingsTest extends TestCase
     }
 
     /**
-     * Neither test-connection button ever creates a real order/payment —
-     * confirms only the read-only verify/balance endpoints are hit.
+     * Neither test-connection button ever creates a real order/payment, * confirms only the read-only verify/balance endpoints are hit.
      */
     public function test_test_connection_never_calls_a_money_moving_endpoint(): void
     {

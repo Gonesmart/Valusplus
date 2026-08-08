@@ -15,13 +15,13 @@ use Throwable;
 
 /**
  * NOWPayments IPN endpoint. Verifies the `x-nowpayments-sig` header against
- * the raw body before doing anything else — an unverified payload never
+ * the raw body before doing anything else, an unverified payload never
  * reaches DepositService, never a deposit lookup, never a gateway call. A
  * verified payment_id is re-verified server-side via
  * DepositService::creditCrypto() (the payload's own status/amount are never
  * trusted) before any wallet is touched. On the logged WebhookLog,
- * "processed" means money was actually credited — the returned deposit is
- * non-null AND DepositStatus::Completed — not merely that the payload
+ * "processed" means money was actually credited, the returned deposit is
+ * non-null AND DepositStatus::Completed, not merely that the payload
  * parsed or the signature checked out.
  */
 class NowPaymentsWebhookController extends Controller

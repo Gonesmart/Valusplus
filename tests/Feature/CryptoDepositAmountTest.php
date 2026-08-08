@@ -9,12 +9,12 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * Step 2 of "Pay with crypto" — amount entry. The floor shown/enforced comes
+ * Step 2 of "Pay with crypto", amount entry. The floor shown/enforced comes
  * from DepositService::effectiveMinimumDepositUsd() only, which means every
- * request in here hits /v1/min-amount — the flaky NOWPayments endpoint. Its
+ * request in here hits /v1/min-amount, the flaky NOWPayments endpoint. Its
  * two failure modes are deliberately different: InvalidArgumentException
- * (below the floor — the message already names the figure) vs
- * RuntimeException (gateway unreachable — a generic retry message, never a
+ * (below the floor, the message already names the figure) vs
+ * RuntimeException (gateway unreachable, a generic retry message, never a
  * stack trace, never a fallback figure).
  */
 class CryptoDepositAmountTest extends TestCase
@@ -130,12 +130,12 @@ class CryptoDepositAmountTest extends TestCase
             ->post(route('wallet.crypto.amount.store', 'btc'), ['amount_usd' => 50]);
 
         $response->assertRedirect(route('wallet.crypto.amount', 'btc'));
-        $response->assertSessionHas('error', "We couldn't check the minimum for that coin just now — please try again in a moment.");
+        $response->assertSessionHas('error', "We couldn't check the minimum for that coin just now, please try again in a moment.");
 
         $this->assertSame(0, Deposit::count());
 
         // No assertSee here: on this redirect target /v1/min-amount is still faked at
-        // 500, so the page renders $floorError — the same sentence as the flashed
+        // 500, so the page renders $floorError, the same sentence as the flashed
         // error. An assertSee could not distinguish the two and would pass even if the
         // layout stopped rendering session('error'). The below-floor test covers that
         // rendering on a path where $floorError is null.

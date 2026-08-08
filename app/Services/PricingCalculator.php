@@ -7,7 +7,7 @@ use App\Models\Setting;
 use InvalidArgumentException;
 
 /**
- * All money here is USD until convertUsdToNgn() — NGN is display/charge-only,
+ * All money here is USD until convertUsdToNgn(), NGN is display/charge-only,
  * computed from a manually-set rate (never a live FX pull).
  */
 class PricingCalculator
@@ -39,7 +39,7 @@ class PricingCalculator
 
     /**
      * Flat markup is a fixed NGN margin, converted to USD at the CURRENT
-     * effective rate every time this runs (never cached at edit time) — a
+     * effective rate every time this runs (never cached at edit time), a
      * flat ₦500 margin is meant to hold its real naira value, so it
      * deliberately shifts in USD terms whenever the admin changes
      * usd_ngn_rate. Do not "fix" this by storing a frozen USD amount instead.
@@ -74,7 +74,7 @@ class PricingCalculator
     /**
      * Parses the admin's single markup input box. A trailing '%' (after
      * trimming whitespace) means percent; anything else is a flat naira
-     * amount — this is the ONLY signal, so "25%" and "25" are deliberately
+     * amount, this is the ONLY signal, so "25%" and "25" are deliberately
      * different markups (a 25% margin vs a flat ₦25 margin), not the same
      * value spelled two ways. Blank means "use the global default", exactly
      * as an empty field always has.
@@ -95,7 +95,7 @@ class PricingCalculator
         $numberPart = trim($isPercent ? substr($trimmed, 0, -1) : $trimmed);
 
         if (! is_numeric($numberPart)) {
-            throw new InvalidArgumentException("\"{$trimmed}\" isn't a valid markup — enter a percentage like 25% or a flat naira amount like 500.");
+            throw new InvalidArgumentException("\"{$trimmed}\" isn't a valid markup, enter a percentage like 25% or a flat naira amount like 500.");
         }
 
         $value = (float) $numberPart;
@@ -131,7 +131,7 @@ class PricingCalculator
     /**
      * Deposits come in as NGN (TransactPay) and must be credited to the
      * USD-denominated wallet. Uses the same admin-set rate + buffer, so a
-     * deposit is worth slightly less USD than the raw mid-rate — the buffer
+     * deposit is worth slightly less USD than the raw mid-rate, the buffer
      * is our FX margin in both directions.
      */
     public function convertNgnToUsd(float $ngnAmount): float

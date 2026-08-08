@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * The per-service pricing edit form's single markup box — "25%" (percent)
+ * The per-service pricing edit form's single markup box, "25%" (percent)
  * or "500" (flat naira), the same syntax the bulk action accepts. Covers
  * the real HTTP route end to end, not just PricingCalculator::parseMarkupInput()
  * in isolation, since the validation closure and controller wiring are what
@@ -115,7 +115,7 @@ class AdminServiceMarkupEditTest extends TestCase
 
     /**
      * Two pricing rows on one service; a model event forces a DB-level
-     * failure on the SECOND row's save() — simulating the kind of failure
+     * failure on the SECOND row's save(), simulating the kind of failure
      * parseMarkupInput() can't catch upfront (e.g. a constraint violation).
      * Proves the whole loop runs in one transaction: the first row's
      * already-applied change must roll back too, not just the second row

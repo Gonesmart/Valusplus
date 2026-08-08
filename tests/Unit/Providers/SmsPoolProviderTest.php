@@ -79,7 +79,7 @@ class SmsPoolProviderTest extends TestCase
 
     /**
      * Our own 20-minute TTL ceiling (config/providers.php) must win when the
-     * provider's own expires_in is longer — never hold a number past OUR
+     * provider's own expires_in is longer, never hold a number past OUR
      * self-imposed window either, that's the point of having one.
      */
     public function test_purchase_number_uses_our_ttl_when_the_providers_expiry_is_longer(): void
@@ -89,7 +89,7 @@ class SmsPoolProviderTest extends TestCase
                 'success' => 1,
                 'phonenumber' => '15551234567',
                 'order_id' => 987654,
-                'expires_in' => 3600, // 60 minutes — longer than our 20-minute ceiling
+                'expires_in' => 3600, // 60 minutes, longer than our 20-minute ceiling
                 'cost' => 0.25,
                 'message' => 'Number purchased',
             ]),
@@ -102,8 +102,7 @@ class SmsPoolProviderTest extends TestCase
     }
 
     /**
-     * The provider's own expiry must win when it's SOONER than our ceiling —
-     * never extend past the provider's window, we'd hold a number they've
+     * The provider's own expiry must win when it's SOONER than our ceiling, * never extend past the provider's window, we'd hold a number they've
      * already released.
      */
     public function test_purchase_number_uses_providers_expiry_when_it_is_sooner(): void
@@ -113,7 +112,7 @@ class SmsPoolProviderTest extends TestCase
                 'success' => 1,
                 'phonenumber' => '15551234567',
                 'order_id' => 987654,
-                'expires_in' => 300, // 5 minutes — sooner than our 20-minute ceiling
+                'expires_in' => 300, // 5 minutes, sooner than our 20-minute ceiling
                 'cost' => 0.25,
                 'message' => 'Number purchased',
             ]),
@@ -208,9 +207,9 @@ class SmsPoolProviderTest extends TestCase
 
     /**
      * CONFIRMED via a real response: POST /sms/all_stock double-nests its
-     * result — [[{row},{row},...}]], one outer element wrapping the actual
+     * result, [[{row},{row},...}]], one outer element wrapping the actual
      * flat row array of {service, service_name, country, country_name, pool,
-     * stock, price} rows — not the flat array the docs' example implied.
+     * stock, price} rows, not the flat array the docs' example implied.
      */
     public function test_sync_catalog_unwraps_the_double_nested_response(): void
     {
@@ -255,7 +254,7 @@ class SmsPoolProviderTest extends TestCase
 
     /**
      * The same (service, country) pair can appear once per pool at a different
-     * price — sync keeps only the cheapest, since purchaseNumber() doesn't pin
+     * price, sync keeps only the cheapest, since purchaseNumber() doesn't pin
      * a specific pool and SMSPool auto-selects when one isn't given.
      */
     public function test_sync_catalog_keeps_the_cheapest_pool_per_service_country_pair(): void
@@ -277,7 +276,7 @@ class SmsPoolProviderTest extends TestCase
 
     /**
      * Same discipline as Daisy/Hero/Get A Text: a 0-stock row isn't
-     * purchasable right now, so it's excluded rather than imported — still
+     * purchasable right now, so it's excluded rather than imported, still
      * true after unwrapping the double-nested response.
      */
     public function test_sync_catalog_skips_zero_stock_rows(): void

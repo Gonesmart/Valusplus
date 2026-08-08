@@ -3,26 +3,26 @@
         <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
-    <!-- KPI band · amounts are native NGN (deposits arrive in NGN) — shown as-is, never USD-converted -->
+    <!-- KPI band · amounts are native NGN (deposits arrive in NGN), shown as-is, never USD-converted -->
     <div class="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <x-admin.kpi label="Total Deposits" :value="number_format($kpiTotalDeposits)" chip="all" delay="0s"
-            gradient="linear-gradient(135deg,#0d1b71 0%,#1e2a8a 100%)">
+            gradient="#122f29">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Pending" :value="number_format($kpiPendingCount)" :sub="\App\Support\Money::ngn((float) $kpiPendingNgn)" chip="awaiting" delay="0.06s"
-            gradient="linear-gradient(135deg,#d97706 0%,#b45309 100%)">
+            gradient="#a38857">
             <x-slot:icon><x-icon.calendar class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Completed" :value="number_format($kpiCompletedCount)" :sub="\App\Support\Money::ngn((float) $kpiCompletedNgn)" chip="settled" delay="0.12s"
-            gradient="linear-gradient(135deg,#059669 0%,#047857 100%)">
+            gradient="#2a5a4e">
             <x-slot:icon><x-icon.check class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Total Volume" :value="\App\Support\Money::ngn((float) $kpiVolumeNgn)" chip="gross in" delay="0.18s"
-            gradient="linear-gradient(135deg,#5C1A2E 0%,#431322 100%)">
+            gradient="#8c7146">
             <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Fees" :value="\App\Support\Money::ngn((float) $kpiFeesNgn)" chip="gateway" delay="0.24s"
-            gradient="linear-gradient(135deg,#0d1b71 0%,#1e2a8a 100%)">
+            gradient="#122f29">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
     </div>
@@ -39,7 +39,7 @@
         @if ($deposits->isEmpty())
             <x-empty-state title="No deposits found"><x-slot:icon><x-icon.money-bill class="h-6 w-6" /></x-slot:icon></x-empty-state>
         @else
-            {{-- Bulk delete form wraps the table — separate from list-card's own GET
+            {{-- Bulk delete form wraps the table, separate from list-card's own GET
                  filter form above (siblings, not nested). Current filters are carried
                  as hidden fields so "select all matching filters" re-resolves the
                  identical query server-side in bulkConfirm()/bulkApply(). Mirrors the
@@ -51,7 +51,7 @@
                 <input type="hidden" name="stale" value="{{ request('stale') }}">
                 <input type="hidden" name="select_mode" value="page" data-select-mode-input>
 
-                {{-- Bulk toolbar — hidden until at least one row is checked. --}}
+                {{-- Bulk toolbar, hidden until at least one row is checked. --}}
                 <div class="hidden items-center gap-2 border-b border-slate-100 bg-[var(--zone-accent-soft)] px-6 py-3" data-bulk-toolbar>
                     <span class="text-sm font-medium text-slate-700" data-bulk-selection-summary></span>
                     @if ($deposits->total() > $deposits->count())
@@ -85,13 +85,13 @@
                                     <td class="text-slate-500">{{ $d->created_at->format('M j, g:ia') }}</td>
                                     <td class="text-right">
                                         @if ($d->status->value === 'pending' && $d->method !== \App\Enums\DepositMethod::Crypto)
-                                            {{-- formaction, not a nested <form> — this row now sits inside the
+                                            {{-- formaction, not a nested <form>, this row now sits inside the
                                                  outer bulk-delete form (for the checkbox column), and HTML forms
                                                  cannot nest. formaction submits THIS button to the verify route
                                                  while reusing the outer form's method/CSRF token. --}}
                                             <button type="submit" formaction="{{ route('admin.deposits.verify', $d) }}" class="btn-primary">Verify</button>
                                         @else
-                                            <span class="text-xs text-slate-300">—</span>
+                                            <span class="text-xs text-slate-300">, </span>
                                         @endif
                                     </td>
                                 </tr>

@@ -17,14 +17,14 @@ return new class extends Migration
             // 'smspool' or 'getatext'.
             $table->string('provider');
             // Generic order/activation id from whichever provider fulfilled this order.
-            // Deliberately NOT provider-named (e.g. no `daisy_activation_id`) — RockySMS
+            // Deliberately NOT provider-named (e.g. no `daisy_activation_id`), RockySMS
             // had a provider-specific column load-bearing for every provider, which is
             // exactly the trap this column name avoids.
             $table->string('provider_order_id');
             $table->foreignId('service_id')->constrained();
             $table->foreignId('country_id')->constrained();
             $table->string('phone_number');
-            // All USD — snapshot at purchase time, independent of the NGN rate later.
+            // All USD, snapshot at purchase time, independent of the NGN rate later.
             $table->decimal('cost', 10, 4);
             $table->decimal('user_price', 10, 4);
             $table->decimal('profit', 10, 4);

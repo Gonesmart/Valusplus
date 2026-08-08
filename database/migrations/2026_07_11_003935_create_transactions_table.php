@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->enum('type', ['deposit', 'purchase', 'refund', 'adjustment']);
-            // All USD — the wallet ledger is USD-native; NGN is display/charge-only.
+            // All USD, the wallet ledger is USD-native; NGN is display/charge-only.
             $table->decimal('amount', 12, 4);
             $table->decimal('balance_before', 12, 4);
             $table->decimal('balance_after', 12, 4);

@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  * Deterministic in-memory fake used for local development/demo so the
  * storefront and order flow can be exercised end-to-end without ever
  * calling the real (live-key, no-sandbox) SMSPool/Get A Text APIs. Wired in
- * via config/providers.php when PROVIDERS_FAKE=true — see CLAUDE.md's
+ * via config/providers.php when PROVIDERS_FAKE=true, see CLAUDE.md's
  * live-key guardrail. Never used in production.
  */
 class FakeSmsProvider implements SmsProviderInterface

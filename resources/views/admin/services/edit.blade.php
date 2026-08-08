@@ -40,8 +40,7 @@
                                     <td class="text-slate-600">{{ \App\Support\Money::ngn($pricing->convertUsdToNgn((float) $p->cost)) }}</td>
                                     <td>
                                         {{--
-                                            Re-populated WITH the '%' suffix for a percent-type override —
-                                            re-saving an untouched field must not silently flip it to flat
+                                            Re-populated WITH the '%' suffix for a percent-type override, re-saving an untouched field must not silently flip it to flat
                                             (a bare number with no suffix means flat, per parseMarkupInput()).
                                         --}}
                                         <input type="text" name="markup[{{ $p->id }}]"

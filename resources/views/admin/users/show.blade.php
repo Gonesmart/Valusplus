@@ -19,7 +19,7 @@
                     <div class="flex justify-between"><dt class="text-slate-500">Status</dt><dd class="font-medium text-slate-800">{{ ucfirst($user->status->value) }}</dd></div>
                     <div class="flex justify-between"><dt class="text-slate-500">Joined</dt><dd class="font-medium text-slate-800">{{ $user->created_at->format('M j, Y') }}</dd></div>
                 </dl>
-                <div class="mt-4 rounded-[var(--radius-control)] p-4" style="background: linear-gradient(135deg, var(--zone-primary) 0%, var(--zone-primary-dark) 100%);">
+                <div class="mt-4 rounded-[var(--radius-control)] p-4" style="background-color: var(--zone-primary);">
                     <p class="text-xs text-white/70">Wallet balance</p>
                     <p class="mt-0.5 text-2xl font-bold text-white">{{ \App\Support\Money::ngn($toNgn((float) $user->balance)) }}</p>
                 </div>

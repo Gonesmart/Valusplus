@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('gateway')->default('transactpay');
             $table->string('gateway_reference')->unique();
-            // Money in is NGN (TransactPay); wallet is USD — this row is the audit
+            // Money in is NGN (TransactPay); wallet is USD, this row is the audit
             // trail for that conversion since the rate changes over time.
             $table->decimal('amount_ngn', 12, 2);
             $table->decimal('fee_ngn', 12, 2)->default(0);

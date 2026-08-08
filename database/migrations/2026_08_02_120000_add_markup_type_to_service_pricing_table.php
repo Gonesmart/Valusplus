@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('service_pricing', function (Blueprint $table) {
-            // Default MUST stay 'percent' — 70,345 existing rows never had a
+            // Default MUST stay 'percent', 70,345 existing rows never had a
             // type, and their markup_value has always been read as a
             // percentage (PricingCalculator::calculateUserPrice()). Defaulting
             // to 'percent' means every untouched row prices identically to

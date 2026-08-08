@@ -8,12 +8,12 @@ use Tests\TestCase;
 
 /**
  * verifyIpnSignature() makes zero HTTP calls (pure function over two
- * strings) — nothing here needs Http::fake(); the base TestCase's global
+ * strings), nothing here needs Http::fake(); the base TestCase's global
  * Http::preventStrayRequests() (see tests/TestCase.php) already guarantees
  * a stray network call anywhere in the suite fails loudly.
  *
  * Every expected signature below was precomputed INDEPENDENTLY of
- * NowPaymentsService — a throwaway script reimplemented the sort -> encode
+ * NowPaymentsService, a throwaway script reimplemented the sort -> encode
  * -> hmac chain by hand and printed the resulting hex digests, which are
  * hardcoded here. This avoids a tautological test (the class validating its
  * own output).
@@ -31,7 +31,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * Identical to RAW_BODY except the nested `fee` object's keys are in a
-     * different physical order — top-level order and every other byte are
+     * different physical order, top-level order and every other byte are
      * unchanged. Isolates exactly one variable: does the implementation
      * recurse into nested objects, or only sort the top level.
      */
@@ -45,7 +45,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * Same canonical payload, signed WITHOUT JSON_UNESCAPED_SLASHES (i.e.
-     * `/` escaped to `\/` before hashing) — proves the implementation must
+     * `/` escaped to `\/` before hashing), proves the implementation must
      * specifically use the flag, not default json_encode() behavior.
      */
     private const SIGNATURE_WITHOUT_UNESCAPED_SLASHES = 'b448b3766795717904f0a2d8172c43bbc58515a31d56050efa05d0fa2092e985c6cbf3d58046ae25398eaaab585ec27f852c24c5dd68341908d3082602b51025';
@@ -73,7 +73,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * Both raw bodies canonicalize to the identical sorted structure and
-     * must verify against the SAME precomputed signature — proving the
+     * must verify against the SAME precomputed signature, proving the
      * nested fee object is recursively sorted, not just the top level.
      */
     public function test_nested_fee_object_sorts_correctly(): void
@@ -106,7 +106,7 @@ class NowPaymentsServiceTest extends TestCase
     }
 
     /**
-     * testConnection() — the one minimal, explicitly-authorized read-only
+     * testConnection(), the one minimal, explicitly-authorized read-only
      * HTTP call (GET /v1/balance). Deliberately NOT GET /v1/status, which
      * needs no auth at all and so can't prove anything about the key.
      */
@@ -148,7 +148,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * A 500 is not a 401/403, so the old `! in_array($status, [401, 403])`
-     * check returned true here — a false green. It proves nothing about the
+     * check returned true here, a false green. It proves nothing about the
      * key; it must return false.
      */
     public function test_test_connection_returns_false_on_500(): void
@@ -165,8 +165,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * A 200 with an HTML body (e.g. a proxy/captive-portal interstitial) is
-     * not a 401/403 either under the old check, and also isn't valid JSON —
-     * must return false, not silently pass.
+     * not a 401/403 either under the old check, and also isn't valid JSON, * must return false, not silently pass.
      */
     public function test_test_connection_returns_false_on_html_body(): void
     {
@@ -182,7 +181,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * Valid JSON, 200 status, but an error envelope rather than the
-     * documented {"<currency>": {"amount": ...}} balance shape — must not
+     * documented {"<currency>": {"amount": ...}} balance shape, must not
      * be mistaken for success.
      */
     public function test_test_connection_returns_false_on_json_error_envelope(): void
@@ -235,7 +234,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * json_decode('{}', true) and json_decode('[]', true) both collapse to
-     * PHP `[]` — a naive "is it a non-empty array" check can't tell a
+     * PHP `[]`, a naive "is it a non-empty array" check can't tell a
      * legitimate empty balance object apart from a rejected empty list.
      * A fresh NOWPayments account with zero currency balances returns `{}`
      * and must still count as a successful, authenticated connection.
@@ -256,7 +255,7 @@ class NowPaymentsServiceTest extends TestCase
      * The exact case the assoc-flag switch in looksLikeBalanceResponse()
      * exists to handle: an empty JSON LIST ('[]') must be rejected, unlike
      * an empty JSON OBJECT ('{}', see the empty-balance-object test above).
-     * Both decode to the same PHP `[]` under json_decode(..., true) — if
+     * Both decode to the same PHP `[]` under json_decode(..., true), if
      * the implementation ever reverted to that assoc decode, this is the
      * test that would catch it (the empty-object test alone would not,
      * since a naive "non-empty array" check happens to also reject `[]`
@@ -274,7 +273,7 @@ class NowPaymentsServiceTest extends TestCase
         $this->assertSame('invalid_response', $service->lastFailureReason());
     }
 
-    /** Same as above, but a non-empty list — must also be rejected. */
+    /** Same as above, but a non-empty list, must also be rejected. */
     public function test_test_connection_returns_false_on_non_empty_json_list(): void
     {
         Http::fake([
@@ -308,7 +307,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * An empty-string key (e.g. a blank .env value, or Settings/config both
-     * unset) must short-circuit to false WITHOUT an HTTP call — otherwise a
+     * unset) must short-circuit to false WITHOUT an HTTP call, otherwise a
      * blank x-api-key header would come back 401 and misreport as
      * 'key_rejected' rather than "nothing is configured yet". Deliberately
      * passes '' rather than null: null would fall through the constructor's
@@ -328,7 +327,7 @@ class NowPaymentsServiceTest extends TestCase
     }
 
     /**
-     * createPayment() — POST /v1/payment. The happy-path fixture mirrors the
+     * createPayment(), POST /v1/payment. The happy-path fixture mirrors the
      * documented 201 response shape (nowpayments-endpoints.md #5) field for
      * field, so every DTO property can be pinned against a known value.
      */
@@ -392,7 +391,7 @@ class NowPaymentsServiceTest extends TestCase
     }
 
     /**
-     * NOWPayments already deducts its own 0.5% fee on their side — the
+     * NOWPayments already deducts its own 0.5% fee on their side, the
      * price_amount we send must be the raw USD deposit amount, unmarked-up.
      */
     public function test_create_payment_applies_no_markup_to_price_amount(): void
@@ -421,7 +420,7 @@ class NowPaymentsServiceTest extends TestCase
     }
 
     /**
-     * order_id is our gateway_reference — the only thing that ties an
+     * order_id is our gateway_reference, the only thing that ties an
      * upstream NOWPayments payment back to our deposit row. If it, or any
      * of the other pass-through params, were dropped or misnamed, no
      * existing test above would catch it (they only assert the two
@@ -497,7 +496,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * A present-but-zero pay_amount is a DIFFERENT failure from an absent
-     * one (see the createPayment() docblock) — isset() treats 0 as present,
+     * one (see the createPayment() docblock), isset() treats 0 as present,
      * so only the dedicated positivity check catches this, not the
      * required-fields guard above.
      */
@@ -620,7 +619,7 @@ class NowPaymentsServiceTest extends TestCase
     }
 
     /**
-     * minimumPaymentAmount() — GET /v1/min-amount. The happy-path fixture
+     * minimumPaymentAmount(), GET /v1/min-amount. The happy-path fixture
      * mirrors the documented response shape (nowpayments-endpoints.md #3)
      * field for field.
      */
@@ -647,7 +646,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * currency_to (the settlement coin) and fiat_equivalent (the USD floor
-     * we compare against) are deliberately different values — a future edit
+     * we compare against) are deliberately different values, a future edit
      * must not collapse them back into the same string.
      */
     public function test_minimum_payment_amount_sends_the_correct_currency_pair_and_rate_flags(): void
@@ -674,7 +673,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * currency_to must come from config('services.nowpayments.settlement_currency')
-     * (via the constructor), not a hardcoded string — proven by overriding it
+     * (via the constructor), not a hardcoded string, proven by overriding it
      * and asserting the override, not the default, appears on the wire.
      */
     public function test_minimum_payment_amount_uses_the_configured_settlement_currency_not_a_hardcoded_value(): void
@@ -806,7 +805,7 @@ class NowPaymentsServiceTest extends TestCase
     /**
      * The LIVE API (confirmed against the real account with fixed_rate=true)
      * returns an array of {currency, min_amount, max_amount} objects, NOT
-     * the flat string array the reference doc describes — this pins that
+     * the flat string array the reference doc describes, this pins that
      * shape and proves min_amount/max_amount are discarded, not smuggled
      * into the return value.
      */
@@ -842,7 +841,7 @@ class NowPaymentsServiceTest extends TestCase
     }
 
     /**
-     * fixed_rate must NOT be sent — not because it was ever shown to cause
+     * fixed_rate must NOT be sent, not because it was ever shown to cause
      * an empty currencies list (the bare call with no params also came
      * back empty on 30 July 2026), but because it's undocumented in
      * practice and adds a variable to an already-unreliable endpoint. See
@@ -916,7 +915,7 @@ class NowPaymentsServiceTest extends TestCase
     }
 
     /**
-     * getPaymentStatus() — GET /v1/payment/{payment_id}. The happy-path
+     * getPaymentStatus(), GET /v1/payment/{payment_id}. The happy-path
      * fixture mirrors the same documented payment shape used elsewhere in
      * this file for the IPN webhook body (RAW_BODY above), since
      * GET /v1/payment/{id} and the IPN payload share the same field set.
@@ -1024,7 +1023,7 @@ class NowPaymentsServiceTest extends TestCase
 
     /**
      * A present-but-zero price_amount is a DIFFERENT failure from an absent
-     * one (see createPayment()'s equivalent guard) — isset() treats 0 as
+     * one (see createPayment()'s equivalent guard), isset() treats 0 as
      * present, so only the dedicated positivity check catches this.
      */
     public function test_get_payment_status_throws_when_price_amount_is_zero(): void
@@ -1062,7 +1061,7 @@ class NowPaymentsServiceTest extends TestCase
     }
 
     /**
-     * The response's payment_id must match what was requested — a mismatch
+     * The response's payment_id must match what was requested, a mismatch
      * (e.g. a proxy/cache serving the wrong body) must never be mistaken
      * for a valid status for the payment we asked about.
      */

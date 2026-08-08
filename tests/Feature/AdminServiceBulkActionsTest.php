@@ -19,7 +19,7 @@ use Tests\TestCase;
  * Money-safety requirements under test: confirm never mutates, apply
  * re-resolves the selection independently (never trusts a stale count/ID
  * list), markup validation rejects non-positive values, every apply writes
- * an AuditLog row, and — the most important one — bulk-computed user_price
+ * an AuditLog row, and, the most important one, bulk-computed user_price
  * can never silently diverge from PricingCalculator::calculateUserPrice(),
  * proven by calling that same method in the assertion rather than hardcoding
  * an expected number.
@@ -99,7 +99,7 @@ class AdminServiceBulkActionsTest extends TestCase
         [$s1] = $this->makeServiceWithCountries('a', 1);
         [$s2] = $this->makeServiceWithCountries('b', 1);
         // Created AFTER the "selection" would have been computed on a hypothetical
-        // confirm page — proves apply() re-runs the filter fresh, not off stale IDs.
+        // confirm page, proves apply() re-runs the filter fresh, not off stale IDs.
         [$s3] = $this->makeServiceWithCountries('c', 1);
 
         $this->actingAs($this->admin())
@@ -117,7 +117,7 @@ class AdminServiceBulkActionsTest extends TestCase
 
     /**
      * The most important test in this file: bulk-computed user_price must be
-     * mechanically derived from PricingCalculator::calculateUserPrice() — the
+     * mechanically derived from PricingCalculator::calculateUserPrice(), the
      * assertion calls that same method rather than hardcoding an expected
      * number, so a future change to the pricing formula can't silently create
      * a gap between bulk and single-edit without this test catching it.
@@ -130,7 +130,7 @@ class AdminServiceBulkActionsTest extends TestCase
         $this->actingAs($this->admin())
             ->post(route('admin.services.bulk.apply'), [
                 'action' => 'markup',
-                // Trailing '%' is required — a bare "37.5" now means a flat
+                // Trailing '%' is required, a bare "37.5" now means a flat
                 // ₦37.5 margin, not 37.5%. See parseMarkupInput().
                 'markup_percent' => "{$percent}%",
                 'select_mode' => 'page',
@@ -151,7 +151,7 @@ class AdminServiceBulkActionsTest extends TestCase
 
     /**
      * Regression: the audit action string was built as "service.bulk_{$action}d"
-     * — reads fine for activate/deactivate ("activated"/"deactivated") but
+     *, reads fine for activate/deactivate ("activated"/"deactivated") but
      * produced the wrong word "service.bulk_markupd" for the markup case. Caught
      * by actually running a real bulk markup apply and reading the resulting row
      * rather than only asserting pricing math.
@@ -270,7 +270,7 @@ class AdminServiceBulkActionsTest extends TestCase
      * A chunk failing mid-run (simulated via a model event, since
      * parseMarkupInput() can't be used to force a DB-level failure) must
      * surface as an ERROR flash, never the plain success `status` flash, and
-     * must write a distinctly-named audit action — never
+     * must write a distinctly-named audit action, never
      * `service.bulk_markup_updated`, which would misrepresent a partial
      * failure as a clean apply.
      */

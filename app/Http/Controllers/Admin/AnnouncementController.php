@@ -25,7 +25,7 @@ class AnnouncementController extends Controller
         $announcement->fill($request->validated());
         $announcement->is_active = $request->boolean('is_active');
         // Bump on every save so a session that already dismissed the prior
-        // content sees the popup again — see Announcement's version column.
+        // content sees the popup again, see Announcement's version column.
         $announcement->version++;
         $announcement->save();
 

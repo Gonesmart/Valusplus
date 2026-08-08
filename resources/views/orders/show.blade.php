@@ -71,7 +71,7 @@
 
             <div class="mt-6 flex items-start gap-2 rounded-[var(--radius-control)] px-3 py-2.5 text-xs text-slate-500" style="background-color: var(--zone-accent-soft);">
                 <x-icon.shield-check class="h-4 w-4 shrink-0" style="color: var(--zone-accent);" />
-                <span>Didn't receive your code? If this number expires without one arriving, you're refunded automatically — no action needed.</span>
+                <span>Didn't receive your code? If this number expires without one arriving, you're refunded automatically, no action needed.</span>
             </div>
         </div>
     </div>

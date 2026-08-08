@@ -53,7 +53,7 @@ class PricingCalculatorTest extends TestCase
     }
 
     // Guard on the 70,345 live rows: a $0.60 cost at a 25% override must
-    // still give $0.75 — the percent formula/path is untouched by adding
+    // still give $0.75, the percent formula/path is untouched by adding
     // flat markup alongside it.
     public function test_percent_markup_regression_unchanged_by_flat_support(): void
     {
@@ -91,7 +91,7 @@ class PricingCalculatorTest extends TestCase
     }
 
     // Fails if the flat conversion is ever baked in at edit time instead of
-    // computed live — the SAME ₦500 input must price differently once the
+    // computed live, the SAME ₦500 input must price differently once the
     // admin-set rate changes.
     public function test_flat_markup_shifts_in_usd_when_the_rate_changes(): void
     {
@@ -111,7 +111,7 @@ class PricingCalculatorTest extends TestCase
     }
 
     // Fails if trailing-'%' detection breaks and "25%"/"25" collapse to the
-    // same interpretation — they must parse to different types/values and
+    // same interpretation, they must parse to different types/values and
     // therefore price a service differently.
     public function test_percent_and_flat_syntax_parse_and_price_differently(): void
     {

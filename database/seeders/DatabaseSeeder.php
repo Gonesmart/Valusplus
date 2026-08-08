@@ -13,7 +13,7 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
-// DEMO DATA ONLY — never run against production. Creates a funded test
+// DEMO DATA ONLY, never run against production. Creates a funded test
 // account and services with invented prices that appear real and buyable
 // on the storefront. Only the settings rows are production-appropriate.
 class DatabaseSeeder extends Seeder
@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
 
         User::factory()->create([
             'name' => 'Admin',
-            'email' => 'admin@deraauth.com',
+            'email' => 'ahamefulagoodness36@gmail.com',
             'email_verified_at' => now(),
             'role' => \App\Enums\UserRole::Admin,
             'balance' => 0,
@@ -84,11 +84,11 @@ class DatabaseSeeder extends Seeder
         for ($i = 0; $i < 3; $i++) {
             $make($tg, $usGat, 'completed', 0.23, 0.2875, 0.0575);
         }
-        // 2 expired — we ate the cost → negative profit
+        // 2 expired, we ate the cost → negative profit
         for ($i = 0; $i < 2; $i++) {
             $make($wa, $us, 'expired', 0.35, 0.4375, -0.35);
         }
-        // 1 provider-refunded — net zero
+        // 1 provider-refunded, net zero
         $make($wa, $us, 'refunded', 0.35, 0.4375, 0, providerRefunded: true);
     }
 
@@ -123,7 +123,7 @@ class DatabaseSeeder extends Seeder
 
     private function seedSettings(): void
     {
-        Setting::set('site_name', 'DeraAuth');
+        Setting::set('site_name', 'SmartSaints');
         Setting::set('usd_ngn_rate', '1400');
         Setting::set('usd_ngn_buffer_percent', '2');
         Setting::set('default_markup_percentage', '25');
@@ -133,7 +133,7 @@ class DatabaseSeeder extends Seeder
     private function seedCatalog(): void
     {
         // provider_country_code is SMSPool's own internal country ID (per their
-        // country/retrieve_all shape), not a dialing code — NANP countries like
+        // country/retrieve_all shape), not a dialing code, NANP countries like
         // US/Canada share "+1" and would collide on the unique constraint otherwise.
         $smspoolCountries = [
             ['name' => 'United States', 'iso_code' => 'US', 'code' => '1'],

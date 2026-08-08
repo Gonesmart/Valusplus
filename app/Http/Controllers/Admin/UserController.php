@@ -23,7 +23,7 @@ class UserController extends Controller
             })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->withCount('orders')
-            // Total Spent = sum(user_price) over the user's orders — the SAME
+            // Total Spent = sum(user_price) over the user's orders, the SAME
             // aggregate AdminMetrics::userTotalSpentUsd()/topUsersBySpendUsd() use,
             // so this column reconciles exactly with the Analytics "Top Users" chart.
             ->withSum('orders as total_spent_usd', 'user_price')
@@ -33,7 +33,7 @@ class UserController extends Controller
 
         return view('admin.users.index', [
             'users' => $users,
-            // KPI band — all from AdminMetrics. Total Balance is USD-origin
+            // KPI band, all from AdminMetrics. Total Balance is USD-origin
             // (users.balance), converted once via toNgn for display.
             'kpiTotalUsers' => $this->metrics->totalUsers(),
             'kpiActiveUsers' => $this->metrics->activeUsers(),
@@ -58,7 +58,7 @@ class UserController extends Controller
     }
 
     /**
-     * Manual balance adjustment — always through WalletService so it locks the
+     * Manual balance adjustment, always through WalletService so it locks the
      * row and writes an audited Adjustment ledger entry with the admin's note
      * and identity. Never a direct balance edit.
      */
@@ -75,7 +75,7 @@ class UserController extends Controller
         try {
             $wallet->adjust($user, (float) $validated['amount_usd'], $description);
         } catch (\App\Exceptions\InsufficientBalanceException) {
-            return back()->with('error', 'That debit would overdraw the user — adjustment not applied.');
+            return back()->with('error', 'That debit would overdraw the user, adjustment not applied.');
         }
 
         return back()->with('status', 'Balance adjusted and recorded in the ledger.');

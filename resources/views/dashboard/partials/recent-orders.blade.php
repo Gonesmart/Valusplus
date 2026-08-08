@@ -7,5 +7,5 @@
         <x-order-status-badge :status="$order->status" />
     </a>
 @empty
-    <p class="px-3 py-6 text-center text-sm text-slate-400">No orders yet — buy your first number above.</p>
+    <p class="px-3 py-6 text-center text-sm text-slate-400">No orders yet, buy your first number above.</p>
 @endforelse

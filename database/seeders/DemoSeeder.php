@@ -19,7 +19,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
 /**
- * STAGING/DEMO-ONLY seeder for the client-review site — never production.
+ * STAGING/DEMO-ONLY seeder for the client-review site, never production.
  *
  * Produces a clean, realistic spread (no admin adjustments, no giant numbers):
  * one admin + ~10 customers with varied balances, funding deposits, and orders
@@ -46,14 +46,14 @@ class DemoSeeder extends Seeder
         $this->seedSettings();
         $this->seedCatalog();
 
-        // Admin — zero balance, no adjustments ever.
+        // Admin, zero balance, no adjustments ever.
         // forceCreate (not the factory) so this seeds on a --no-dev server where
         // Faker isn't installed. 'password' is hashed by the model's cast.
         //
         // Email is deliberately NOT admin@deraauth.com: that address hit the
         // TransactPay sandbox during an earlier bug (before a phone was
         // required), and TransactPay dedupes its customer record by email and
-        // permanently keeps the FIRST order's mobile — so that email's sandbox
+        // permanently keeps the FIRST order's mobile, so that email's sandbox
         // customer is now stuck with no mobile and Fund Wallet always fails for
         // it (see TransactPayService::createOrder's poisoned-customer check).
         // A never-used address avoids the same fate.
@@ -71,7 +71,7 @@ class DemoSeeder extends Seeder
 
         // 24-order cycle: 16 completed, 4 pending, 2 provider-refunded (net zero),
         // 1 expired + 1 cancelled (cost eaten). Keeps a full status spread AND a
-        // real "cost eaten" figure while netting POSITIVE — most real failures are
+        // real "cost eaten" figure while netting POSITIVE, most real failures are
         // provider-refunded, only a minority are cost we actually eat.
         $pattern = array_merge(
             array_fill(0, 8, OrderStatus::Completed->value),
@@ -101,7 +101,7 @@ class DemoSeeder extends Seeder
         foreach ($demoUsers as $i => $spec) {
             $joined = now()->subDays(29 - $i * 2)->setTime(random_int(8, 20), random_int(0, 59));
 
-            // deraauth-demo.com (not deraauth.com) — a domain never sent to the
+            // deraauth-demo.com (not deraauth.com), a domain never sent to the
             // TransactPay sandbox, so Fund Wallet works for every seeded user.
             // See the admin account's comment above for why this matters.
             $user = User::forceCreate([

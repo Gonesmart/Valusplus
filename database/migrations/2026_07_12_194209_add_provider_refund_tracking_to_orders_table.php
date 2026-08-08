@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('orders', function (Blueprint $table) {
             // Whether the provider actually gave us the cost back on a refunded
-            // order — distinct from refund_processed, which only tracks whether
+            // order, distinct from refund_processed, which only tracks whether
             // the USER's wallet was refunded. Defaults false: we assume we ate
             // the cost unless the provider's response explicitly confirms a refund
             // (e.g. SMSPool's status 6 / "This order has been refunded").

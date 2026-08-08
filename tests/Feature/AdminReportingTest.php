@@ -36,7 +36,7 @@ class AdminReportingTest extends TestCase
         $service = Service::create(['name' => 'WhatsApp', 'provider' => 'smspool', 'provider_service_code' => 'wa']);
         $country = Country::create(['name' => 'United States', 'iso_code' => 'US', 'provider' => 'smspool', 'provider_country_code' => '1']);
 
-        // One completed order — the only thing that should drive revenue/profit.
+        // One completed order, the only thing that should drive revenue/profit.
         $customer->orders()->create([
             'provider' => 'smspool', 'provider_order_id' => 'X1',
             'service_id' => $service->id, 'country_id' => $country->id,
@@ -45,7 +45,7 @@ class AdminReportingTest extends TestCase
             'status' => OrderStatus::Completed, 'code' => '123456',
         ]);
 
-        // A huge manual admin adjustment — must NOT touch any business figure.
+        // A huge manual admin adjustment, must NOT touch any business figure.
         app(WalletService::class)->adjust($customer, 10_000_000, 'test adjustment by admin');
 
         // --- Invariant: order aggregates are unaffected by the adjustment ---

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('announcements', function (Blueprint $table) {
             $table->id();
-            // Plain text only — rendered via nl2br(e()), never raw HTML. No rich
+            // Plain text only, rendered via nl2br(e()), never raw HTML. No rich
             // text / markdown parsing, so there is nothing here to sanitize.
             $table->text('body')->nullable();
             $table->string('button_1_label')->nullable();

@@ -18,15 +18,15 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Server-to-server payment webhook — no auth, no CSRF (see bootstrap/app.php).
+// Server-to-server payment webhook, no auth, no CSRF (see bootstrap/app.php).
 // Authenticity is enforced by re-verifying every event against TransactPay.
 Route::post('/webhooks/transactpay', TransactPayWebhookController::class)->name('webhooks.transactpay');
 
-// NOWPayments IPN — deliberately inert pending increment 4 (see the
+// NOWPayments IPN, deliberately inert pending increment 4 (see the
 // controller's docblock). Never credits; logs only.
 Route::post('/webhooks/nowpayments', NowPaymentsWebhookController::class)->name('webhooks.nowpayments');
 
-// Provider status webhooks — same trust model: logged + re-verified server-side
+// Provider status webhooks, same trust model: logged + re-verified server-side
 // (OrderService::checkOrderStatus) before any order/money state changes.
 Route::post('/webhooks/smspool', [ProviderWebhookController::class, 'smspool'])->name('webhooks.smspool');
 Route::post('/webhooks/getatext', [ProviderWebhookController::class, 'getatext'])->name('webhooks.getatext');
@@ -57,7 +57,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/wallet/transfer/{deposit}/status', [WalletController::class, 'transferStatus'])->name('wallet.transfer.status');
     Route::get('/wallet/callback', [WalletController::class, 'callback'])->name('wallet.callback');
 
-    // "Pay with crypto" — never the gateway name to the customer. Gated
+    // "Pay with crypto", never the gateway name to the customer. Gated
     // entirely off by EnsureCryptoDepositsAreEnabled until increment 4's IPN
     // crediting path exists (see that middleware's docblock).
     Route::middleware('crypto-deposits-enabled')->prefix('wallet/crypto')->name('wallet.crypto.')->group(function () {
@@ -69,7 +69,7 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
-// Admin — gated to role=admin only. This is the one area where real provider
+// Admin, gated to role=admin only. This is the one area where real provider
 // names (SMSPool / Get A Text) are shown, via Provider::adminLabel().
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');

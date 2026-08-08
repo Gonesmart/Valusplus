@@ -72,7 +72,7 @@ class AdminAnnouncementTest extends TestCase
 
     /**
      * javascript:/data: URLs are the classic XSS vector for a "button link"
-     * feature — the button href must only ever be a real http(s) URL.
+     * feature, the button href must only ever be a real http(s) URL.
      */
     public function test_non_http_button_urls_are_rejected(): void
     {
@@ -100,7 +100,7 @@ class AdminAnnouncementTest extends TestCase
     }
 
     /**
-     * Body is plain text only — any HTML typed by the admin must render as
+     * Body is plain text only, any HTML typed by the admin must render as
      * inert escaped text on the customer popup, never as live markup/script.
      */
     public function test_body_html_is_escaped_not_executed_on_the_popup(): void

@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Step 1 of "Pay with crypto" — the coin picker. Gated entirely off by
+ * Step 1 of "Pay with crypto", the coin picker. Gated entirely off by
  * config('services.nowpayments.crypto_deposits_enabled') (default false)
  * until increment 4's IPN crediting path exists; every route in the flow
  * must 404, not just render a disabled state, while the flag is off.
@@ -67,7 +67,7 @@ class CryptoDepositCoinPickerTest extends TestCase
     {
         // Wrong: if the flag check on the wallet page is missing or inverted,
         // a customer would see a "Pay with crypto" link that 404s the moment
-        // they click it — worse than no link at all.
+        // they click it, worse than no link at all.
         config(['services.nowpayments.crypto_deposits_enabled' => false]);
 
         $user = User::factory()->create(['email_verified_at' => now()]);

@@ -3,10 +3,14 @@
     'value',
     'sub' => null,
     'chip' => null,
-    'gradient' => 'linear-gradient(135deg, var(--zone-primary) 0%, var(--zone-primary-dark) 100%)',
+    'gradient' => null,
     'delay' => '0s',
 ])
-<div class="kpi-card fade-in" style="background: {{ $gradient }}; animation-delay: {{ $delay }};">
+@php
+    // Gradients removed: use the first solid color from any legacy gradient prop.
+    $solid = ($gradient && preg_match('/#([0-9a-fA-F]{6})/', $gradient, $m)) ? '#'.$m[1] : '#122f29';
+@endphp
+<div class="kpi-card fade-in" style="background-color: {{ $solid }}; animation-delay: {{ $delay }};">
     <div class="relative flex items-start justify-between gap-3">
         <span class="kpi-icon">{{ $icon ?? '' }}</span>
         @if ($chip)

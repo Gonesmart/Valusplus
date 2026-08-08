@@ -1,10 +1,9 @@
 {{--
     International tabs: country-first. "1. Select Country" is cheap to
-    pre-render (bounded by that server's country count, e.g. ~195 for Hero —
-    nowhere near the 16k service×country row explosion this replaces).
+    pre-render (bounded by that server's country count, e.g. ~195 for Hero, nowhere near the 16k service×country row explosion this replaces).
     "2. Select Service" starts empty/disabled and is populated on demand via
     DashboardController::servicesForCountry() once a country is chosen. The
-    result (price + Buy) only appears once both are picked — see app.js's
+    result (price + Buy) only appears once both are picked, see app.js's
     [data-country-first-panel] wiring.
 --}}
 <div data-country-first-panel>

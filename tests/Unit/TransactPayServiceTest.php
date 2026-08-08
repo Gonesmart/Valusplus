@@ -99,7 +99,7 @@ class TransactPayServiceTest extends TestCase
     {
         // TransactPay echoes back the customer with an EMPTY mobile (its record
         // was created without one and dedupes by email) even though we send a
-        // real mobile — createOrder must fail clearly, not proceed to a pay step
+        // real mobile, createOrder must fail clearly, not proceed to a pay step
         // that would report the opaque "Mobile field is required".
         Http::fake([
             'payment-api-service.transactpay.ai/payment/order/create' => Http::response([
@@ -270,7 +270,7 @@ class TransactPayServiceTest extends TestCase
 
     /**
      * The success envelope for this endpoint is `isSuccess: true/false`, not
-     * the `status`/`statusCode` shape createOrder()/verifyOrder() use — this
+     * the `status`/`statusCode` shape createOrder()/verifyOrder() use, this
      * proves createPaymentLink() checks the right field, not the old one.
      */
     public function test_create_payment_link_throws_when_gateway_reports_failure(): void
@@ -305,7 +305,7 @@ class TransactPayServiceTest extends TestCase
      * proving OUR code takes the encrypted branch for this endpoint when the
      * flag is on. This does not confirm TransactPay's gateway actually wants
      * it encrypted (see the RSA-inference caveat on createPaymentLink()'s
-     * docblock) — only that our implementation is internally consistent with
+     * docblock), only that our implementation is internally consistent with
      * the same assumption already applied to createOrder()/payWithBankTransfer().
      */
     public function test_create_payment_link_sends_rsa_encrypted_envelope_when_enabled(): void
@@ -351,7 +351,7 @@ class TransactPayServiceTest extends TestCase
 
     /**
      * createOrder() already guards the equivalent case (success envelope, no
-     * data.order.reference) — this is the same lesson applied here: an
+     * data.order.reference), this is the same lesson applied here: an
      * isSuccess: true body without a redirectUrl leaves the caller nothing
      * to redirect to, so it must fail loudly at this call, not later.
      */
@@ -374,7 +374,7 @@ class TransactPayServiceTest extends TestCase
 
     /**
      * test_create_payment_link_throws_when_gateway_reports_failure fakes
-     * isSuccess: false with no status/statusCode at all — that body also
+     * isSuccess: false with no status/statusCode at all, that body also
      * fails the legacy isSuccess() helper's check, so it can't tell the two
      * checks apart. This body is the one shape where they disagree: the
      * legacy helper reads it as success (status: 'success', statusCode:
@@ -403,7 +403,7 @@ class TransactPayServiceTest extends TestCase
 
     /**
      * testConnection() reuses secretHeaders()/post() exactly like
-     * verifyOrder() — a 404 "reference not found" on a deliberately fake
+     * verifyOrder(), a 404 "reference not found" on a deliberately fake
      * reference still means the key authenticated fine.
      */
     public function test_test_connection_returns_true_when_key_authenticates(): void
@@ -456,7 +456,7 @@ class TransactPayServiceTest extends TestCase
      * `Setting::getSecret() ?: config(...)` is deliberate (not `??`): a
      * decrypted secret that is the empty string is falsy, so it MUST fall
      * through to config() too, not resolve to an empty live key. This is
-     * the live money path — a future refactor to `??` would silently break
+     * the live money path, a future refactor to `??` would silently break
      * it, which is exactly what this test guards against.
      */
     public function test_empty_string_stored_secret_falls_through_to_config(): void
@@ -480,7 +480,7 @@ class TransactPayServiceTest extends TestCase
      * but for the encryption key: proves the Setting-first branch of
      * resolvedEncryptionKey() actually reaches the live RSA-encryption path
      * (loadEncryptionKey() -> encrypt()), not just that the method exists.
-     * Two DIFFERENT keypairs are used — Setting-stored vs. config-set — so a
+     * Two DIFFERENT keypairs are used, Setting-stored vs. config-set, so a
      * ciphertext that decrypts cleanly with the Setting keypair's private key
      * is only possible if resolvedEncryptionKey() picked the Setting value.
      */
@@ -493,7 +493,7 @@ class TransactPayServiceTest extends TestCase
             .'</Modulus><Exponent>'.base64_encode($settingRaw['e']->toBytes()).'</Exponent></RSAKeyValue>';
         $settingEncryptionKey = base64_encode('2048!'.$settingXml);
 
-        // A DIFFERENT keypair set via config() — if resolvedEncryptionKey() picked
+        // A DIFFERENT keypair set via config(), if resolvedEncryptionKey() picked
         // this one instead, the ciphertext would only decrypt with ITS private key.
         $configPrivate = RSA::createKey(2048)->withPadding(RSA::ENCRYPTION_PKCS1);
         /** @var array{e: BigInteger, n: BigInteger} $configRaw */

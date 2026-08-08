@@ -18,7 +18,7 @@
                     </label>
                 </div>
                 <p class="mt-1 text-sm text-slate-500">
-                    Plain text only — line breaks are preserved, no HTML/markdown is rendered. Leave inactive or empty to
+                    Plain text only, line breaks are preserved, no HTML/markdown is rendered. Leave inactive or empty to
                     show nothing. Editing content re-shows the popup to customers who already dismissed it.
                 </p>
 

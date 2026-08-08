@@ -33,7 +33,7 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <!-- Tests must always exercise the real provider classes against
-             Http::fake(), never the local-only FakeSmsProvider — regardless
+             Http::fake(), never the local-only FakeSmsProvider, regardless
              of what a developer's own .env has PROVIDERS_FAKE set to. -->
         <env name="PROVIDERS_FAKE" value="false"/>
     </php>

@@ -1,5 +1,5 @@
 <x-layouts.admin title="P&L · {{ $providerLabel }}">
-    <x-admin.page-header :title="$providerLabel" subtitle="Order-level detail — which orders ate cost, and did the provider actually keep the money?">
+    <x-admin.page-header :title="$providerLabel" subtitle="Order-level detail, which orders ate cost, and did the provider actually keep the money?">
         <x-slot:icon><x-icon.device-phone class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
@@ -47,7 +47,7 @@
                                 </td>
                                 <td>
                                     @if (is_null($o->provider_cancelled))
-                                        <span class="pill pill-slate">—</span>
+                                        <span class="pill pill-slate">, </span>
                                     @elseif ($o->provider_cancelled)
                                         <span class="pill pill-green">Yes</span>
                                     @else

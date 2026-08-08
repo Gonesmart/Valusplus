@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
  * THE single source of truth for every admin business figure.
  *
  * Revenue, profit, cost-eaten, counts and balances are defined here ONCE and
- * nowhere else — Overview, Profit & Loss, every per-page KPI band, and the
+ * nowhere else, Overview, Profit & Loss, every per-page KPI band, and the
  * Analytics charts all call these methods. This is deliberate: hand-rolling
  * `Order::sum('user_price')` in six views is exactly how a business ends up
  * with two different "revenues". If you need a new figure, add a method here.
@@ -28,7 +28,7 @@ use Illuminate\Support\Collection;
  *    orders.cost/user_price/profit are all stored in USD). Convert for display
  *    with toNgn().
  *  - *Ngn() methods return figures whose UNDERLYING COLUMN is already NGN
- *    (deposits.amount_ngn / fee_ngn — money comes in as NGN). These are NEVER
+ *    (deposits.amount_ngn / fee_ngn, money comes in as NGN). These are NEVER
  *    passed through toNgn(); doing so would double-convert.
  */
 class AdminMetrics
@@ -36,7 +36,7 @@ class AdminMetrics
     public function __construct(private readonly PricingCalculator $pricing) {}
 
     // ---------------------------------------------------------------------
-    // Orders — revenue & profit (USD)
+    // Orders, revenue & profit (USD)
     // ---------------------------------------------------------------------
 
     /** Total revenue = what customers paid us across all orders. */
@@ -88,7 +88,7 @@ class AdminMetrics
     }
 
     /**
-     * Rental status bucketed into completed / failed / pending — the SINGLE
+     * Rental status bucketed into completed / failed / pending, the SINGLE
      * definition of these buckets. "failed" = expired + cancelled + refunded.
      * Both the P&L failed/refunded count and the Analytics donut read this, so
      * the two failure numbers can never disagree.
@@ -119,7 +119,7 @@ class AdminMetrics
         return (int) ($this->orderStatusCounts()[$status->value] ?? 0);
     }
 
-    /** The 8 most recent rentals — the SAME source Overview's panel uses. */
+    /** The 8 most recent rentals, the SAME source Overview's panel uses. */
     public function recentRentals(int $limit = 8): Collection
     {
         return Order::with(['user', 'service', 'country'])->latest()->limit($limit)->get();
@@ -135,7 +135,7 @@ class AdminMetrics
         return User::count();
     }
 
-    /** Customers only (role=user) — what Overview's "Total Users" card counts. */
+    /** Customers only (role=user), what Overview's "Total Users" card counts. */
     public function customerCount(): int
     {
         return User::where('role', UserRole::User->value)->count();
@@ -159,7 +159,7 @@ class AdminMetrics
 
     /**
      * A user's total spend (USD) = sum of user_price across their orders. This
-     * is THE single definition of "total spent" — the Users list column, the
+     * is THE single definition of "total spent", the Users list column, the
      * user detail page, and the Analytics "Top Users" chart all resolve to this
      * same aggregate, so a given user's spend is identical everywhere.
      */
@@ -170,7 +170,7 @@ class AdminMetrics
 
     /**
      * Top users by total spend (USD), all-time. Same aggregate as
-     * userTotalSpentUsd() / the Users list's withSum — so Σ of every user's
+     * userTotalSpentUsd() / the Users list's withSum, so Σ of every user's
      * spend equals totalRevenueUsd().
      *
      * @return Collection<int, array{user_id: int, label: string, spent: float}>
@@ -192,7 +192,7 @@ class AdminMetrics
     }
 
     // ---------------------------------------------------------------------
-    // Deposits — amount_ngn / fee_ngn are NATIVE NGN (never converted)
+    // Deposits, amount_ngn / fee_ngn are NATIVE NGN (never converted)
     // ---------------------------------------------------------------------
 
     public function depositCount(): int
@@ -205,13 +205,13 @@ class AdminMetrics
         return Deposit::where('status', $status->value)->count();
     }
 
-    /** Sum of amount_ngn for a status — already NGN, do NOT toNgn() this. */
+    /** Sum of amount_ngn for a status, already NGN, do NOT toNgn() this. */
     public function depositSumNgnByStatus(DepositStatus $status): float
     {
         return (float) Deposit::where('status', $status->value)->sum('amount_ngn');
     }
 
-    /** Total deposit volume in NGN (native column) — never USD-converted. */
+    /** Total deposit volume in NGN (native column), never USD-converted. */
     public function depositVolumeNgn(): float
     {
         return (float) Deposit::sum('amount_ngn');
@@ -256,7 +256,7 @@ class AdminMetrics
     }
 
     // ---------------------------------------------------------------------
-    // Analytics — same columns, windowed by date. Σ over all time == the
+    // Analytics, same columns, windowed by date. Σ over all time == the
     // all-time totals above (asserted in AdminMetricsReconciliationTest).
     // ---------------------------------------------------------------------
 
@@ -326,14 +326,14 @@ class AdminMetrics
             });
     }
 
-    /** The 8 most recent ledger rows — the SAME source Overview's panel uses. */
+    /** The 8 most recent ledger rows, the SAME source Overview's panel uses. */
     public function recentTransactions(int $limit = 8): Collection
     {
         return Transaction::with('user')->latest()->limit($limit)->get();
     }
 
     // ---------------------------------------------------------------------
-    // Display helper — the ONE USD→NGN conversion path
+    // Display helper, the ONE USD→NGN conversion path
     // ---------------------------------------------------------------------
 
     public function toNgn(float $usd): float

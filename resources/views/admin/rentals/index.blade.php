@@ -6,19 +6,19 @@
     <!-- KPI band · counts from the same source as P&L and the Analytics donut -->
     <div class="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <x-admin.kpi label="Total Rentals" :value="number_format($kpiTotal)" chip="all orders" delay="0s"
-            gradient="linear-gradient(135deg,#0d1b71 0%,#1e2a8a 100%)">
+            gradient="#122f29">
             <x-slot:icon><x-icon.device-phone class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Successful" :value="number_format($kpiSuccessful)" chip="received" delay="0.06s"
-            gradient="linear-gradient(135deg,#059669 0%,#047857 100%)">
+            gradient="#2a5a4e">
             <x-slot:icon><x-icon.check class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Cancelled" :value="number_format($kpiCancelled)" chip="cancelled" delay="0.12s"
-            gradient="linear-gradient(135deg,#d97706 0%,#b45309 100%)">
+            gradient="#a38857">
             <x-slot:icon><x-icon.history class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Refunded" :value="number_format($kpiRefunded)" chip="refunded" delay="0.18s"
-            gradient="linear-gradient(135deg,#5C1A2E 0%,#431322 100%)">
+            gradient="#8c7146">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
     </div>

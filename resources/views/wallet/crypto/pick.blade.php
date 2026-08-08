@@ -11,7 +11,7 @@
                 @foreach ($coins as $ticker => $coin)
                     {{--
                         The network (right, bold, accent pill) is the primary
-                        visual — not the label (left, plain). The four USDT
+                        visual, not the label (left, plain). The four USDT
                         rows share a label and differ only by network, so the
                         network must be what a scanning eye actually reads.
                     --}}

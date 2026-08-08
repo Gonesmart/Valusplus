@@ -30,7 +30,7 @@
                                 <td class="table-ref-id">{{ $service->id }}</td>
                                 <td class="font-medium text-slate-800">{{ $service->name }}</td>
                                 <td class="font-mono text-xs">{{ $service->provider_service_code }}</td>
-                                <td>10–20 min</td>
+                                <td>10 to 20 min</td>
                                 <td>
                                     @php($providerLabel = \App\Enums\Provider::displayName($service->provider))
                                     <span class="pill {{ $providerLabel === 'USA' ? 'pill-blue' : 'pill-slate' }}">{{ $providerLabel }}</span>

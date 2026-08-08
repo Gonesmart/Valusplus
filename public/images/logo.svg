@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 40" width="210" height="40" role="img" aria-label="SmartSaints">
+  <g transform="translate(2,4)">
+    <rect x="0" y="0" width="32" height="32" rx="9" fill="#122f29"/>
+    <path d="M16 7.5c-3.6 0-6.5 2.9-6.5 6.5 0 4.6 6.5 10.5 6.5 10.5s6.5-5.9 6.5-10.5c0-3.6-2.9-6.5-6.5-6.5z" fill="none" stroke="#a38857" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="16" cy="13.6" r="2.4" fill="#a38857"/>
+  </g>
+  <text x="42" y="27" font-family="Poppins, 'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3">
+    <tspan fill="#122f29">Smart</tspan><tspan fill="#a38857">Saints</tspan>
+  </text>
+</svg>

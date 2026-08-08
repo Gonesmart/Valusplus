@@ -12,7 +12,7 @@ namespace App\Enums;
  * - adminLabel() → the real supplier name, for admin panel / reports / internal
  *                  logs only.
  *
- * Never hardcode either label in a view — always go through here.
+ * Never hardcode either label in a view, always go through here.
  */
 enum Provider: string
 {
@@ -41,7 +41,7 @@ enum Provider: string
 
     /**
      * Public label from a raw stored string. Falls back to "International"
-     * (the safe, non-revealing default) for anything unrecognised — never
+     * (the safe, non-revealing default) for anything unrecognised, never
      * echoes an unknown raw value back to the user.
      */
     public static function displayName(?string $value): string

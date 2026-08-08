@@ -67,7 +67,7 @@ class AdminMetricsReconciliationTest extends TestCase
         $mk($tg, OrderStatus::Cancelled->value, 0.50, 0.20, -0.20); // failed, ate cost
         $mk($wa, OrderStatus::Pending->value, 0.50, 0.30, 0.20);    // still live
 
-        // Deposits — amount_ngn / fee_ngn are NATIVE NGN. Volume = 18000, fees = 180.
+        // Deposits, amount_ngn / fee_ngn are NATIVE NGN. Volume = 18000, fees = 180.
         $dep = function (string $status, float $ngn, float $fee) use ($buyer): void {
             $buyer->deposits()->create([
                 'gateway' => 'transactpay', 'gateway_reference' => 'REF-'.uniqid(),
@@ -231,7 +231,7 @@ class AdminMetricsReconciliationTest extends TestCase
         $balanceNgnAt1428 = $m->toNgn($m->totalUserBalanceUsd());
         $this->assertEqualsWithDelta(8.50 * 1428, $balanceNgnAt1428, 0.01); // 12,138.00
 
-        // Volume: NATIVE NGN column, summed as-is — never run through toNgn.
+        // Volume: NATIVE NGN column, summed as-is, never run through toNgn.
         $volumeNgn = $m->depositVolumeNgn();
         $this->assertEqualsWithDelta(18000, $volumeNgn, 0.01);
         $this->assertEqualsWithDelta((float) \App\Models\Deposit::sum('amount_ngn'), $volumeNgn, 0.01);
@@ -243,10 +243,10 @@ class AdminMetricsReconciliationTest extends TestCase
         $m2 = $this->metrics();
 
         $balanceNgnAt2040 = $m2->toNgn($m2->totalUserBalanceUsd());
-        $this->assertEqualsWithDelta(8.50 * 2040, $balanceNgnAt2040, 0.01); // 17,340.00 — rate moved it
+        $this->assertEqualsWithDelta(8.50 * 2040, $balanceNgnAt2040, 0.01); // 17,340.00, rate moved it
         $this->assertNotEqualsWithDelta($balanceNgnAt1428, $balanceNgnAt2040, 1.0);
 
-        $this->assertEqualsWithDelta(18000, $m2->depositVolumeNgn(), 0.01); // unchanged — native NGN
+        $this->assertEqualsWithDelta(18000, $m2->depositVolumeNgn(), 0.01); // unchanged, native NGN
     }
 
     /**

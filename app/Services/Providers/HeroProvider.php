@@ -14,18 +14,18 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Hero (official hero-sms.com) — https://hero-sms.com/stubs/handler_api.php. Classic
+ * Hero (official hero-sms.com), https://hero-sms.com/stubs/handler_api.php. Classic
  * SMS-Activate query-string dialect, auth via `api_key` query param. LIVE key, no
- * sandbox — see the "Provider keys" guardrail in CLAUDE.md.
+ * sandbox, see the "Provider keys" guardrail in CLAUDE.md.
  *
  * NOTE: hero-sms.com/api/v1 is a DIFFERENT, newer REST API used for Hero's separate
- * email-activation product — not this endpoint, not used here (SMS only, per the
+ * email-activation product, not this endpoint, not used here (SMS only, per the
  * approved integration plan). Confirmed against the official docx, not the plan
  * doc's summary, which had this wrong.
  *
  * Multi-country (numeric country IDs). Purchases go through getNumberV2 rather than
  * the plain getNumber, because V2 is the only variant that reports real cost
- * (activationCost) — plain getNumber returns a bare ACCESS_NUMBER string with no
+ * (activationCost), plain getNumber returns a bare ACCESS_NUMBER string with no
  * price signal at all. Done/cancel use dedicated finishActivation/cancelActivation
  * actions (HTTP 204), not the setStatus sentinel dialect Daisy uses.
  */
@@ -81,8 +81,7 @@ class HeroProvider implements SmsProviderInterface, SupportsCatalogSync
 
     /**
      * CONFIRMED from a live getPrices?country=177 response (2026-07-23): the shape
-     * is `{"<countryId>": {"<serviceCode>": {cost, count, physicalCount}, ...}}` —
-     * the country ID is the OUTER key, wrapping the whole service-code map. This
+     * is `{"<countryId>": {"<serviceCode>": {cost, count, physicalCount}, ...}}`, * the country ID is the OUTER key, wrapping the whole service-code map. This
      * replaces an earlier, wrong assumption (a single-element array-wrapped map)
      * inferred from the docs' truncated example, which silently dropped every real
      * row because `$data[0]` never matched anything in the real, object-keyed
@@ -106,7 +105,7 @@ class HeroProvider implements SmsProviderInterface, SupportsCatalogSync
         ]));
         $body = $response->body();
 
-        // Previously missing here — Hero's BAD_KEY response is a JSON object
+        // Previously missing here, Hero's BAD_KEY response is a JSON object
         // ({"title":"BAD_KEY","details":"Unauthorized"}), which decodes fine but
         // (under the old, wrong unwrap) produced an empty price map with no
         // indication anything failed. Now throws a typed, loggable
@@ -121,7 +120,7 @@ class HeroProvider implements SmsProviderInterface, SupportsCatalogSync
         }
 
         // We always pass an explicit `country`, so the response has exactly one
-        // top-level key — the country ID we asked for. Falls back to the first
+        // top-level key, the country ID we asked for. Falls back to the first
         // (only) entry if the key doesn't match verbatim, e.g. a leading-zero or
         // int/string mismatch some encoders introduce.
         return $data[$countryCode] ?? (reset($data) ?: []);
@@ -155,10 +154,10 @@ class HeroProvider implements SmsProviderInterface, SupportsCatalogSync
         }
 
         // Take whichever of our own TTL ceiling and the provider's own
-        // activationEndTime is sooner — never extend past the provider's
+        // activationEndTime is sooner, never extend past the provider's
         // window, or we'd hold a number they've already released. Previously
         // this only fell back to our TTL when the provider returned NOTHING,
-        // so a long provider expiry always won outright — confirmed live: a
+        // so a long provider expiry always won outright, confirmed live: a
         // production Hero order expired 200 minutes after creation instead
         // of our intended 20.
         $ourExpiry = Carbon::now()->addMinutes((int) config('providers.hero.rental_ttl_minutes', 20));
@@ -184,7 +183,7 @@ class HeroProvider implements SmsProviderInterface, SupportsCatalogSync
     }
 
     /**
-     * Dedicated action per the official docs (HTTP 204, no body) — not the
+     * Dedicated action per the official docs (HTTP 204, no body), not the
      * setStatus?status=8 sentinel Daisy uses. Also accepts a legacy 200/ACCESS_CANCEL
      * text response defensively, in case of a classic-dialect fallback.
      */
@@ -197,7 +196,7 @@ class HeroProvider implements SmsProviderInterface, SupportsCatalogSync
 
     /**
      * Hero documents status=3 ("request resending of SMS") via setStatus, returning
-     * ACCESS_RETRY_GET — unlike Daisy, which has no resend concept at all.
+     * ACCESS_RETRY_GET, unlike Daisy, which has no resend concept at all.
      */
     public function resend(string $providerOrderId): bool
     {
@@ -225,9 +224,9 @@ class HeroProvider implements SmsProviderInterface, SupportsCatalogSync
     }
 
     /**
-     * One getPrices call per country (not per service×country pair — bounded by the
+     * One getPrices call per country (not per service×country pair, bounded by the
      * country count, respects the rate limit), unwrapped via pricesForCountry()'s
-     * confirmed real shape. Only imports rows with count > 0 — a 0-stock entry
+     * confirmed real shape. Only imports rows with count > 0, a 0-stock entry
      * isn't purchasable right now, so it's not worth a catalog row that would just
      * fail every rent.
      */

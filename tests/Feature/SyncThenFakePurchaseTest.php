@@ -15,17 +15,16 @@ use Tests\TestCase;
 /**
  * The exact demo scenario this whole realDriver() change exists for, proven
  * end-to-end in one test: sync a REAL Daisy catalog while PROVIDERS_FAKE=true,
- * then buy against that real, synced service — and prove the purchase never
+ * then buy against that real, synced service, and prove the purchase never
  * touches the real provider. Two separate assertions on the SAME Http::fake,
  * so a regression on either half fails this test:
  *
  *   1. providers:sync calls ONLY the real getPricesVerification endpoint
- *      (read-only — asserted both as "sent" for sync, and that getNumber is
+ *      (read-only, asserted both as "sent" for sync, and that getNumber is
  *      NEVER sent at any point in the test, including during the purchase).
  *   2. The purchase against the newly-synced service resolves to
- *      FakeSmsProvider — proven by its unmistakable fingerprint (a
- *      "fake_"-prefixed provider order id, $0 cost, no HTTP call at all) —
- *      never DaisyProvider.
+ *      FakeSmsProvider, proven by its unmistakable fingerprint (a
+ *      "fake_"-prefixed provider order id, $0 cost, no HTTP call at all), *      never DaisyProvider.
  */
 class SyncThenFakePurchaseTest extends TestCase
 {
@@ -56,7 +55,7 @@ class SyncThenFakePurchaseTest extends TestCase
         $country = Country::where('provider', 'daisy')->where('provider_country_code', 'US')->sole();
         $this->assertSame('0.4500', (string) ServicePricing::where('service_id', $service->id)->sole()->cost);
 
-        // Sync leaves new services inactive by design — activate it, same as an
+        // Sync leaves new services inactive by design, activate it, same as an
         // admin would on the Services & Pricing page, so it's buyable.
         $service->update(['is_active' => true]);
         $country->update(['is_active' => true]);
@@ -65,13 +64,13 @@ class SyncThenFakePurchaseTest extends TestCase
         $user = User::factory()->create(['balance' => 10]);
         $order = $this->app->make(OrderService::class)->purchaseNumber($user, $service, $country);
 
-        // The unmistakable fingerprint of FakeSmsProvider — DaisyProvider would
+        // The unmistakable fingerprint of FakeSmsProvider, DaisyProvider would
         // never produce a "fake_"-prefixed id or a $0.00 cost.
         $this->assertStringStartsWith('fake_', $order->provider_order_id);
         $this->assertSame('daisy', $order->provider);
 
         // The purchase must not have added a single new HTTP call beyond the one
-        // sync call above — proves purchaseNumber() never reached DaisyProvider's
+        // sync call above, proves purchaseNumber() never reached DaisyProvider's
         // real getNumber endpoint, even though the service it bought was 100% real,
         // freshly-synced data.
         Http::assertSentCount(1);

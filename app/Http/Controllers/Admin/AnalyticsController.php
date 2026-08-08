@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 /**
- * Analytics / charts dashboard. Adds NO money logic of its own — it only slices
+ * Analytics / charts dashboard. Adds NO money logic of its own, it only slices
  * AdminMetrics (the single source) by date and shapes the results for Chart.js.
  * Every number here reconciles with Overview / P&L because it comes from the
  * same methods. NGN is computed server-side; only NGN reaches the browser.
@@ -36,12 +36,12 @@ class AnalyticsController extends Controller
         $toNgn = fn (float $usd) => $this->metrics->toNgn($usd);
 
         // Revenue & profit trend (USD → NGN per point). Σ over the whole window
-        // equals the range totals below — same user_price / profit columns.
+        // equals the range totals below, same user_price / profit columns.
         $trend = $this->metrics->revenueProfitTrendUsd($from, $to);
         $rangeRevenueUsd = (float) $trend->sum('revenue');
         $rangeProfitUsd = (float) $trend->sum('profit');
 
-        // Rental status donut — ALL-TIME, using the exact bucketing P&L uses,
+        // Rental status donut, ALL-TIME, using the exact bucketing P&L uses,
         // so the donut's "failed" slice equals P&L's failed/refunded count.
         $buckets = $this->metrics->rentalStatusBuckets();
 
@@ -86,7 +86,7 @@ class AnalyticsController extends Controller
             'rangeProfitNgn' => $toNgn($rangeProfitUsd),
             'statusBuckets' => $buckets,
             'chartData' => $chartData,
-            // Recent activity — the SAME source Overview uses, so identical
+            // Recent activity, the SAME source Overview uses, so identical
             // events read identically on both pages.
             'recentTransactions' => $this->metrics->recentTransactions(8),
             'recentRentals' => $this->metrics->recentRentals(8),

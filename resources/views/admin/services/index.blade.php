@@ -6,15 +6,15 @@
     <!-- KPI band · Total Revenue reuses Overview's revenue source (reconciles exactly) -->
     <div class="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
         <x-admin.kpi label="Total Services" :value="number_format($kpiTotalServices)" chip="catalog" delay="0s"
-            gradient="linear-gradient(135deg,#0d1b71 0%,#1e2a8a 100%)">
+            gradient="#122f29">
             <x-slot:icon><x-icon.device-phone class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Active" :value="number_format($kpiActiveServices)" chip="live" delay="0.06s"
-            gradient="linear-gradient(135deg,#059669 0%,#047857 100%)">
+            gradient="#2a5a4e">
             <x-slot:icon><x-icon.check class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
         <x-admin.kpi label="Total Revenue" :value="\App\Support\Money::ngn($pricing->convertUsdToNgn((float) $kpiRevenueUsd))" chip="all orders" delay="0.12s"
-            gradient="linear-gradient(135deg,#5C1A2E 0%,#431322 100%)">
+            gradient="#8c7146">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
     </div>
@@ -45,7 +45,7 @@
             </select>
         </x-slot:filters>
 
-        {{-- Bulk action form wraps the table — separate from list-card's own GET
+        {{-- Bulk action form wraps the table, separate from list-card's own GET
              filter form above (siblings, not nested). Current filters are carried
              as hidden fields so "select all matching filters" re-resolves the
              identical query server-side in bulkConfirm()/bulkApply(). --}}
@@ -59,7 +59,7 @@
             <input type="hidden" name="action" value="" data-bulk-action-input>
             <input type="hidden" name="markup_percent" value="" data-bulk-markup-input>
 
-            {{-- Bulk toolbar — hidden until at least one row is checked. --}}
+            {{-- Bulk toolbar, hidden until at least one row is checked. --}}
             <div class="hidden items-center gap-2 border-b border-slate-100 bg-[var(--zone-accent-soft)] px-6 py-3" data-bulk-toolbar>
                 <span class="text-sm font-medium text-slate-700" data-bulk-selection-summary></span>
                 @if ($services->total() > $services->count())
@@ -71,7 +71,7 @@
                     <button type="submit" class="btn-secondary" data-bulk-submit="activate">Activate</button>
                     <button type="submit" class="btn-secondary" data-bulk-submit="deactivate">Deactivate</button>
                     <span class="flex items-center gap-1">
-                        {{-- type="text", not "number" — a number input silently strips a
+                        {{-- type="text", not "number", a number input silently strips a
                              trailing '%', and % vs no-% is the only percent/flat signal. --}}
                         <input type="text" placeholder="25% or 500" title="25% for a percentage, or 500 for a flat ₦500 margin."
                                class="field-input w-28" data-markup-percent-field>
@@ -96,15 +96,15 @@
                                 <td class="font-medium text-slate-800">{{ $service->name }}</td>
                                 <td class="font-mono text-xs">{{ $service->provider_service_code }}</td>
                                 <td><span class="pill pill-slate">{{ $providerName($service->provider) }}</span></td>
-                                <td class="text-slate-600">{{ $p ? \App\Support\Money::ngn($pricing->convertUsdToNgn((float) $p->cost)) : '—' }}</td>
+                                <td class="text-slate-600">{{ $p ? \App\Support\Money::ngn($pricing->convertUsdToNgn((float) $p->cost)) : ', ' }}</td>
                                 <td class="text-slate-600">
                                     @if ($p)
                                         {{ rtrim(rtrim(number_format((float) ($p->markup_value ?? \App\Models\Setting::get('default_markup_percentage', 0)), 2), '0'), '.') }}%
                                         @if ($p->markup_value !== null) <span class="pill pill-blue ml-1">override</span> @endif
-                                    @else — @endif
+                                    @else, @endif
                                 </td>
-                                <td class="font-semibold text-slate-800">{{ $p ? \App\Support\Money::ngn($pricing->convertUsdToNgn((float) $p->user_price)) : '—' }}</td>
-                                <td class="text-slate-500">10–20 min</td>
+                                <td class="font-semibold text-slate-800">{{ $p ? \App\Support\Money::ngn($pricing->convertUsdToNgn((float) $p->user_price)) : ', ' }}</td>
+                                <td class="text-slate-500">10 to 20 min</td>
                                 <td>
                                     @if ($service->is_active)
                                         <span class="pill pill-green">Active</span>

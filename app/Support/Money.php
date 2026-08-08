@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Services\PricingCalculator;
 
 /**
- * Display-only formatting. The storefront shows NGN only — this never
+ * Display-only formatting. The storefront shows NGN only, this never
  * touches USD amounts used for wallet/ledger arithmetic (see PricingCalculator).
  */
 class Money
@@ -32,7 +32,7 @@ class Money
 
     /**
      * Deposit-row display: NGN-rail deposits show their naira amount; a null
-     * amount_ngn (a non-NGN rail, e.g. crypto — see CLAUDE.md) shows the USD
+     * amount_ngn (a non-NGN rail, e.g. crypto, see CLAUDE.md) shows the USD
      * amount instead, so it's never misrendered as "₦0.00".
      */
     public static function depositAmount(int|string|float|null $amountNgn, int|string|float $amountUsd): string

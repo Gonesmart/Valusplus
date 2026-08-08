@@ -23,7 +23,7 @@ use RuntimeException;
  *    as a trigger and this server-side call is what actually confirms money.
  *
  * All keys are read from config (server-side only). TransactPay has a real
- * sandbox — build/test against it before any live key is used.
+ * sandbox, build/test against it before any live key is used.
  */
 class TransactPayService
 {
@@ -48,7 +48,7 @@ class TransactPayService
         // TransactPay rejects an empty customer mobile with "The Mobile field is
         // required". Fail fast here with a clear, attributable error instead of
         // letting that cryptic gateway message surface downstream at the pay step
-        // — and so a stale deploy is obvious (if the gateway's message still
+        //, and so a stale deploy is obvious (if the gateway's message still
         // appears, this newer code isn't the code actually running).
         $mobile = trim((string) ($user->phone ?? ''));
         if ($mobile === '') {
@@ -83,7 +83,7 @@ class TransactPayService
 
         // A genuine create returns the order block (data.order.reference). If a
         // success-looking envelope comes back WITHOUT one, the order wasn't
-        // really created — surface the gateway's own message HERE (at create)
+        // really created, surface the gateway's own message HERE (at create)
         // instead of failing opaquely later at the pay step with "Mobile field
         // is required". This is exactly the staging failure mode.
         $data = $body['data'] ?? [];
@@ -94,12 +94,12 @@ class TransactPayService
         // TransactPay dedupes customers by email and permanently keeps the FIRST
         // order's mobile. If it echoes back an empty customer.mobile while we sent
         // a real one, this email's gateway record was first created WITHOUT a
-        // mobile (e.g. before a phone was required) and is now stuck — the pay
+        // mobile (e.g. before a phone was required) and is now stuck, the pay
         // step would then fail opaquely with "The Mobile field is required".
         // Surface it clearly here instead.
         if (isset($data['customer']) && $mobile !== '' && trim((string) ($data['customer']['mobile'] ?? '')) === '') {
             throw new RuntimeException(
-                "TransactPay has no mobile on file for {$user->email} — its gateway customer record was created without one (before a phone was set) and it ignores the mobile we now send. This account can't fund by bank transfer; use one whose first deposit included a phone."
+                "TransactPay has no mobile on file for {$user->email}, its gateway customer record was created without one (before a phone was set) and it ignores the mobile we now send. This account can't fund by bank transfer; use one whose first deposit included a phone."
             );
         }
 
@@ -110,7 +110,7 @@ class TransactPayService
      * Step 2 of the flow: pay a created order via bank transfer. Returns the
      * `data` block, which carries the dynamic account number / bank the user
      * must transfer into. A successful response here does NOT mean the money
-     * arrived — that's confirmed later by verifyOrder + the webhook.
+     * arrived, that's confirmed later by verifyOrder + the webhook.
      *
      * @return array<string, mixed>
      */
@@ -137,11 +137,10 @@ class TransactPayService
      * Hosted checkout: a single call that replaces createOrder() +
      * payWithBankTransfer() for this flow, returning a redirect URL the
      * customer is sent to. verifyOrder() remains the trust anchor either way
-     * — this only changes how the customer gets to a payment page.
+     *, this only changes how the customer gets to a payment page.
      *
      * The success envelope here is `isSuccess: true/false`, NOT the
-     * `status`/`statusCode` shape every other endpoint in this class uses —
-     * the private isSuccess() helper is deliberately not reused. A body with
+     * `status`/`statusCode` shape every other endpoint in this class uses, * the private isSuccess() helper is deliberately not reused. A body with
      * `isSuccess: false` but a legacy-shaped `status: 'success'`/`statusCode:
      * '01'` MUST still be treated as a failure here.
      *
@@ -188,7 +187,7 @@ class TransactPayService
         }
 
         // A genuine payment link always carries the checkout URL. A success-looking
-        // envelope without one means no link was created — surface the gateway's own
+        // envelope without one means no link was created, surface the gateway's own
         // message HERE rather than returning a body the controller can't redirect to.
         if (empty($body['redirectUrl'])) {
             throw new RuntimeException($body['message'] ?? 'TransactPay returned a success envelope but no redirect URL.');
@@ -198,12 +197,12 @@ class TransactPayService
     }
 
     /**
-     * Server-side confirmation of a payment. This is the trust anchor — the
+     * Server-side confirmation of a payment. This is the trust anchor, the
      * webhook payload is never believed on its own.
      */
     public function verifyOrder(string $reference): TransactPayVerification
     {
-        // Verify is a secret-key request with a PLAINTEXT body — it is NOT
+        // Verify is a secret-key request with a PLAINTEXT body, it is NOT
         // encrypted (only the public-key create/pay requests are). Sending it
         // encrypted makes TransactPay report "The Reference field is required."
         $response = $this->post('/payment/order/verify', ['reference' => $reference], $this->secretHeaders(), encrypt: false);
@@ -229,11 +228,11 @@ class TransactPayService
      * TransactPay has no standalone "check my key" endpoint (every endpoint
      * is order-scoped), so this reuses verifyOrder()'s exact request shape
      * (secretHeaders(), plaintext body, POST /payment/order/verify) with a
-     * reference that can never be real — never creates or touches an
+     * reference that can never be real, never creates or touches an
      * order. Reads the raw HTTP status directly rather than verifyOrder()'s
      * exception-throwing wrapper: per the docs' own HTTP-status table, 401 =
      * "Missing or invalid API key" (the only definitive auth failure); 404
-     * ("resource not found" — the fake reference, as expected) and every
+     * ("resource not found", the fake reference, as expected) and every
      * other status count as "the key authenticated fine".
      */
     public function testConnection(): bool
@@ -248,7 +247,7 @@ class TransactPayService
     /**
      * Whether the API envelope reports success. TransactPay signals this with
      * status "success" and statusCode "01" (not a boolean). This is about the
-     * request succeeding — NOT whether the payment itself is settled, which is
+     * request succeeding, NOT whether the payment itself is settled, which is
      * the order's statusId (see TransactPayVerification::isSuccessful).
      *
      * @param  array<string, mixed>  $body
@@ -274,7 +273,7 @@ class TransactPayService
 
         if ($debug) {
             // Logged at ERROR level on purpose: staging runs LOG_LEVEL=error, so
-            // debug/info lines are dropped — this must show with only the
+            // debug/info lines are dropped, this must show with only the
             // TRANSACTPAY_DEBUG flag on, no LOG_LEVEL change needed. Plaintext
             // payload (so customer.mobile is visible) + a NON-secret key
             // fingerprint. api-key headers and the raw key are never logged.
@@ -299,7 +298,7 @@ class TransactPayService
             Log::error('[TransactPay diag] ← response', [
                 'endpoint' => $endpoint,
                 'status' => $response->status(),
-                'body' => $response->body(),   // raw gateway response — no secrets
+                'body' => $response->body(),   // raw gateway response, no secrets
             ]);
         }
 
@@ -390,7 +389,7 @@ class TransactPayService
     }
 
     /**
-     * Admin-set encrypted Setting wins over .env — the same 3-tier
+     * Admin-set encrypted Setting wins over .env, the same 3-tier
      * resolution (minus the constructor-arg test seam, which this class
      * doesn't have) already used by the SMS providers. `?:` (not `??`) is
      * deliberate: an empty-string decrypted secret must ALSO fall through

@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(Order::class, OrderPolicy::class);
 
-        // Brand the built-in ResetPassword notification as DeraAuth — no
+        // Brand the built-in ResetPassword notification as DeraAuth, no
         // provider/supplier names ever enter this flow, so there's nothing
         // to mask here, just tone. Token generation/expiry stays entirely
         // Laravel's (Password broker), only the mail's subject/body change.
@@ -50,7 +50,7 @@ class AppServiceProvider extends ServiceProvider
                 ->line('If you did not request a password reset, no further action is required.');
         });
 
-        // Sidebar count badges — computed once per dashboard render so every
+        // Sidebar count badges, computed once per dashboard render so every
         // page that extends the dashboard layout shows consistent counts
         // without each controller having to supply them.
         View::composer('components.layouts.dashboard', function ($view): void {

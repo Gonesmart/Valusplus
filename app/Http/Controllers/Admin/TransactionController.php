@@ -30,7 +30,7 @@ class TransactionController extends Controller
         return view('admin.transactions.index', [
             'transactions' => $transactions,
             'types' => TransactionType::cases(),
-            // KPI band — ledger row counts by type (single source).
+            // KPI band, ledger row counts by type (single source).
             'kpiTotalTx' => $this->metrics->transactionCount(),
             'kpiPurchases' => $this->metrics->transactionCountByType(TransactionType::Purchase),
             'kpiDeposits' => $this->metrics->transactionCountByType(TransactionType::Deposit),

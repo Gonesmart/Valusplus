@@ -23,16 +23,16 @@ class UpdateSettingsRequest extends FormRequest
             // submissions that predate this field don't start failing validation.
             'provider_max_price_buffer_percent' => ['nullable', 'numeric', 'min:0', 'max:200'],
             'site_name' => ['required', 'string', 'max:255'],
-            // Provider API keys — optional (blank = keep existing). Stored
+            // Provider API keys, optional (blank = keep existing). Stored
             // encrypted, never echoed back; see SettingController::update().
             'smspool_api_key' => ['nullable', 'string', 'max:255'],
             'getatext_api_key' => ['nullable', 'string', 'max:255'],
             'daisy_api_key' => ['nullable', 'string', 'max:255'],
             'hero_api_key' => ['nullable', 'string', 'max:255'],
-            // Payment gateway keys — same blank-keeps-existing rule as above.
+            // Payment gateway keys, same blank-keeps-existing rule as above.
             'transactpay_public_key' => ['nullable', 'string', 'max:255'],
             'transactpay_secret_key' => ['nullable', 'string', 'max:255'],
-            // Base64 <RSAKeyValue> XML blob (4096-bit modulus) — confirmed 1016
+            // Base64 <RSAKeyValue> XML blob (4096-bit modulus), confirmed 1016
             // chars for the real key, so max:255 would reject it; max:8000
             // leaves ~8x headroom.
             'transactpay_encryption_key' => ['nullable', 'string', 'max:8000'],

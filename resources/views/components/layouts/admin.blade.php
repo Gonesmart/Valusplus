@@ -6,10 +6,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title }} — Admin — {{ config('app.name') }}</title>
+    <title>{{ $title }}, Admin, {{ config('app.name') }}</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body data-zone="dashboard" class="min-h-screen bg-slate-50">
@@ -22,7 +25,7 @@
         <a href="{{ route('admin.dashboard') }}" class="brand-mark" style="color: var(--zone-primary);">
             <img src="{{ asset('images/logo.svg') }}" alt="Logo" class="h-8 w-auto">
         </a>
-        <span class="pill pill-rose">Admin</span>
+        <span class="pill pill-gold">Admin</span>
 
         <div class="ml-auto flex items-center gap-2 sm:gap-3">
             <a href="{{ route('dashboard') }}" class="btn-secondary">

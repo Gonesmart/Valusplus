@@ -13,21 +13,21 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * "Pay with crypto" — the NOWPayments deposit flow. Gated entirely off by
+ * "Pay with crypto", the NOWPayments deposit flow. Gated entirely off by
  * EnsureCryptoDepositsAreEnabled (config('services.nowpayments.
  * crypto_deposits_enabled')) until increment 4's IPN crediting path exists.
- * The gateway is never named to the customer anywhere in this flow — views,
+ * The gateway is never named to the customer anywhere in this flow, views,
  * titles, or error messages.
  */
 class CryptoDepositController extends Controller
 {
     /**
      * The shown-to-the-gateway retry message when NOWPayments can't be
-     * reached — never a stack trace, never a fallback figure. Shared
+     * reached, never a stack trace, never a fallback figure. Shared
      * between the GET (floor preview) and POST (submit) paths so the two
      * moments a RuntimeException can surface say the same thing.
      */
-    private const GATEWAY_UNAVAILABLE_MESSAGE = "We couldn't check the minimum for that coin just now — please try again in a moment.";
+    private const GATEWAY_UNAVAILABLE_MESSAGE = "We couldn't check the minimum for that coin just now, please try again in a moment.";
 
     public function __construct(private readonly DepositService $deposits) {}
 
@@ -45,7 +45,7 @@ class CryptoDepositController extends Controller
 
     /**
      * Step 1: pick a coin. Renders straight from config('services.
-     * nowpayments.offered_currencies') — no API call, so this page can never
+     * nowpayments.offered_currencies'), no API call, so this page can never
      * be slow or empty because of the flaky /v1/currencies endpoint.
      */
     public function pickCoin(): View
@@ -57,7 +57,7 @@ class CryptoDepositController extends Controller
 
     /**
      * Validated against the config keys themselves (Rule::in), not just a
-     * shape-checking regex — an unrecognized ticker never reaches step 2 or
+     * shape-checking regex, an unrecognized ticker never reaches step 2 or
      * the API, it redirects back with a validation error instead.
      */
     public function selectCoin(Request $request): RedirectResponse
@@ -71,8 +71,8 @@ class CryptoDepositController extends Controller
 
     /**
      * Step 2: amount entry. The floor shown is read live via
-     * DepositService::effectiveMinimumDepositUsd() — never re-derived from
-     * config or a direct minimumPaymentAmount() call — so the page always
+     * DepositService::effectiveMinimumDepositUsd(), never re-derived from
+     * config or a direct minimumPaymentAmount() call, so the page always
      * reflects the one definition of the floor. A RuntimeException here
      * (gateway unreachable) replaces the floor hint with a retry message;
      * the form still renders so re-submitting retries the lookup.
@@ -104,9 +104,9 @@ class CryptoDepositController extends Controller
      * DepositService::initiateCrypto() does its own floor resolution
      * (business-floor pre-check, then the live resolver), so this just
      * calls it and separates its two distinct failure modes:
-     * InvalidArgumentException (amount below the floor — its message
+     * InvalidArgumentException (amount below the floor, its message
      * already names the figure, shown verbatim) vs RuntimeException (the
-     * gateway couldn't be reached — a generic retry message, never the raw
+     * gateway couldn't be reached, a generic retry message, never the raw
      * exception). Either way the form does not proceed to step 3.
      */
     public function storeAmount(Request $request, string $currency): RedirectResponse
@@ -131,7 +131,7 @@ class CryptoDepositController extends Controller
     }
 
     /**
-     * Step 3: instructions. No status polling here — nothing credits this
+     * Step 3: instructions. No status polling here, nothing credits this
      * rail yet (increment 4's IPN path doesn't exist), so a poller would
      * spin forever against a permanently-pending deposit. The countdown is
      * a plain client-side tick against expiration_estimate_date, no fetch.

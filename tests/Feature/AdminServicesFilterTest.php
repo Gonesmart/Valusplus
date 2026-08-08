@@ -11,8 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Provider/country/status/search filters on the admin Services & Pricing index —
- * combinable, and needed at the Hero/Daisy sync's scale (~944 services, 16k+
+ * Provider/country/status/search filters on the admin Services & Pricing index, * combinable, and needed at the Hero/Daisy sync's scale (~944 services, 16k+
  * pricing rows) where curating without narrowing the list isn't viable.
  */
 class AdminServicesFilterTest extends TestCase
@@ -116,7 +115,7 @@ class AdminServicesFilterTest extends TestCase
             ->getContent();
 
         // withQueryString() on the paginator means pagination links carry the
-        // active filter forward — assert the filter param appears in a page link.
+        // active filter forward, assert the filter param appears in a page link.
         $this->assertStringContainsString('provider=hero', $html);
     }
 

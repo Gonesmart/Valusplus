@@ -8,7 +8,7 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 
 /**
- * Server-side SVG QR generation (bacon/bacon-qr-code — no imagick). Encodes
+ * Server-side SVG QR generation (bacon/bacon-qr-code, no imagick). Encodes
  * the plain address only, never a BIP-21/amount URI: the four USDT variants
  * (TRC-20/ERC-20/Polygon/TON) make a malformed or ambiguous payment URI a
  * real risk, and a bare address is unambiguous across all of them.

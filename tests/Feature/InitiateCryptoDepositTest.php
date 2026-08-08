@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * DepositService::initiateCrypto() — the NOWPayments rail. Unlike
+ * DepositService::initiateCrypto(), the NOWPayments rail. Unlike
  * initiate() (TransactPay/NGN), the upstream payment is created BEFORE any
  * Deposit row is written, so a failed createPayment() call must leave zero
  * rows behind rather than stranding an orphaned Pending one.
@@ -68,7 +68,7 @@ class InitiateCryptoDepositTest extends TestCase
 
     public function test_happy_path_writes_every_column_from_the_dto(): void
     {
-        // Live floor (12.76...) below the $15 business floor — the business
+        // Live floor (12.76...) below the $15 business floor, the business
         // floor governs, and $50 clears it either way.
         Http::fake($this->fakeMinAmountResponse('btc', 0.0004, 12.76145619) + $this->fakeCreatePaymentResponse());
 
@@ -89,7 +89,7 @@ class InitiateCryptoDepositTest extends TestCase
         $this->assertSame('3EZ2uTdVDAMFXTfc6uLDDKR6o8qKBZXVkj', $deposit->pay_address);
         $this->assertSame('0.17070286', (string) $deposit->pay_amount);
         // The datetime cast accepts NOWPayments' ISO-8601 string with no
-        // manual parsing and no error — but Eloquent's default datetime
+        // manual parsing and no error, but Eloquent's default datetime
         // format is whole-second precision, so the .742ms fraction does not
         // round-trip. Asserted to the second, not via exact/microsecond
         // equality, to reflect that real (and acceptable) behavior.
@@ -104,8 +104,7 @@ class InitiateCryptoDepositTest extends TestCase
     {
         // $14 is above what a live floor might turn out to be (e.g. 12.77)
         // but still below the $15 business floor. The business-floor
-        // pre-check refuses it before the live figure is ever looked up —
-        // no HTTP call is made at all.
+        // pre-check refuses it before the live figure is ever looked up, // no HTTP call is made at all.
         Http::fake();
 
         $user = User::factory()->create(['email_verified_at' => now(), 'balance' => 100]);

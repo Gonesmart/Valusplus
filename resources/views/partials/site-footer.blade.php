@@ -28,9 +28,9 @@
     <div>
       <h4 class="font-600 text-cream">Get the latest</h4>
       <p class="mt-4 text-sm text-cream/60">Updates on new services and prices.</p>
-      <form class="mt-3 flex min-w-0 gap-2" onsubmit="return false">
-        <input type="email" placeholder="Your email" class="min-w-0 flex-1 rounded-full bg-cream/10 border border-cream/15 px-4 py-2.5 text-sm text-cream placeholder-cream/40 focus:outline-none focus:ring-2 focus:ring-gold/40">
-        <button class="shrink-0 rounded-full bg-gold text-pine font-600 text-sm px-4 py-2.5 hover:bg-gold-bright transition-colors">Join</button>
+      <form class="mt-3 flex min-w-0 flex-col gap-2 sm:flex-row" onsubmit="return false">
+        <input type="email" placeholder="Your email" class="w-full min-w-0 rounded-full bg-cream/10 border border-cream/15 px-4 py-2.5 text-sm text-cream placeholder-cream/40 focus:outline-none focus:ring-2 focus:ring-gold/40 sm:flex-1">
+        <button class="shrink-0 rounded-full bg-gold text-pine font-600 text-sm px-5 py-2.5 hover:bg-gold-bright transition-colors sm:px-4">Join</button>
       </form>
     </div>
   </div>

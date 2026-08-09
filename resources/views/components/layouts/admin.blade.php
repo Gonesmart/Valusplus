@@ -13,38 +13,57 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body data-zone="dashboard" class="min-h-screen bg-slate-50">
-    <!-- Topbar -->
-    <header class="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-3 border-b border-slate-200 bg-white px-4 lg:px-6">
-        <button type="button" class="topbar-action lg:hidden" data-sidebar-open aria-label="Open menu">
-            <x-icon.menu />
-        </button>
+{{-- Admin shell: same bizthom layout as the customer dashboard (dark pine topbar
+     + sidebar, light rounded canvas). This is the ONLY zone where real provider
+     names may appear. --}}
+<body data-zone="dashboard" class="min-h-screen bg-pine text-slate-800">
+    <!-- Topbar (full-width, dark) -->
+    <header class="app-topbar fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-3 bg-pine px-4 lg:px-6">
+        <div class="flex items-center gap-2.5 lg:w-56 lg:shrink-0">
+            <button type="button" class="topbar-action lg:hidden" data-sidebar-open aria-label="Open menu">
+                <x-icon.menu />
+            </button>
+            <a href="{{ route('admin.dashboard') }}" class="flex items-center">
+                <x-brand-logo :dark="true" img-class="h-7 w-auto" />
+            </a>
+            <span class="rounded-full bg-gold px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-pine">Admin</span>
+        </div>
 
-        <a href="{{ route('admin.dashboard') }}" class="brand-mark flex items-center" style="color: var(--zone-primary);">
-            <x-brand-logo img-class="h-8 w-auto" />
-        </a>
-        <span class="pill pill-gold">Admin</span>
-
-        <div class="ml-auto flex items-center gap-2 sm:gap-3">
-            <!-- Notification bell -->
+        <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             @include('partials.notification-bell')
 
-            <a href="{{ route('dashboard') }}" class="btn-secondary">
-                <x-icon.grid class="h-4 w-4" />
-                <span class="hidden sm:inline">View site</span>
+            <a href="{{ route('dashboard') }}" class="hidden items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-sm font-medium text-white/80 transition hover:border-white/30 hover:text-white sm:inline-flex">
+                <x-icon.grid class="h-4 w-4" /> View site
             </a>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="topbar-action" aria-label="Log out"><x-icon.logout /></button>
-            </form>
+
+            <!-- User dropdown -->
+            <div class="relative" data-dropdown>
+                <button type="button" class="flex items-center gap-2 rounded-full py-1 pl-1 pr-1.5 transition hover:bg-white/10" data-dropdown-toggle>
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-sm font-semibold text-pine">
+                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                    </span>
+                    <x-icon.chevron-down class="hidden text-white/50 sm:block" />
+                </button>
+                <div class="dropdown-menu hidden" data-dropdown-panel>
+                    <div class="border-b border-slate-100 px-4 py-2.5">
+                        <p class="text-sm font-semibold text-slate-900">{{ $user->name }}</p>
+                        <p class="truncate text-xs text-slate-400">Administrator</p>
+                    </div>
+                    <a href="{{ route('dashboard') }}" class="dropdown-item"><x-icon.grid class="h-4 w-4 text-slate-400" /> View site</a>
+                    <a href="{{ route('account.password.edit') }}" class="dropdown-item"><x-icon.lock class="h-4 w-4 text-slate-400" /> Change password</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="dropdown-item w-full text-rose-600"><x-icon.logout class="h-4 w-4" /> Log out</button>
+                    </form>
+                </div>
+            </div>
         </div>
     </header>
 
     <!-- Sidebar -->
-    <aside class="fixed bottom-0 left-0 top-16 z-40 flex w-64 -translate-x-full flex-col px-3 py-4 transition-transform lg:translate-x-0"
-           style="background-color: var(--zone-primary);" data-sidebar>
-        <nav class="flex-1 space-y-1 overflow-y-auto">
-            <div class="sidebar-heading">Admin</div>
+    <aside class="fixed bottom-0 left-0 top-16 z-40 flex w-64 -translate-x-full flex-col bg-pine transition-transform lg:translate-x-0" data-sidebar>
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+            <div class="sidebar-heading">Insights</div>
             <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
                 <x-icon.grid /> <span>Overview</span>
             </a>
@@ -52,7 +71,7 @@
                 <x-icon.chart /> <span>Profit &amp; Loss</span>
             </a>
             <a href="{{ route('admin.analytics.index') }}" class="sidebar-link {{ request()->routeIs('admin.analytics.*') ? 'is-active' : '' }}">
-                <x-icon.grid /> <span>Analytics</span>
+                <x-icon.chart /> <span>Analytics</span>
             </a>
 
             <div class="sidebar-heading">Manage</div>
@@ -71,47 +90,51 @@
             <a href="{{ route('admin.transactions.index') }}" class="sidebar-link {{ request()->routeIs('admin.transactions.*') ? 'is-active' : '' }}">
                 <x-icon.calendar /> <span>Transactions</span>
             </a>
+
+            <div class="sidebar-heading">Configure</div>
             <a href="{{ route('admin.settings.edit') }}" class="sidebar-link {{ request()->routeIs('admin.settings.*') ? 'is-active' : '' }}">
                 <x-icon.cog /> <span>Settings</span>
             </a>
             <a href="{{ route('admin.announcement.edit') }}" class="sidebar-link {{ request()->routeIs('admin.announcement.*') ? 'is-active' : '' }}">
                 <x-icon.bell /> <span>Announcement</span>
             </a>
-
-            <div class="sidebar-heading">Account</div>
             <a href="{{ route('account.password.edit') }}" class="sidebar-link {{ request()->routeIs('account.password.*') ? 'is-active' : '' }}">
                 <x-icon.lock /> <span>Change Password</span>
             </a>
         </nav>
 
-        <div class="mt-2 flex items-center gap-3 border-t border-white/10 pt-4">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-sm font-semibold text-white">
+        <div class="mx-3 mb-4 flex items-center gap-3 rounded-[var(--radius-control)] bg-white/[0.06] px-3 py-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-semibold text-pine">
                 {{ strtoupper(substr($user->name, 0, 1)) }}
             </span>
             <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium text-white">{{ $user->name }}</p>
-                <p class="text-xs text-white/50">Administrator</p>
+                <p class="truncate text-sm font-semibold text-cream">{{ $user->name }}</p>
+                <p class="text-xs text-cream/50">Administrator</p>
             </div>
         </div>
     </aside>
 
-    <div class="fixed inset-0 z-30 hidden bg-slate-900/40 lg:hidden" data-sidebar-overlay></div>
+    <!-- Mobile overlay -->
+    <div class="fixed inset-0 z-30 hidden bg-pine/50 lg:hidden" data-sidebar-overlay></div>
 
+    <!-- Main light canvas -->
     <div class="pt-16 lg:pl-64">
-        <main class="px-4 py-6 lg:px-8">
-            @if (session('status'))
-                <div class="mb-6 rounded-[var(--radius-control)] bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                    {{ session('status') }}
-                </div>
-            @endif
-            @if (session('error'))
-                <div class="mb-6 rounded-[var(--radius-control)] bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-inset ring-rose-200">
-                    {{ session('error') }}
-                </div>
-            @endif
+        <div class="min-h-[calc(100vh-4rem)] bg-cream lg:rounded-tl-[1.75rem]">
+            <main class="px-4 py-6 lg:px-8 lg:py-8">
+                @if (session('status'))
+                    <div class="mb-6 flex items-start gap-2.5 rounded-[var(--radius-control)] bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                        <x-icon.check-circle class="mt-0.5 h-4 w-4 shrink-0" /> <span>{{ session('status') }}</span>
+                    </div>
+                @endif
+                @if (session('error'))
+                    <div class="mb-6 rounded-[var(--radius-control)] bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-inset ring-rose-200">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
-            {{ $slot }}
-        </main>
+                {{ $slot }}
+            </main>
+        </div>
     </div>
 </body>
 </html>

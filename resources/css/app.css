@@ -667,35 +667,33 @@
 }
 
 /*
- * Customer dashboard zone, DARK PINE sidebar (matches the Valusplus mockup,
- * site/dashboard.html). The shared .sidebar-* classes assume a dark surface,
- * so these zone-scoped rules only retint them to the cream/gold palette: cream
- * links, a gold-tinted active item with a gold icon, flat (no gradient/glow).
- * Admin (data-zone='dashboard') is not matched by these selectors.
+ * Dark-pine sidebar, shared by the customer dashboard (data-zone='app') AND the
+ * admin panel (data-zone='dashboard') so both read identically (bizthom-style:
+ * cream links, quiet icons, a clean neutral active pill, no gradient/glow).
  */
-[data-zone='app'] .sidebar-heading {
+:is([data-zone='app'], [data-zone='dashboard']) .sidebar-heading {
     color: rgba(241, 241, 240, 0.4); /* cream/40 */
 }
-[data-zone='app'] .sidebar-link {
+:is([data-zone='app'], [data-zone='dashboard']) .sidebar-link {
     color: rgba(241, 241, 240, 0.7); /* cream/70 */
 }
-[data-zone='app'] .sidebar-link svg {
+:is([data-zone='app'], [data-zone='dashboard']) .sidebar-link svg {
     color: rgba(241, 241, 240, 0.55); /* icons sit a touch quieter than the label */
 }
-[data-zone='app'] .sidebar-link:hover {
+:is([data-zone='app'], [data-zone='dashboard']) .sidebar-link:hover {
     background-color: rgba(241, 241, 240, 0.06);
     color: #f1f1f0; /* cream */
 }
-[data-zone='app'] .sidebar-link:hover svg {
+:is([data-zone='app'], [data-zone='dashboard']) .sidebar-link:hover svg {
     color: #f1f1f0;
 }
 /* Clean neutral active pill (bizthom-style). */
-[data-zone='app'] .sidebar-link.is-active,
-[data-zone='app'] .sidebar-link.is-active:hover {
+:is([data-zone='app'], [data-zone='dashboard']) .sidebar-link.is-active,
+:is([data-zone='app'], [data-zone='dashboard']) .sidebar-link.is-active:hover {
     background-color: rgba(241, 241, 240, 0.09);
     color: #f1f1f0;
 }
-[data-zone='app'] .sidebar-link.is-active svg {
+:is([data-zone='app'], [data-zone='dashboard']) .sidebar-link.is-active svg {
     color: #f1f1f0;
 }
 

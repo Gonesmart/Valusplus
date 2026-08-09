@@ -57,6 +57,7 @@ class SettingController extends Controller
                 ['label' => \App\Enums\Provider::GetAText->adminLabel(), 'url' => route('webhooks.getatext')],
                 ['label' => \App\Enums\Provider::Daisy->adminLabel(), 'url' => route('webhooks.daisy')],
                 ['label' => 'TransactPay', 'url' => route('webhooks.transactpay')],
+                ['label' => 'NOWPayments (IPN)', 'url' => route('webhooks.nowpayments')],
             ],
         ]);
     }

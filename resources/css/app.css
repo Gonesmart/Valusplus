@@ -382,15 +382,10 @@
         box-shadow: 0 6px 16px rgba(18, 47, 41, 0.22);
     }
 
-    /* Card with a thin gradient accent bar on top (Perry metric-card cue) */
+    /* Clean white card (the old gold top accent bar was removed per request). */
     .accent-card {
         @apply relative overflow-hidden rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-100;
         box-shadow: var(--shadow-card);
-    }
-    .accent-card::before {
-        content: '';
-        @apply absolute inset-x-0 top-0 h-1;
-        background-color: var(--zone-accent);
     }
 
     /* Section heading with an accent-tinted icon chip */

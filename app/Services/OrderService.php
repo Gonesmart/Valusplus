@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Enums\OrderStatus;
 use App\Enums\TransactionType;
+use App\Exceptions\NoProviderAvailableException;
+use App\Models\CanonicalService;
 use App\Models\Country;
 use App\Models\Order;
 use App\Models\Service;
@@ -25,6 +27,7 @@ class OrderService
     public function __construct(
         private readonly WalletService $wallet,
         private readonly ProviderManager $providers,
+        private readonly CanonicalCatalog $catalog,
     ) {}
 
     /**
@@ -52,16 +55,7 @@ class OrderService
         $cost = (float) $pricing->cost;
         $userPrice = (float) $pricing->user_price;
 
-        // Daisy/Hero surge-price and require a max_price ceiling on every rent call
-        // (CLAUDE.md guardrail). Injected centrally here, keyed off the config flag,
-        // not the provider class, so SMSPool/Get A Text's existing call shape is
-        // untouched. Buffer is admin-settable (provider_max_price_buffer_percent)
-        // since a hard ceiling equal to our synced cost would fail on any normal
-        // price drift, not just a real surge.
-        if (config("providers.{$service->provider}.requires_max_price") && ! isset($options['max_price'])) {
-            $buffer = (float) Setting::get('provider_max_price_buffer_percent', '25');
-            $options['max_price'] = round($cost * (1 + $buffer / 100), 4);
-        }
+        $options = $this->withMaxPrice($service->provider, $cost, $options);
 
         $debit = $this->wallet->debit(
             user: $user,
@@ -114,6 +108,138 @@ class OrderService
         $debit->reference()->associate($order)->save();
 
         return $order;
+    }
+
+    /**
+     * Unified-catalogue purchase: charge one price, fulfil from the cheapest
+     * IN-STOCK provider. This is the storefront's buy path.
+     *
+     * Protect-margin waterfall (the business rule the customer chose):
+     *  - The price CHARGED is the cheapest offer's user_price, markup on the
+     *    lowest cost, exactly what the storefront quoted. It never changes,
+     *    whichever provider ends up fulfilling.
+     *  - Eligible providers are only those whose cost still clears that charged
+     *    price (cost <= user_price, so profit is never negative). The cheapest
+     *    always qualifies; a pricier fallback only qualifies while it stays
+     *    profitable. A too-expensive provider is skipped, never sold at a loss.
+     *
+     * Money flow mirrors purchaseNumber() exactly, one debit, committed BEFORE
+     * any provider HTTP call, no DB lock held across a call. The ONE debit is
+     * tried against each eligible provider cheapest-first; the first to return
+     * a number wins and the Order records THAT provider and its own cost (so
+     * profit reflects who actually fulfilled). If every eligible provider fails
+     * or is out of stock, the single debit is refunded in full and
+     * NoProviderAvailableException is thrown, so the customer is always made
+     * whole and never left with a stranded debit.
+     */
+    public function purchaseCheapest(User $user, CanonicalService $canonical, string $iso, array $options = []): Order
+    {
+        $offers = $this->catalog->offersFor($canonical, $iso);
+
+        if ($offers->isEmpty()) {
+            throw new NoProviderAvailableException("No active provider offers {$canonical->name} for {$iso}.");
+        }
+
+        // The quoted/charged price: markup on the cheapest cost. Fixed for the
+        // whole waterfall, the customer is charged this no matter who fulfils.
+        $charged = $offers->first()->userPrice;
+
+        // Protect margin: only try providers whose cost still clears the
+        // charged price. cost <= charged keeps profit >= 0; the cheapest offer
+        // always satisfies it (charged = markup(cheapest cost) >= that cost).
+        // A tiny epsilon absorbs float noise at the exact break-even boundary.
+        $eligible = $offers->filter(fn ($offer) => $offer->cost <= $charged + 0.00001)->values();
+
+        // Debit ONCE, up front, and let it commit before any provider is called.
+        $debit = $this->wallet->debit(
+            user: $user,
+            amount: $charged,
+            type: TransactionType::Purchase,
+            description: "Number purchase: {$canonical->name} ({$iso})",
+        );
+
+        foreach ($eligible as $offer) {
+            $service = Service::find($offer->serviceId);
+            $country = Country::find($offer->countryId);
+
+            if (! $service || ! $country) {
+                continue;
+            }
+
+            try {
+                $purchased = $this->providers->driver($offer->provider)->purchaseNumber(
+                    $country->provider_country_code,
+                    $service->provider_service_code,
+                    $this->withMaxPrice($offer->provider, $offer->cost, $options),
+                );
+            } catch (Throwable $e) {
+                // Out of stock / provider error, fall through to the next
+                // eligible provider. Logged (real name), never surfaced.
+                report($e);
+                Log::warning('order.waterfall_attempt_failed', [
+                    'provider' => $offer->provider,
+                    'service_id' => $offer->serviceId,
+                    'country_id' => $offer->countryId,
+                    'message' => $e->getMessage(),
+                ]);
+
+                continue;
+            }
+
+            $order = Order::create([
+                'user_id' => $user->id,
+                'provider' => $offer->provider,
+                'provider_order_id' => $purchased->providerOrderId,
+                'service_id' => $service->id,
+                'country_id' => $country->id,
+                'phone_number' => $purchased->phoneNumber,
+                'cost' => $offer->cost,
+                // Charged stays the quoted price; profit is against the
+                // fulfilling provider's own cost (>= 0 by the eligibility rule).
+                'user_price' => $charged,
+                'profit' => round($charged - $offer->cost, 4),
+                'status' => OrderStatus::Pending,
+                'expires_at' => $purchased->expiresAt,
+            ]);
+
+            $debit->reference()->associate($order)->save();
+
+            return $order;
+        }
+
+        // Every eligible provider failed or was out of stock: reverse the one
+        // debit and signal unavailability. The debit's reference stays the
+        // Transaction (no Order was ever created), the same deliberate
+        // exception purchaseNumber() makes on a failed provider call.
+        $this->wallet->refund(
+            user: $user,
+            amount: $charged,
+            description: "Refund: no provider available for {$canonical->name} ({$iso}).",
+            reference: $debit,
+        );
+
+        throw new NoProviderAvailableException("All eligible providers failed for {$canonical->name} ({$iso}).");
+    }
+
+    /**
+     * Injects the max_price ceiling that surge-pricing providers (Daisy/Hero,
+     * config flag requires_max_price) demand on every rent call, keyed off the
+     * config flag, not the provider class, so SMSPool/Get A Text's call shape
+     * is untouched. Buffer is admin-settable (provider_max_price_buffer_percent)
+     * since a ceiling equal to our synced cost would fail on any normal price
+     * drift, not just a real surge. A caller-supplied max_price always wins.
+     *
+     * @param  array<string, mixed>  $options
+     * @return array<string, mixed>
+     */
+    private function withMaxPrice(string $provider, float $cost, array $options): array
+    {
+        if (config("providers.{$provider}.requires_max_price") && ! isset($options['max_price'])) {
+            $buffer = (float) Setting::get('provider_max_price_buffer_percent', '25');
+            $options['max_price'] = round($cost * (1 + $buffer / 100), 4);
+        }
+
+        return $options;
     }
 
     /**

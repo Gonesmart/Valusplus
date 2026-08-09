@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\InsufficientBalanceException;
+use App\Exceptions\NoProviderAvailableException;
 use App\Models\CanonicalService;
 use App\Models\Country;
-use App\Models\Service;
 use App\Services\CanonicalCatalog;
 use App\Services\OrderService;
 use App\Services\PricingCalculator;
@@ -72,23 +72,16 @@ class StorefrontController extends Controller
 
         $canonical = CanonicalService::findOrFail($validated['canonical_service_id']);
 
-        // Resolve the provider SERVER-SIDE at buy time, never trust a
-        // client-supplied provider/service id. cheapestOffer re-reads the live
-        // catalogue, so a price/availability change since page render is
-        // reflected here.
-        $offer = $this->catalog->cheapestOffer($canonical, $validated['country']);
-
-        if (! $offer) {
-            return back()->with('error', 'That service is temporarily unavailable for the selected country. Please try another.');
-        }
-
-        $service = Service::findOrFail($offer->serviceId);
-        $country = Country::findOrFail($offer->countryId);
-
+        // The provider is chosen SERVER-SIDE at buy time (never a client-supplied
+        // id): purchaseCheapest re-reads the live catalogue and waterfalls
+        // cheapest-first through every provider still within the margin,
+        // refunding itself if they all fail.
         try {
-            $order = $this->orders->purchaseNumber($request->user(), $service, $country);
+            $order = $this->orders->purchaseCheapest($request->user(), $canonical, $validated['country']);
         } catch (InsufficientBalanceException) {
             return back()->with('error', 'Insufficient wallet balance, please fund your wallet first.');
+        } catch (NoProviderAvailableException) {
+            return back()->with('error', 'This service is temporarily unavailable for the selected country. If your wallet was charged, it has already been refunded automatically. Please try another.');
         } catch (Throwable $e) {
             // The raw provider message (which names the real supplier) is only
             // logged. The customer sees a generic, non-revealing message.

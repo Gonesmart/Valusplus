@@ -267,9 +267,9 @@
                 </p>
                 <dl class="mt-4 space-y-3">
                     @foreach ($webhookUrls as $hook)
-                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-control)] border border-slate-100 px-4 py-3">
+                        <div class="rounded-[var(--radius-control)] border border-slate-100 px-4 py-3 sm:flex sm:items-center sm:justify-between sm:gap-3">
                             <dt class="text-sm font-medium text-slate-700">{{ $hook['label'] }}</dt>
-                            <dd class="min-w-0">
+                            <dd class="mt-1.5 min-w-0 sm:mt-0 sm:max-w-[70%]">
                                 <x-copyable :value="$hook['url']" text-class="font-mono text-xs text-slate-600" label="Copy webhook URL" />
                             </dd>
                         </div>

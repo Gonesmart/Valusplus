@@ -52,34 +52,34 @@
   <!-- HERO -->
   <section class="pt-6">
     <div class="relative overflow-hidden rounded-[1.75rem] bg-pine grain-dark text-cream card-soft">
-      <div class="relative z-10 grid lg:grid-cols-[1.1fr_.9fr] gap-8 p-7 sm:p-10 lg:p-12 items-center">
+      <div class="relative z-10 grid lg:grid-cols-[1.1fr_.9fr] gap-5 sm:gap-8 p-5 sm:p-10 lg:p-12 items-center">
         <div>
-          <span class="inline-flex items-center gap-2 rounded-full bg-cream/10 border border-cream/15 px-3 py-1 text-xs text-cream/80">
-            <span class="h-1.5 w-1.5 rounded-full bg-gold blip"></span> Instant numbers · 100+ services · Naira wallet
+          <span class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-cream/10 border border-cream/15 px-2.5 py-1 text-[10.5px] sm:text-xs text-cream/80">
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-gold blip"></span> Instant numbers · 100+ services · Naira wallet
           </span>
-          <h1 class="mt-5 font-800 leading-[1.03] tracking-tight text-[2.5rem] sm:text-5xl lg:text-[3.4rem]">
+          <h1 class="mt-4 sm:mt-5 font-800 leading-[1.05] tracking-tight text-[1.9rem] sm:text-5xl lg:text-[3.4rem]">
             Verification codes,<br><span class="text-gold">delivered in seconds.</span>
           </h1>
-          <p class="mt-5 max-w-md text-cream/70 leading-relaxed">
+          <p class="mt-3 sm:mt-5 max-w-md text-sm sm:text-base text-cream/70 leading-relaxed">
             Rent a temporary phone number, receive the SMS code live in your dashboard, and keep your own number private. No code before it expires? You're refunded automatically.
           </p>
-          <div class="mt-7 flex flex-wrap items-center gap-3">
+          <div class="mt-5 sm:mt-7 flex flex-wrap items-center gap-3">
             <a href="{{ route('register') }}" class="inline-flex items-center gap-2 rounded-full bg-gold hover:bg-gold-bright text-pine font-600 pl-5 pr-1.5 py-1.5 transition-colors">
               Get a number
               <span class="grid place-items-center h-8 w-8 rounded-full bg-pine text-gold"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10h9M10 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </a>
             <a href="#how" class="inline-flex items-center gap-2 rounded-full border border-cream/20 bg-cream/5 px-5 py-3 text-cream/90 font-500 hover:bg-cream/10 transition-colors">See how it works</a>
           </div>
-          <dl class="mt-9 grid grid-cols-3 gap-5 max-w-md border-t border-cream/10 pt-6">
-            <div><dt class="font-700 text-2xl">10s</dt><dd class="text-xs text-cream/55 mt-0.5">avg. delivery</dd></div>
-            <div><dt class="font-700 text-2xl">100%</dt><dd class="text-xs text-cream/55 mt-0.5">auto-refund</dd></div>
-            <div><dt class="font-700 text-2xl">3,000+</dt><dd class="text-xs text-cream/55 mt-0.5">services</dd></div>
+          <dl class="mt-6 sm:mt-9 grid grid-cols-3 gap-5 max-w-md border-t border-cream/10 pt-5 sm:pt-6">
+            <div><dt class="font-700 text-xl sm:text-2xl">10s</dt><dd class="text-xs text-cream/55 mt-0.5">avg. delivery</dd></div>
+            <div><dt class="font-700 text-xl sm:text-2xl">100%</dt><dd class="text-xs text-cream/55 mt-0.5">auto-refund</dd></div>
+            <div><dt class="font-700 text-xl sm:text-2xl">3,000+</dt><dd class="text-xs text-cream/55 mt-0.5">services</dd></div>
           </dl>
         </div>
 
-        <!-- live ticket -->
-        <div class="relative">
-          <div class="rounded-2xl bg-cream text-pine p-5 card-soft">
+        <!-- live ticket (desktop visual; hidden on phone/tablet to keep the hero short) -->
+        <div class="relative hidden lg:block">
+          <div class="rounded-2xl bg-cream text-pine p-4 sm:p-5 card-soft">
             <div class="flex items-center justify-between">
               <span class="inline-flex items-center gap-1.5 text-xs text-muted"><span class="h-2 w-2 rounded-full bg-emerald-500 blip"></span> Live rental</span>
               <span class="font-mono text-[11px] text-muted">#SS-90241</span>
@@ -99,9 +99,9 @@
             </div>
             <div class="mt-3 rounded-xl bg-pine text-cream p-4 drop">
               <div class="flex items-center justify-between"><span class="text-xs text-cream/60">Code received</span><span class="text-[11px] text-gold font-600">just now</span></div>
-              <div class="mt-1.5 font-mono font-700 text-3xl tracking-[0.3em]">492306</div>
+              <div class="mt-1.5 font-mono font-700 text-2xl sm:text-3xl tracking-[0.3em]">492306</div>
             </div>
-            <div class="mt-3 flex items-center gap-3">
+            <div class="mt-3 hidden sm:flex items-center gap-3">
               <svg class="h-9 w-9 -rotate-90" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(18,47,41,.12)" stroke-width="3"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="#a38857" stroke-width="3" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="26"/></svg>
               <div class="text-xs text-muted leading-tight"><span class="text-pine font-mono tabnum">13:42</span> left on this number<br>Auto-refunds if no code arrives.</div>
             </div>

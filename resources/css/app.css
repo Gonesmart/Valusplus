@@ -278,10 +278,10 @@
 
     /* Copy-to-clipboard affordance */
     .copyable {
-        @apply inline-flex items-center gap-2;
+        @apply inline-flex min-w-0 max-w-full items-center gap-2;
     }
     .copyable-text {
-        @apply cursor-pointer bg-transparent text-left transition hover:opacity-70;
+        @apply min-w-0 cursor-pointer truncate bg-transparent text-left transition hover:opacity-70;
     }
     .copy-btn {
         /* 36px min tap target for mobile */
@@ -654,4 +654,21 @@
 /* Gold primary CTA on the public landing ("Get started free") needs dark text. */
 [data-zone='public'] .btn-accent {
     color: #122f29;
+}
+
+/*
+ * Mobile: the topbar dropdowns (notifications, user menu) anchor to a button
+ * that sits mid-bar, so `absolute right-0` pushes the panel off the left edge
+ * on a phone. Pin them to the viewport's top-right instead, nearly full-width.
+ * Unlayered so it wins over the `w-56`/`w-72` utility widths.
+ */
+@media (max-width: 640px) {
+    .dropdown-menu {
+        position: fixed;
+        top: 3.75rem;
+        right: 0.5rem;
+        left: auto;
+        width: calc(100vw - 1rem);
+        max-width: 20rem;
+    }
 }

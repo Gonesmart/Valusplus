@@ -24,9 +24,9 @@
             <x-icon.menu />
         </button>
 
-        <h1 class="text-lg font-bold text-pine">{{ $title }}</h1>
+        <h1 class="min-w-0 flex-1 truncate text-base font-bold text-pine sm:flex-none sm:text-lg">{{ $title }}</h1>
 
-        <div class="ml-auto flex items-center gap-2 sm:gap-3">
+        <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <!-- Notification bell -->
             <div class="relative" data-dropdown>
                 <button type="button" class="topbar-action" data-dropdown-toggle aria-label="Notifications">
@@ -39,8 +39,8 @@
                 </div>
             </div>
 
-            <span class="balance-pill">
-                <x-icon.wallet class="h-4 w-4" />
+            <span class="balance-pill px-2.5 text-xs sm:px-3 sm:text-sm">
+                <span class="hidden sm:inline-flex"><x-icon.wallet class="h-4 w-4" /></span>
                 {{ \App\Support\Money::ngnFromUsd((float) $user->balance) }}
             </span>
 

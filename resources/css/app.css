@@ -689,12 +689,11 @@
 [data-zone='app'] .sidebar-link:hover svg {
     color: #f1f1f0;
 }
-/* Clean neutral active pill (bizthom-style), with a slim gold rail for brand. */
+/* Clean neutral active pill (bizthom-style). */
 [data-zone='app'] .sidebar-link.is-active,
 [data-zone='app'] .sidebar-link.is-active:hover {
     background-color: rgba(241, 241, 240, 0.09);
     color: #f1f1f0;
-    box-shadow: inset 2px 0 0 0 #a38857;
 }
 [data-zone='app'] .sidebar-link.is-active svg {
     color: #f1f1f0;

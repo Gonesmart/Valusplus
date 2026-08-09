@@ -90,11 +90,11 @@ return [
         'minimum_deposit_usd' => env('NOWPAYMENTS_MINIMUM_DEPOSIT_USD', 15),
 
         // Gates the entire crypto-deposit FLOW (wallet/crypto/*), not the
-        // gateway itself. Off by default: the flow creates real NOWPayments
-        // deposit addresses, but nothing credits until the increment-4 IPN
-        // path exists, so a customer sending funds right now would have them
-        // land unattributed with no automated recovery. Every route in the
-        // flow 404s while this is false, see EnsureCryptoDepositsAreEnabled.
+        // gateway itself. Off by default so the rail stays unreachable until
+        // the NOWPayments webhook + IPN secret are registered in the
+        // dashboard; crediting itself is wired (IPN -> creditCrypto, with the
+        // admin manual Verify as recovery). Every route in the flow 404s
+        // while this is false, see EnsureCryptoDepositsAreEnabled.
         'crypto_deposits_enabled' => env('NOWPAYMENTS_CRYPTO_DEPOSITS_ENABLED', false),
 
         // The coins toggled ON in the NOWPayments dashboard as of 30 July 2026.

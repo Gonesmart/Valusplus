@@ -13,10 +13,12 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * "Pay with crypto", the NOWPayments deposit flow. Gated entirely off by
+ * "Pay with crypto", the NOWPayments deposit flow. Gated by
  * EnsureCryptoDepositsAreEnabled (config('services.nowpayments.
- * crypto_deposits_enabled')) until increment 4's IPN crediting path exists.
- * The gateway is never named to the customer anywhere in this flow, views,
+ * crypto_deposits_enabled')) so the rail can be switched off per
+ * environment. Crediting happens out-of-band via the IPN webhook
+ * (NowPaymentsWebhookController -> DepositService::creditCrypto). The
+ * gateway is never named to the customer anywhere in this flow, views,
  * titles, or error messages.
  */
 class CryptoDepositController extends Controller
@@ -131,10 +133,11 @@ class CryptoDepositController extends Controller
     }
 
     /**
-     * Step 3: instructions. No status polling here, nothing credits this
-     * rail yet (increment 4's IPN path doesn't exist), so a poller would
-     * spin forever against a permanently-pending deposit. The countdown is
-     * a plain client-side tick against expiration_estimate_date, no fetch.
+     * Step 3: instructions. Crediting happens out-of-band via the IPN
+     * webhook once the customer sends funds, so this page does not poll: the
+     * credit lands in the wallet and history whether or not this page is
+     * still open. The countdown is a plain client-side tick against
+     * expiration_estimate_date, no fetch.
      */
     public function pay(Request $request, Deposit $deposit): View
     {

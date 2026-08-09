@@ -43,14 +43,20 @@ class DepositController extends Controller
 
     /**
      * Manual verify/approve. Runs the SAME idempotent server-side verify the
-     * webhook uses, it re-checks with TransactPay and only credits if the
-     * payment genuinely succeeded. It never marks a deposit paid on the
-     * admin's say-so alone.
+     * webhook uses, and credits ONLY if the gateway genuinely confirms the
+     * payment, never on the admin's say-so alone. Routes by rail: crypto
+     * (NOWPayments) deposits re-verify via creditCrypto() by
+     * provider_payment_id (that rail's own trust anchor, getPaymentStatus()),
+     * every other deposit via confirm() (TransactPay's verifyOrder()). This
+     * is the ONLY recovery path if a crypto IPN is ever missed, so it must
+     * not assume the TransactPay rail.
      */
     public function verify(Deposit $deposit, DepositService $deposits): RedirectResponse
     {
         try {
-            $result = $deposits->confirm($deposit->gateway_reference);
+            $result = $deposit->gateway === 'nowpayments'
+                ? $deposits->creditCrypto((string) $deposit->provider_payment_id)
+                : $deposits->confirm($deposit->gateway_reference);
         } catch (Throwable $e) {
             report($e);
 

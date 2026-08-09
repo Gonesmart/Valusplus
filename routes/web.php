@@ -22,8 +22,10 @@ Route::get('/', function () {
 // Authenticity is enforced by re-verifying every event against TransactPay.
 Route::post('/webhooks/transactpay', TransactPayWebhookController::class)->name('webhooks.transactpay');
 
-// NOWPayments IPN, deliberately inert pending increment 4 (see the
-// controller's docblock). Never credits; logs only.
+// NOWPayments IPN. Same trust model as the provider webhooks: the signature
+// is verified, then the payment is re-verified server-side
+// (DepositService::creditCrypto -> getPaymentStatus) before any wallet is
+// credited. The payload's own status/amount are never trusted.
 Route::post('/webhooks/nowpayments', NowPaymentsWebhookController::class)->name('webhooks.nowpayments');
 
 // Provider status webhooks, same trust model: logged + re-verified server-side
@@ -64,9 +66,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/wallet/transfer/{deposit}/status', [WalletController::class, 'transferStatus'])->name('wallet.transfer.status');
     Route::get('/wallet/callback', [WalletController::class, 'callback'])->name('wallet.callback');
 
-    // "Pay with crypto", never the gateway name to the customer. Gated
-    // entirely off by EnsureCryptoDepositsAreEnabled until increment 4's IPN
-    // crediting path exists (see that middleware's docblock).
+    // "Pay with crypto", never the gateway name to the customer. Gated by
+    // EnsureCryptoDepositsAreEnabled (config('services.nowpayments.
+    // crypto_deposits_enabled')) so it can be switched off per environment.
     Route::middleware('crypto-deposits-enabled')->prefix('wallet/crypto')->name('wallet.crypto.')->group(function () {
         Route::get('/', [CryptoDepositController::class, 'pickCoin'])->name('coin');
         Route::post('/', [CryptoDepositController::class, 'selectCoin'])->name('coin.select');

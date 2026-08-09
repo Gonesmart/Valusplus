@@ -8,10 +8,12 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Gate for the entire crypto-deposit flow (wallet/crypto/*). The flow
- * creates real NOWPayments deposit addresses, but nothing credits until the
- * increment-4 IPN path exists, a customer sending funds now would have
- * them land unattributed with no automated recovery. Every route behind
- * this middleware 404s while config('services.nowpayments.
+ * creates real NOWPayments deposit addresses and credits via the IPN path
+ * (NowPaymentsWebhookController -> DepositService::creditCrypto), with the
+ * admin manual Verify as the recovery path if an IPN is ever missed. This
+ * gate stays so the whole rail can be switched off per environment (e.g.
+ * before the NOWPayments webhook + IPN secret are registered). Every route
+ * behind this middleware 404s while config('services.nowpayments.
  * crypto_deposits_enabled') is false, so the flow is unreachable rather
  * than reachable-but-broken.
  */

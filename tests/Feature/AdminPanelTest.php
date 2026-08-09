@@ -128,6 +128,77 @@ class AdminPanelTest extends TestCase
         $this->assertSame('0.0000', (string) $customer->fresh()->balance);
     }
 
+    /**
+     * The recovery path if a crypto IPN is ever missed: admin Verify on a
+     * NOWPayments deposit must route through creditCrypto() (re-verify by
+     * provider_payment_id against the crypto rail), NOT confirm() (TransactPay).
+     * preventStrayRequests() proves it never touches the TransactPay verify
+     * endpoint, only the NOWPayments payment-status one.
+     */
+    public function test_admin_verify_credits_a_crypto_deposit_via_the_crypto_rail(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.nowpayments.io/v1/payment/np-987' => Http::response([
+                'payment_id' => 'np-987',
+                'payment_status' => 'finished',
+                'price_amount' => 20,
+            ], 200),
+        ]);
+
+        $customer = $this->customer();
+        $customer->forceFill(['balance' => 0])->save();
+        $deposit = $customer->deposits()->create([
+            'gateway' => 'nowpayments',
+            'gateway_reference' => 'REF-CRYPTOVERIFY',
+            'amount_usd' => 20, 'amount_ngn' => null, 'net_amount_ngn' => null,
+            'rate_applied' => null, 'fee_ngn' => 0,
+            'method' => DepositMethod::Crypto, 'status' => DepositStatus::Pending,
+            'provider_payment_id' => 'np-987', 'pay_currency' => 'btc',
+            'pay_address' => 'addr', 'pay_amount' => 0.0004,
+        ]);
+
+        $this->actingAs($this->admin())->post(route('admin.deposits.verify', $deposit))->assertRedirect();
+
+        $this->assertSame(DepositStatus::Completed, $deposit->fresh()->status);
+        $this->assertSame('20.0000', (string) $customer->fresh()->balance);
+        $this->assertSame(1, $customer->transactions()->where('type', TransactionType::Deposit)->count());
+    }
+
+    /**
+     * Crypto verify must still refuse to credit when the gateway has not
+     * confirmed the payment (waiting), same trust anchor, just not finished.
+     */
+    public function test_admin_verify_does_not_credit_an_unconfirmed_crypto_deposit(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.nowpayments.io/v1/payment/np-654' => Http::response([
+                'payment_id' => 'np-654',
+                'payment_status' => 'waiting',
+                'price_amount' => 20,
+            ], 200),
+        ]);
+
+        $customer = $this->customer();
+        $customer->forceFill(['balance' => 0])->save();
+        $deposit = $customer->deposits()->create([
+            'gateway' => 'nowpayments',
+            'gateway_reference' => 'REF-CRYPTOWAIT',
+            'amount_usd' => 20, 'amount_ngn' => null, 'net_amount_ngn' => null,
+            'rate_applied' => null, 'fee_ngn' => 0,
+            'method' => DepositMethod::Crypto, 'status' => DepositStatus::Pending,
+            'provider_payment_id' => 'np-654', 'pay_currency' => 'btc',
+            'pay_address' => 'addr', 'pay_amount' => 0.0004,
+        ]);
+
+        $this->actingAs($this->admin())->post(route('admin.deposits.verify', $deposit))->assertRedirect();
+
+        $this->assertSame(DepositStatus::Pending, $deposit->fresh()->status);
+        $this->assertSame('0.0000', (string) $customer->fresh()->balance);
+        $this->assertSame(0, $customer->transactions()->count());
+    }
+
     public function test_admin_deposits_list_shows_usd_for_a_null_ngn_deposit_and_ngn_unchanged_for_a_normal_one(): void
     {
         $customer = $this->customer();

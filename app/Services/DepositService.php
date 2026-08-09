@@ -160,8 +160,9 @@ class DepositService
      * Nothing is credited by this method. WalletService is never touched
      * here, crediting only happens via creditCrypto(), which re-verifies
      * server-side (NowPaymentsService::getPaymentStatus()) before crediting
-     * anything. creditCrypto() is not yet wired to any caller (no webhook,
-     * no poller), that wiring is a later increment.
+     * anything. creditCrypto() is driven by the NOWPayments IPN webhook
+     * (NowPaymentsWebhookController), with the admin manual Verify as the
+     * recovery path if an IPN is ever missed.
      */
     public function initiateCrypto(User $user, float $amountUsd, string $payCurrency): Deposit
     {

@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Service;
 use App\Policies\OrderPolicy;
 use App\Services\ProviderManager;
+use App\Support\Notifications;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Gate;
@@ -36,15 +37,16 @@ class AppServiceProvider extends ServiceProvider
         // to mask here, just tone. Token generation/expiry stays entirely
         // Laravel's (Password broker), only the mail's subject/body change.
         ResetPassword::toMailUsing(function (object $notifiable, string $token): MailMessage {
+            $app = config('app.name');
             $url = route('password.reset', [
                 'token' => $token,
                 'email' => $notifiable->getEmailForPasswordReset(),
             ]);
 
             return (new MailMessage)
-                ->subject('Reset your DeraAuth password')
+                ->subject('Reset your '.$app.' password')
                 ->greeting('Hello!')
-                ->line('You are receiving this email because we received a password reset request for your DeraAuth account.')
+                ->line('You are receiving this email because we received a password reset request for your '.$app.' account.')
                 ->action('Reset Password', $url)
                 ->line('This password reset link will expire in '.config('auth.passwords.users.expire').' minutes.')
                 ->line('If you did not request a password reset, no further action is required.');
@@ -62,6 +64,15 @@ class AppServiceProvider extends ServiceProvider
                 'transactions' => $user->transactions()->count(),
                 'services' => Service::where('is_active', true)->count(),
             ] : ['purchases' => 0, 'deposits' => 0, 'transactions' => 0, 'services' => 0]);
+        });
+
+        // Topbar notification feed, shared with both the customer dashboard and
+        // the admin shells. Derived live from account data (see Notifications).
+        View::composer(['components.layouts.dashboard', 'components.layouts.admin'], function ($view): void {
+            $user = auth()->user();
+            $feed = $user ? Notifications::for($user) : ['items' => [], 'count' => 0];
+
+            $view->with('bellItems', $feed['items'])->with('bellCount', $feed['count']);
         });
     }
 }

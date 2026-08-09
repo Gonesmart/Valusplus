@@ -30,6 +30,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'notifications_read_at' => 'datetime',
             'password' => 'hashed',
             'balance' => 'decimal:4',
             'role' => UserRole::class,

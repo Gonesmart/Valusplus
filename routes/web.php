@@ -37,6 +37,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/account/password', [\App\Http\Controllers\Settings\PasswordController::class, 'edit'])->name('account.password.edit');
     Route::put('/account/password', [\App\Http\Controllers\Settings\PasswordController::class, 'update'])->name('account.password.update');
 
+    // Clear the notification badge ("mark all as read").
+    Route::post('/account/notifications/read', [\App\Http\Controllers\Settings\NotificationController::class, 'markRead'])->name('account.notifications.read');
+
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/recent-orders', [DashboardController::class, 'recentOrders'])->name('dashboard.recent-orders');
     Route::get('/dashboard/countries/{country}/services', [DashboardController::class, 'servicesForCountry'])->name('dashboard.country-services');

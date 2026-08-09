@@ -28,16 +28,7 @@
 
         <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <!-- Notification bell -->
-            <div class="relative" data-dropdown>
-                <button type="button" class="topbar-action" data-dropdown-toggle aria-label="Notifications">
-                    <x-icon.bell />
-                    <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
-                </button>
-                <div class="dropdown-menu hidden w-72" data-dropdown-panel>
-                    <div class="border-b border-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-900">Notifications</div>
-                    <div class="px-4 py-8 text-center text-sm text-slate-400">You're all caught up.</div>
-                </div>
-            </div>
+            @include('partials.notification-bell')
 
             <span class="balance-pill px-2.5 text-xs sm:px-3 sm:text-sm">
                 <span class="hidden sm:inline-flex"><x-icon.wallet class="h-4 w-4" /></span>

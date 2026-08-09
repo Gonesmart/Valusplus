@@ -28,6 +28,9 @@
         <span class="pill pill-gold">Admin</span>
 
         <div class="ml-auto flex items-center gap-2 sm:gap-3">
+            <!-- Notification bell -->
+            @include('partials.notification-bell')
+
             <a href="{{ route('dashboard') }}" class="btn-secondary">
                 <x-icon.grid class="h-4 w-4" />
                 <span class="hidden sm:inline">View site</span>

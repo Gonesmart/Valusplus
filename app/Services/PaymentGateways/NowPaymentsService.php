@@ -6,6 +6,7 @@ use App\DataTransferObjects\NowPaymentsMinimumAmount;
 use App\DataTransferObjects\NowPaymentsPayment;
 use App\DataTransferObjects\NowPaymentsPaymentStatus;
 use App\Models\Setting;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -64,6 +65,20 @@ class NowPaymentsService
         $this->baseUrl = rtrim($baseUrl ?? (string) config('services.nowpayments.base_url'), '/');
         // Plain config, not a secret, no Setting::getSecret() tier here.
         $this->settlementCurrency = $settlementCurrency ?? (string) config('services.nowpayments.settlement_currency');
+    }
+
+    /**
+     * A NOWPayments API request carrying the auth header, pinned to IPv4.
+     * NOWPayments' API IP-whitelist only accepts IPv4 addresses, but this
+     * shared host otherwise egresses over IPv6, which the whitelist rejects
+     * (403 ENDPOINT_NOT_ALLOWED). Forcing IPv4 makes every call leave from the
+     * server's stable IPv4, the address registered in the NOWPayments
+     * dashboard, so a whitelisted key authenticates deterministically.
+     */
+    private function apiRequest(): PendingRequest
+    {
+        return Http::withHeaders(['x-api-key' => $this->apiKey])
+            ->withOptions(['force_ip_resolve' => 'v4']);
     }
 
     /**
@@ -144,7 +159,7 @@ class NowPaymentsService
             return false;
         }
 
-        $response = Http::withHeaders(['x-api-key' => $this->apiKey])
+        $response = $this->apiRequest()
             ->get($this->baseUrl.'/v1/balance');
 
         if (in_array($response->status(), [401, 403], true)) {
@@ -190,7 +205,7 @@ class NowPaymentsService
         string $orderId,
         string $ipnCallbackUrl,
     ): NowPaymentsPayment {
-        $response = Http::withHeaders(['x-api-key' => $this->apiKey])
+        $response = $this->apiRequest()
             ->timeout(30)
             ->post($this->baseUrl.'/v1/payment', [
                 'price_amount' => $priceAmountUsd,
@@ -285,7 +300,7 @@ class NowPaymentsService
      */
     public function getPaymentStatus(string $paymentId): NowPaymentsPaymentStatus
     {
-        $response = Http::withHeaders(['x-api-key' => $this->apiKey])
+        $response = $this->apiRequest()
             ->timeout(30)
             ->get($this->baseUrl.'/v1/payment/'.$paymentId);
 
@@ -395,7 +410,7 @@ class NowPaymentsService
     {
         $currencyTo = $this->settlementCurrency;
 
-        $response = Http::withHeaders(['x-api-key' => $this->apiKey])
+        $response = $this->apiRequest()
             ->timeout(15)
             // throw: false, a non-2xx after retries exhausted must return
             // control to the guard below (for logging + our own exception
@@ -517,7 +532,7 @@ class NowPaymentsService
      */
     public function availableCurrencies(): array
     {
-        $response = Http::withHeaders(['x-api-key' => $this->apiKey])
+        $response = $this->apiRequest()
             ->timeout(15)
             ->retry(2, 200, throw: false)
             ->get($this->baseUrl.'/v1/currencies');

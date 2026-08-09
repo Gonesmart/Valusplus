@@ -5,12 +5,12 @@
             <p class="text-sm text-slate-500">Pick a country and service, we automatically use the best available option. One price, no guesswork.</p>
         </div>
 
-        {{-- Country + service filter. GET so the selection is shareable/bookmarkable
-             and survives a Buy error redirect. --}}
-        <form method="GET" action="{{ route('dashboard') }}" class="mb-6 flex flex-wrap items-end gap-3">
-            <label class="block">
-                <span class="field-label">Country</span>
-                <select name="country" class="field-select sm:w-56" onchange="this.form.submit()">
+        {{-- Country + service toolbar. GET so the selection is shareable and
+             survives a Buy error redirect. --}}
+        <form method="GET" action="{{ route('dashboard') }}" class="mb-6 flex flex-col gap-3 rounded-[var(--radius-card)] bg-white p-3 ring-1 ring-slate-200/60 sm:flex-row sm:items-center" style="box-shadow: var(--shadow-card);">
+            <label class="relative sm:w-56">
+                <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><x-icon.globe class="h-4 w-4" /></span>
+                <select name="country" class="field-select w-full pl-10" onchange="this.form.submit()">
                     @forelse ($countries as $c)
                         <option value="{{ $c }}" @selected($selectedCountry === $c)>{{ $c }}</option>
                     @empty
@@ -18,37 +18,41 @@
                     @endforelse
                 </select>
             </label>
-            <label class="block flex-1">
-                <span class="field-label">Search service</span>
-                <input type="text" name="q" value="{{ $search }}" placeholder="WhatsApp, Telegram, Google…" class="field-input w-full">
+            <label class="relative flex-1">
+                <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><x-icon.search class="h-4 w-4" /></span>
+                <input type="text" name="q" value="{{ $search }}" placeholder="Search WhatsApp, Telegram, Google…" class="field-input w-full pl-10">
             </label>
-            <button type="submit" class="btn-primary">Search</button>
+            <button type="submit" class="btn-primary sm:shrink-0">Search</button>
         </form>
 
         @if ($items->isEmpty())
-            <div class="rounded-[var(--radius-control)] border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-                <p class="text-sm font-medium text-slate-600">No services available here yet</p>
+            <div class="card flex flex-col items-center justify-center py-16 text-center">
+                <span class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400"><x-icon.search class="h-5 w-5" /></span>
+                <p class="text-sm font-semibold text-slate-700">No services available here yet</p>
                 <p class="mt-1 text-xs text-slate-400">Try another country, or check back soon.</p>
             </div>
         @else
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($items as $item)
-                    <div class="flex items-center justify-between gap-3 rounded-[var(--radius-control)] border border-slate-200 bg-white px-4 py-3.5 transition hover:border-slate-300 hover:shadow-sm">
-                        <div class="min-w-0">
+                    <div class="group flex items-center gap-3.5 rounded-[var(--radius-card)] bg-white p-4 ring-1 ring-slate-200/60 transition hover:-translate-y-0.5 hover:ring-slate-300" style="box-shadow: var(--shadow-card);">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/15 text-sm font-bold text-gold-deep">
+                            {{ strtoupper(substr($item['name'], 0, 1)) }}
+                        </span>
+                        <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-semibold text-slate-800">{{ $item['name'] }}</p>
-                            <p class="text-sm font-bold" style="color: var(--zone-primary);">{{ \App\Support\Money::ngn($item['price_ngn']) }}</p>
+                            <p class="text-[13px] text-slate-400">from <span class="font-bold text-pine">{{ \App\Support\Money::ngn($item['price_ngn']) }}</span></p>
                         </div>
                         <form method="POST" action="{{ route('storefront.buy') }}">
                             @csrf
                             <input type="hidden" name="canonical_service_id" value="{{ $item['canonical_service_id'] }}">
                             <input type="hidden" name="country" value="{{ $selectedCountry }}">
-                            <button type="submit" class="btn-primary shrink-0">Buy</button>
+                            <button type="submit" class="btn-primary shrink-0 px-4 py-2">Buy</button>
                         </form>
                     </div>
                 @endforeach
             </div>
             @if ($total > $shown)
-                <p class="mt-4 text-center text-xs text-slate-400">Showing {{ $shown }} of {{ number_format($total) }} services, use the search box to find a specific one.</p>
+                <p class="mt-5 text-center text-xs text-slate-400">Showing {{ $shown }} of {{ number_format($total) }} services, use search to find a specific one.</p>
             @endif
         @endif
 

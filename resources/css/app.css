@@ -50,18 +50,20 @@
  * A future palette change is still one edit to these tokens.
  */
 [data-zone='app'] {
-    --zone-primary: #a38857; /* brass gold, primary buttons (Buy/Fund), active nav, active tabs, balance pill */
-    --zone-primary-dark: #8c7146;
-    --zone-primary-soft: #efe7d6;
-    --zone-accent: #122f29; /* pine, the one dark card (wallet balance hero) */
-    --zone-accent-dark: #0c211d;
+    /* Shopify/bizthom pattern: dark PINE primary CTAs, GOLD as the accent
+       (active nav, balance pill, highlights). */
+    --zone-primary: #122f29; /* pine, primary dark-pill buttons */
+    --zone-primary-dark: #0c211d;
+    --zone-primary-soft: #eef1f0;
+    --zone-accent: #a38857; /* brass gold accent */
+    --zone-accent-dark: #8c7146;
     --zone-accent-soft: #efe7d6;
 }
 
 :root {
-    --radius-card: 1rem;
+    --radius-card: 1.25rem;
     --radius-control: 0.75rem;
-    --shadow-card: 0 1px 2px rgba(15, 15, 35, 0.04), 0 8px 24px rgba(15, 15, 35, 0.06);
+    --shadow-card: 0 1px 2px rgba(15, 15, 35, 0.03), 0 6px 20px rgba(15, 15, 35, 0.05);
 }
 
 @layer base {
@@ -76,10 +78,11 @@
      * inside another, so shared shapes are inlined into each variant rather
      * than composed through a base class.
      */
+    /* Pill-shaped buttons for the sleek Shopify/bizthom feel. */
     .btn-primary,
     .btn-secondary,
     .btn-accent {
-        @apply inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
     }
     .btn-primary {
         @apply text-white;
@@ -89,22 +92,22 @@
         background-color: var(--zone-primary-dark);
     }
     .btn-secondary {
-        @apply bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50;
+        @apply bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 hover:ring-slate-300;
     }
     .btn-accent {
         @apply text-white;
         background-color: var(--zone-accent);
     }
 
-    /* Cards, identical shape in both zones */
+    /* Cards, identical shape in both zones. Soft rounded, hairline ring. */
     .card {
-        @apply rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-100;
+        @apply rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-200/60;
         box-shadow: var(--shadow-card);
     }
 
     /* List page card, header (title/subtitle + filter form) atop a table */
     .list-card {
-        @apply overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-slate-100;
+        @apply overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-slate-200/60;
         box-shadow: var(--shadow-card);
     }
     .list-card-header {
@@ -133,21 +136,57 @@
         @apply mt-1.5 text-sm text-rose-600;
     }
 
-    /* Data table (list pages) */
+    /* Data table (list pages), airy rows, quiet sentence-case headers. */
     .data-table {
         @apply w-full text-left text-sm;
     }
     .data-table thead th {
-        @apply whitespace-nowrap bg-slate-50 px-6 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500;
+        @apply whitespace-nowrap border-b border-slate-100 px-6 py-3.5 text-xs font-medium text-slate-400;
     }
     .data-table tbody td {
-        @apply whitespace-nowrap border-b border-slate-100 px-6 py-4 text-slate-700;
+        @apply whitespace-nowrap border-b border-slate-50 px-6 py-4 text-slate-700;
+    }
+    .data-table tbody tr:last-child td {
+        @apply border-b-0;
+    }
+    .data-table tbody tr {
+        @apply transition-colors;
     }
     .data-table tbody tr:hover {
-        @apply bg-slate-50/60;
+        @apply bg-slate-50/70;
     }
     .table-ref-id {
         @apply font-mono text-xs text-slate-500;
+    }
+
+    /* KPI band, a single card of stat columns split by hairline dividers
+       (the bizthom "Products / In stock / Stock value ..." strip). */
+    .kpi-band {
+        @apply flex flex-wrap divide-slate-100 overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-slate-200/60 sm:divide-x;
+        box-shadow: var(--shadow-card);
+    }
+    .kpi-cell {
+        @apply min-w-[8rem] flex-1 px-5 py-4;
+    }
+    .kpi-label {
+        @apply text-xs font-medium text-slate-400;
+    }
+    .kpi-value {
+        @apply mt-1 text-xl font-bold tracking-tight text-slate-900;
+    }
+
+    /* Status toggle (bizthom "Visible" switch). */
+    .toggle {
+        @apply relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-slate-200 transition;
+    }
+    .toggle[data-on='true'] {
+        background-color: var(--zone-primary);
+    }
+    .toggle-dot {
+        @apply inline-block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow transition;
+    }
+    .toggle[data-on='true'] .toggle-dot {
+        @apply translate-x-[1.125rem];
     }
 
     /* Empty state */
@@ -221,10 +260,11 @@
         @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-sm font-semibold tabular-nums text-white;
         background-color: var(--zone-primary);
     }
-    /* App zone's --zone-primary is gold; white-on-gold fails contrast, so the
-       gold-filled balance pill carries dark pine text (matches the Fund button). */
+    /* The balance pill stays GOLD (the accent) in the app zone, with pine text
+       for contrast, even though the zone's --zone-primary is now pine. */
     [data-zone='app'] .balance-pill {
         @apply text-pine;
+        background-color: var(--zone-accent);
     }
 
     /* Dropdown menu */
@@ -652,20 +692,9 @@
     color: #a38857; /* gold icon on the active item */
 }
 
-/*
- * Valusplus contrast fix: the app zone's --zone-primary is brass gold, but
- * the shared component classes hardcode white text (built for the old dark-wine
- * primary). White-on-gold fails contrast, so these gold-FILLED controls carry
- * dark pine text instead, matching the gadget-store "Add to cart" look (gold
- * button, dark label). The sidebar active item is a translucent tint, not a
- * gold fill, so it keeps cream text (handled above).
- */
-[data-zone='app'] .btn-primary,
-[data-zone='app'] .btn-primary:hover,
-[data-zone='app'] .tab-button.is-active,
-[data-zone='app'] .balance-pill {
-    color: #122f29;
-}
+/* App zone primary is pine (dark) with light text by default, no contrast fix
+ * needed there. The gold-filled balance pill is the one exception (handled in
+ * the components layer: gold background, pine label). */
 /* Gold step numbers on the public landing also need dark text for contrast. */
 [data-zone='public'] .step-number {
     color: #122f29;

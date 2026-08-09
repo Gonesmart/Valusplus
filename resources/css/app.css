@@ -191,12 +191,21 @@
     .sidebar-link {
         @apply flex items-center gap-3 rounded-[var(--radius-control)] px-3.5 py-2.5 text-sm font-medium text-white/75 transition hover:bg-white/10 hover:text-white;
     }
+    /* Keep the icon a fixed size and the label on one line: a longer label
+       (e.g. "Transaction History") must not wrap and drag the icon/badge out
+       of alignment. It truncates instead if a viewport is ever too narrow. */
+    .sidebar-link svg {
+        @apply shrink-0;
+    }
+    .sidebar-link > span:not(.sidebar-count) {
+        @apply min-w-0 flex-1 truncate;
+    }
     .sidebar-link.is-active {
         @apply text-white;
         background-color: rgba(255, 255, 255, 0.14);
     }
     .sidebar-count {
-        @apply ml-auto inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold text-white;
+        @apply inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-semibold text-white;
     }
 
     /* Topbar */

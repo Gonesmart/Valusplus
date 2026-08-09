@@ -60,6 +60,8 @@ class StorefrontController extends Controller
             'selectedIso' => $selectedIso,
             'search' => $search,
             'items' => $items,
+            // The live "Recent SMS Orders" panel (polls dashboard.recent-orders).
+            'recentOrders' => $request->user()->orders()->with(['service', 'country'])->latest()->limit(6)->get(),
         ]);
     }
 

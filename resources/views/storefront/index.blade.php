@@ -7,7 +7,7 @@
 
         {{-- Country + service filter. GET so the selection is shareable/bookmarkable
              and survives a Buy error redirect. --}}
-        <form method="GET" action="{{ route('storefront.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
+        <form method="GET" action="{{ route('dashboard') }}" class="mb-6 flex flex-wrap items-end gap-3">
             <label class="block">
                 <span class="field-label">Country</span>
                 <select name="country" class="field-select sm:w-56" onchange="this.form.submit()">
@@ -48,5 +48,21 @@
                 @endforeach
             </div>
         @endif
+
+        {{-- Live "Recent SMS Orders" panel, same polling contract as before the
+             tabs were retired (data-recent-orders-panel + data-poll-url). --}}
+        <div class="card mt-8">
+            <div class="mb-1 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-slate-900">Recent SMS Orders</h2>
+                <span class="flex items-center gap-1.5 text-xs text-emerald-600">
+                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500"></span>
+                    Live
+                </span>
+            </div>
+            <p class="mb-3 text-xs text-slate-400">If a code is delayed, it appears here automatically, no refresh needed.</p>
+            <div data-recent-orders-panel data-poll-url="{{ route('dashboard.recent-orders') }}" class="divide-y divide-slate-100">
+                @include('dashboard.partials.recent-orders')
+            </div>
+        </div>
     </div>
 </x-layouts.dashboard>

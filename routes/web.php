@@ -43,14 +43,13 @@ Route::middleware(['auth'])->group(function () {
     // Clear the notification badge ("mark all as read").
     Route::post('/account/notifications/read', [\App\Http\Controllers\Settings\NotificationController::class, 'markRead'])->name('account.notifications.read');
 
-    // Unified storefront (Increment 2): one catalogue, pick country + service,
-    // one price, cheapest provider resolved server-side at buy time.
-    Route::get('/buy', [StorefrontController::class, 'index'])->name('storefront.index');
+    // The unified storefront IS the dashboard: one catalogue, pick country +
+    // service, one price, cheapest in-stock provider resolved server-side at
+    // buy time (Increments 2-4 retired the old per-provider "server" tabs).
+    Route::get('/dashboard', [StorefrontController::class, 'index'])->name('dashboard');
     Route::post('/buy', [StorefrontController::class, 'buy'])->name('storefront.buy');
-
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    // Live "Recent SMS Orders" panel polling (unchanged).
     Route::get('/dashboard/recent-orders', [DashboardController::class, 'recentOrders'])->name('dashboard.recent-orders');
-    Route::get('/dashboard/countries/{country}/services', [DashboardController::class, 'servicesForCountry'])->name('dashboard.country-services');
 
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');

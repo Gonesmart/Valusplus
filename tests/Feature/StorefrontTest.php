@@ -62,7 +62,7 @@ class StorefrontTest extends TestCase
         $this->offer($c, 'getatext', 'US', cost: 0.50, userPrice: 0.65);
 
         $response = $this->actingAs($this->user())
-            ->get(route('storefront.index', ['country' => 'US']))
+            ->get(route('dashboard', ['country' => 'US']))
             ->assertOk()
             ->assertSee('WhatsApp');
 
@@ -76,13 +76,29 @@ class StorefrontTest extends TestCase
         }
     }
 
+    public function test_dashboard_is_the_storefront_with_no_server_tabs(): void
+    {
+        $response = $this->actingAs($this->user())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Buy a Number')
+            // The live recent-orders panel survived the retirement.
+            ->assertSee('Recent SMS Orders')
+            ->assertSee('data-recent-orders-panel', false);
+
+        // The old per-provider "server" tabs are gone.
+        foreach (['USA Server 1', 'USA Server 2', 'All Country 1', 'All Country 2'] as $tab) {
+            $response->assertDontSee($tab);
+        }
+    }
+
     public function test_storefront_hides_a_service_with_no_active_offer(): void
     {
         $c = CanonicalService::create(['name' => 'WhatsApp', 'slug' => 'whatsapp']);
         $this->offer($c, 'smspool', 'US', cost: 0.30, userPrice: 0.38, active: false);
 
         $this->actingAs($this->user())
-            ->get(route('storefront.index', ['country' => 'US']))
+            ->get(route('dashboard', ['country' => 'US']))
             ->assertOk()
             // No buy form is rendered (assertDontSee('WhatsApp') would trip on
             // the search box's example placeholder, not a real listing).

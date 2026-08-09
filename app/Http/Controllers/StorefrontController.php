@@ -34,32 +34,42 @@ class StorefrontController extends Controller
         private readonly OrderService $orders,
     ) {}
 
+    /** Hard cap on storefront cards per view; the search box narrows beyond it. */
+    private const MAX_ITEMS = 60;
+
     public function index(Request $request): View
     {
         $countries = $this->countryOptions();
 
         // Default to the first country if the requested one isn't a real,
         // active option (or none was given).
-        $selectedIso = (string) $request->query('country', '');
-        if (! $countries->firstWhere('iso', $selectedIso)) {
-            $selectedIso = (string) ($countries->first()['iso'] ?? '');
+        $selectedCountry = (string) $request->query('country', '');
+        if (! $countries->contains($selectedCountry)) {
+            $selectedCountry = (string) ($countries->first() ?? '');
         }
 
         $search = $request->query('q');
 
-        $items = $selectedIso === ''
+        $all = $selectedCountry === ''
             ? collect()
-            : $this->catalog->availableForCountry($selectedIso, $search)->map(fn (array $row) => [
-                'canonical_service_id' => $row['canonical']->id,
-                'name' => $row['canonical']->name,
-                'price_ngn' => $this->pricing->convertUsdToNgn($row['offer']->userPrice),
-            ]);
+            : $this->catalog->availableForCountry($selectedCountry, $search);
+
+        $total = $all->count();
+        $items = $all->take(self::MAX_ITEMS)->map(fn (array $row) => [
+            'canonical_service_id' => $row['canonical']->id,
+            'name' => $row['canonical']->name,
+            'price_ngn' => $this->pricing->convertUsdToNgn($row['offer']->userPrice),
+        ]);
 
         return view('storefront.index', [
             'countries' => $countries,
-            'selectedIso' => $selectedIso,
+            'selectedCountry' => $selectedCountry,
             'search' => $search,
             'items' => $items,
+            // How many matched vs how many are shown, so the view can prompt a
+            // search when the list was capped.
+            'total' => $total,
+            'shown' => $items->count(),
             // The live "Recent SMS Orders" panel (polls dashboard.recent-orders).
             'recentOrders' => $request->user()->orders()->with(['service', 'country'])->latest()->limit(6)->get(),
         ]);
@@ -69,7 +79,7 @@ class StorefrontController extends Controller
     {
         $validated = $request->validate([
             'canonical_service_id' => ['required', 'integer', 'exists:canonical_services,id'],
-            'country' => ['required', 'string', 'max:8'],
+            'country' => ['required', 'string', 'max:100'],
         ]);
 
         $canonical = CanonicalService::findOrFail($validated['canonical_service_id']);
@@ -96,25 +106,24 @@ class StorefrontController extends Controller
     }
 
     /**
-     * Active countries deduped by ISO code (the catalogue has one country row
-     * per provider, so the same ISO appears several times). One entry per ISO,
-     * name taken from any provider's row, alphabetical.
+     * Distinct active country NAMES (the catalogue has one country row per
+     * provider, all sharing the same name, so the same name appears several
+     * times). Purely-numeric names are smspool artefacts for unnamed countries
+     * and are excluded. Alphabetical, deduped case-insensitively.
      *
-     * @return Collection<int, array{iso: string, name: string}>
+     * @return Collection<int, string>
      */
     private function countryOptions(): Collection
     {
         return Country::query()
             ->where('is_active', true)
-            ->whereNotNull('iso_code')
+            ->whereNotNull('name')
+            ->where('name', '!=', '')
             ->orderBy('name')
-            ->get()
-            ->groupBy(fn (Country $c) => strtoupper($c->iso_code))
-            ->map(fn (Collection $group) => [
-                'iso' => strtoupper($group->first()->iso_code),
-                'name' => $group->first()->name,
-            ])
-            ->sortBy('name')
+            ->pluck('name')
+            ->reject(fn (string $name) => is_numeric(trim($name)))
+            ->unique(fn (string $name) => mb_strtolower(trim($name)))
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
     }
 }

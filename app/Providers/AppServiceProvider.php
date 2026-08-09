@@ -58,12 +58,28 @@ class AppServiceProvider extends ServiceProvider
         View::composer('components.layouts.dashboard', function ($view): void {
             $user = auth()->user();
 
-            $view->with('sidebarCounts', $user ? [
-                'purchases' => $user->orders()->where('status', OrderStatus::Pending->value)->count(),
-                'deposits' => $user->deposits()->where('status', DepositStatus::Pending->value)->count(),
-                'transactions' => $user->transactions()->count(),
+            if (! $user) {
+                $view->with('sidebarCounts', ['purchases' => 0, 'deposits' => 0, 'transactions' => 0, 'services' => 0]);
+
+                return;
+            }
+
+            // History badges are "new since you last opened this section": rows
+            // created after the section's seen timestamp (all rows if never
+            // opened). Opening the page stamps the timestamp, so the badge
+            // clears; later activity brings it back. Services stays a plain
+            // catalogue-size indicator, not per-user.
+            $seen = $user->section_seen_at ?? [];
+            $newSince = fn ($query, ?string $since) => $since
+                ? $query->where('created_at', '>', $since)->count()
+                : $query->count();
+
+            $view->with('sidebarCounts', [
+                'purchases' => $newSince($user->orders(), $seen['orders'] ?? null),
+                'deposits' => $newSince($user->deposits(), $seen['deposits'] ?? null),
+                'transactions' => $newSince($user->transactions(), $seen['transactions'] ?? null),
                 'services' => Service::where('is_active', true)->count(),
-            ] : ['purchases' => 0, 'deposits' => 0, 'transactions' => 0, 'services' => 0]);
+            ]);
         });
 
         // Topbar notification feed, shared with both the customer dashboard and

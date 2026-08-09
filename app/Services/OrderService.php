@@ -132,12 +132,12 @@ class OrderService
      * NoProviderAvailableException is thrown, so the customer is always made
      * whole and never left with a stranded debit.
      */
-    public function purchaseCheapest(User $user, CanonicalService $canonical, string $iso, array $options = []): Order
+    public function purchaseCheapest(User $user, CanonicalService $canonical, string $countryName, array $options = []): Order
     {
-        $offers = $this->catalog->offersFor($canonical, $iso);
+        $offers = $this->catalog->offersFor($canonical, $countryName);
 
         if ($offers->isEmpty()) {
-            throw new NoProviderAvailableException("No active provider offers {$canonical->name} for {$iso}.");
+            throw new NoProviderAvailableException("No active provider offers {$canonical->name} for {$countryName}.");
         }
 
         // The quoted/charged price: markup on the cheapest cost. Fixed for the
@@ -155,7 +155,7 @@ class OrderService
             user: $user,
             amount: $charged,
             type: TransactionType::Purchase,
-            description: "Number purchase: {$canonical->name} ({$iso})",
+            description: "Number purchase: {$canonical->name} ({$countryName})",
         );
 
         foreach ($eligible as $offer) {
@@ -214,11 +214,11 @@ class OrderService
         $this->wallet->refund(
             user: $user,
             amount: $charged,
-            description: "Refund: no provider available for {$canonical->name} ({$iso}).",
+            description: "Refund: no provider available for {$canonical->name} ({$countryName}).",
             reference: $debit,
         );
 
-        throw new NoProviderAvailableException("All eligible providers failed for {$canonical->name} ({$iso}).");
+        throw new NoProviderAvailableException("All eligible providers failed for {$canonical->name} ({$countryName}).");
     }
 
     /**

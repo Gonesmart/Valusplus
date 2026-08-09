@@ -123,7 +123,7 @@ class DatabaseSeeder extends Seeder
 
     private function seedSettings(): void
     {
-        Setting::set('site_name', 'SmartSaints');
+        Setting::set('site_name', 'Valusplus');
         Setting::set('usd_ngn_rate', '1400');
         Setting::set('usd_ngn_buffer_percent', '2');
         Setting::set('default_markup_percentage', '25');

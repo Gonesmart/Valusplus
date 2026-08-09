@@ -13,7 +13,10 @@ class AnnouncementPopupTest extends TestCase
 
     private function user(): User
     {
-        return User::factory()->create(['email_verified_at' => now()]);
+        // Fixed, provider-free name + email: a random factory name (e.g.
+        // "Daisy Kihn") renders in the topbar and would trip the masking
+        // assertions on the shared provider substring, not a real leak.
+        return User::factory()->create(['name' => 'Test Customer', 'email' => 'customer@example.test', 'email_verified_at' => now()]);
     }
 
     public function test_inactive_announcement_never_renders(): void

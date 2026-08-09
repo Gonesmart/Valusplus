@@ -9,6 +9,9 @@ class DepositController extends Controller
 {
     public function index(Request $request): View
     {
+        // Clears the sidebar "new deposits" badge.
+        $request->user()->markSectionSeen('deposits');
+
         $deposits = $request->user()->deposits()
             ->when($request->filled('search'), function ($q) use ($request) {
                 $term = $request->string('search');

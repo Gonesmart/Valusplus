@@ -116,6 +116,9 @@ class OrderController extends Controller
 
     public function index(Request $request): View
     {
+        // Clears the sidebar "new purchases" badge.
+        $request->user()->markSectionSeen('orders');
+
         /** @var LengthAwarePaginator $orders */
         $orders = $request->user()->orders()
             ->with(['service', 'country'])

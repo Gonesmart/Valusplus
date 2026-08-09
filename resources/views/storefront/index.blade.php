@@ -12,7 +12,7 @@
                 <span class="field-label">Country</span>
                 <select name="country" class="field-select sm:w-56" onchange="this.form.submit()">
                     @forelse ($countries as $c)
-                        <option value="{{ $c['iso'] }}" @selected($selectedIso === $c['iso'])>{{ $c['name'] }}</option>
+                        <option value="{{ $c }}" @selected($selectedCountry === $c)>{{ $c }}</option>
                     @empty
                         <option value="">No countries available</option>
                     @endforelse
@@ -41,12 +41,15 @@
                         <form method="POST" action="{{ route('storefront.buy') }}">
                             @csrf
                             <input type="hidden" name="canonical_service_id" value="{{ $item['canonical_service_id'] }}">
-                            <input type="hidden" name="country" value="{{ $selectedIso }}">
+                            <input type="hidden" name="country" value="{{ $selectedCountry }}">
                             <button type="submit" class="btn-primary shrink-0">Buy</button>
                         </form>
                     </div>
                 @endforeach
             </div>
+            @if ($total > $shown)
+                <p class="mt-4 text-center text-xs text-slate-400">Showing {{ $shown }} of {{ number_format($total) }} services, use the search box to find a specific one.</p>
+            @endif
         @endif
 
         {{-- Live "Recent SMS Orders" panel, same polling contract as before the

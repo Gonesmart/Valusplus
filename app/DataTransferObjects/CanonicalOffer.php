@@ -12,7 +12,7 @@ final class CanonicalOffer
 {
     public function __construct(
         public readonly int $canonicalServiceId,
-        public readonly string $iso,
+        public readonly string $country,
         public readonly string $provider,
         public readonly int $servicePricingId,
         public readonly int $serviceId,

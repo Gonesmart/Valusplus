@@ -123,7 +123,7 @@ class CanonicalCatalogTest extends TestCase
         $this->offerRow($c, 'hero', 'US', cost: 0.30, userPrice: 0.38);   // cheapest cost
         $this->offerRow($c, 'daisy', 'US', cost: 0.60, userPrice: 0.75);
 
-        $offer = app(CanonicalCatalog::class)->cheapestOffer($c, 'US');
+        $offer = app(CanonicalCatalog::class)->cheapestOffer($c, 'United States');
 
         $this->assertNotNull($offer);
         $this->assertSame('hero', $offer->provider);
@@ -140,7 +140,7 @@ class CanonicalCatalogTest extends TestCase
         $this->offerRow($c, 'daisy', 'US', cost: 0.20, userPrice: 0.25, serviceActive: false); // inactive service
         $this->offerRow($c, 'getatext', 'US', cost: 0.10, userPrice: 0.13, countryActive: false); // inactive country
 
-        $offers = app(CanonicalCatalog::class)->offersFor($c, 'US');
+        $offers = app(CanonicalCatalog::class)->offersFor($c, 'United States');
 
         $this->assertSame(['hero', 'smspool'], $offers->pluck('provider')->all());
     }
@@ -150,9 +150,9 @@ class CanonicalCatalogTest extends TestCase
         $c = CanonicalService::create(['name' => 'WhatsApp', 'slug' => 'whatsapp']);
         $this->offerRow($c, 'smspool', 'US', cost: 0.40, userPrice: 0.50, serviceActive: false);
 
-        $this->assertNull(app(CanonicalCatalog::class)->cheapestOffer($c, 'US'));
+        $this->assertNull(app(CanonicalCatalog::class)->cheapestOffer($c, 'United States'));
         // Different country, also nothing.
-        $this->assertNull(app(CanonicalCatalog::class)->cheapestOffer($c, 'GB'));
+        $this->assertNull(app(CanonicalCatalog::class)->cheapestOffer($c, 'Atlantis'));
     }
 
     // --- Admin actions ------------------------------------------------------

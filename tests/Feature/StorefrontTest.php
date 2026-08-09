@@ -62,7 +62,7 @@ class StorefrontTest extends TestCase
         $this->offer($c, 'getatext', 'US', cost: 0.50, userPrice: 0.65);
 
         $response = $this->actingAs($this->user())
-            ->get(route('dashboard', ['country' => 'US']))
+            ->get(route('dashboard', ['country' => 'United States']))
             ->assertOk()
             ->assertSee('WhatsApp');
 
@@ -98,7 +98,7 @@ class StorefrontTest extends TestCase
         $this->offer($c, 'smspool', 'US', cost: 0.30, userPrice: 0.38, active: false);
 
         $this->actingAs($this->user())
-            ->get(route('dashboard', ['country' => 'US']))
+            ->get(route('dashboard', ['country' => 'United States']))
             ->assertOk()
             // No buy form is rendered (assertDontSee('WhatsApp') would trip on
             // the search box's example placeholder, not a real listing).
@@ -125,7 +125,7 @@ class StorefrontTest extends TestCase
         $user = $this->user();
 
         $this->actingAs($user)
-            ->post(route('storefront.buy'), ['canonical_service_id' => $c->id, 'country' => 'US'])
+            ->post(route('storefront.buy'), ['canonical_service_id' => $c->id, 'country' => 'United States'])
             ->assertRedirectContains('/orders/');
 
         $order = Order::sole();
@@ -147,7 +147,7 @@ class StorefrontTest extends TestCase
         $user = $this->user();
 
         $this->actingAs($user)
-            ->post(route('storefront.buy'), ['canonical_service_id' => $c->id, 'country' => 'US'])
+            ->post(route('storefront.buy'), ['canonical_service_id' => $c->id, 'country' => 'United States'])
             ->assertRedirect()
             ->assertSessionHas('error');
 

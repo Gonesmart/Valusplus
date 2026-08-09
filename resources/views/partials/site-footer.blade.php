@@ -2,9 +2,8 @@
 <footer class="bg-pine grain-dark text-cream">
   <div class="mx-auto max-w-6xl px-5 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
     <div>
-      <a href="/" class="flex items-center gap-2.5">
-        <span class="grid place-items-center h-9 w-9 rounded-xl bg-cream/10"><svg class="h-5 w-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11Z" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor" stroke="none"/></svg></span>
-        <span class="font-700 text-lg">Smart<span class="text-gold">Saints</span></span>
+      <a href="/" class="inline-flex items-center">
+        <x-brand-logo :dark="true" img-class="h-8 w-auto" />
       </a>
       <p class="mt-4 text-sm text-cream/60 max-w-xs">Instant SMS verification numbers, refunded if they fail. Fast, private, fairly priced in Naira.</p>
     </div>

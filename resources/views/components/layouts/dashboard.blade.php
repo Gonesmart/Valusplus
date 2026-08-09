@@ -7,9 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }}, {{ config('app.name') }}</title>
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -68,11 +66,8 @@
            data-sidebar>
         <!-- Sidebar logo header -->
         <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/10 px-5">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
-                <span class="grid h-9 w-9 place-items-center rounded-xl bg-white/10">
-                    <svg class="h-5 w-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11Z" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor" stroke="none"/></svg>
-                </span>
-                <span class="text-lg font-bold tracking-tight text-white">Smart<span class="text-gold">Saints</span></span>
+            <a href="{{ route('dashboard') }}" class="flex items-center">
+                <x-brand-logo :dark="true" img-class="h-8 w-auto" />
             </a>
         </div>
         <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">

@@ -1,11 +1,8 @@
 <!-- NAV -->
 <header class="sticky top-0 z-40 bg-cream/85 backdrop-blur border-b border-pine/5">
   <nav class="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between">
-    <a href="/" class="flex items-center gap-2.5">
-      <span class="grid place-items-center h-9 w-9 rounded-xl bg-pine text-cream">
-        <svg class="h-5 w-5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11Z" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="currentColor" stroke="none"/></svg>
-      </span>
-      <span class="font-700 text-pine text-lg tracking-tight">Smart<span class="text-gold">Saints</span></span>
+    <a href="/" class="flex items-center">
+      <x-brand-logo img-class="h-8 w-auto" />
     </a>
     <div class="hidden md:flex items-center gap-8 text-sm font-500 text-muted">
       <a href="{{ url('/#services') }}" class="hover:text-pine transition-colors">Services</a>

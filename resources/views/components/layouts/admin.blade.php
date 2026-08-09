@@ -7,9 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }}, Admin, {{ config('app.name') }}</title>
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    @include('partials.favicon')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -22,8 +20,8 @@
             <x-icon.menu />
         </button>
 
-        <a href="{{ route('admin.dashboard') }}" class="brand-mark" style="color: var(--zone-primary);">
-            <img src="{{ asset('images/logo.svg') }}" alt="Logo" class="h-8 w-auto">
+        <a href="{{ route('admin.dashboard') }}" class="brand-mark flex items-center" style="color: var(--zone-primary);">
+            <x-brand-logo img-class="h-8 w-auto" />
         </a>
         <span class="pill pill-gold">Admin</span>
 

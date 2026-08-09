@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Valusplus">
+  <!-- Dark-green chevron V -->
+  <path fill="#123b2c" d="M44 196 L182 196 L256 356 L330 196 L468 196 L256 486 Z"/>
+  <!-- Gold location pin nested in the V -->
+  <path fill="#a5894e" d="M256 26
+    C 187 26 132 81 132 150
+    C 132 232 214 306 256 366
+    C 298 306 380 232 380 150
+    C 380 81 325 26 256 26 Z"/>
+  <!-- White hole in the pin -->
+  <circle fill="#ffffff" cx="256" cy="146" r="46"/>
+</svg>

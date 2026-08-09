@@ -72,7 +72,7 @@ class OrderWaterfallTest extends TestCase
 
     private function buy(User $user, CanonicalService $canonical): Order
     {
-        return app(OrderService::class)->purchaseCheapest($user, $canonical, 'US');
+        return app(OrderService::class)->purchaseCheapest($user, $canonical, 'United States');
     }
 
     public function test_buys_from_the_cheapest_provider_and_does_not_touch_pricier_ones(): void

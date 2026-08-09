@@ -10,6 +10,9 @@ class TransactionController extends Controller
 {
     public function index(Request $request): View
     {
+        // Clears the sidebar "new transactions" badge.
+        $request->user()->markSectionSeen('transactions');
+
         $transactions = $request->user()->transactions()
             ->when($request->filled('search'), function ($q) use ($request) {
                 $term = $request->string('search');

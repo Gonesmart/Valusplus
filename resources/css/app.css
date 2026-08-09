@@ -8,7 +8,7 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* SmartSaints brand palette (from the PinPoint identity) as utility tokens. */
+    /* Valusplus brand palette (from the PinPoint identity) as utility tokens. */
     --color-pine: #122f29;
     --color-pine-700: #173a32;
     --color-pine-600: #1e463c;
@@ -235,7 +235,7 @@
         background-color: var(--zone-accent);
     }
 
-    /* Tabs (storefront panels), pill-shaped to match the SmartSaints mockup */
+    /* Tabs (storefront panels), pill-shaped to match the Valusplus mockup */
     .tab-button {
         @apply inline-flex items-center gap-1.5 rounded-full border border-[#122f29]/15 bg-white px-4 py-2 text-sm font-medium text-muted transition hover:border-gold;
     }
@@ -617,7 +617,7 @@
 }
 
 /*
- * Customer dashboard zone, DARK PINE sidebar (matches the SmartSaints mockup,
+ * Customer dashboard zone, DARK PINE sidebar (matches the Valusplus mockup,
  * site/dashboard.html). The shared .sidebar-* classes assume a dark surface,
  * so these zone-scoped rules only retint them to the cream/gold palette: cream
  * links, a gold-tinted active item with a gold icon, flat (no gradient/glow).
@@ -643,7 +643,7 @@
 }
 
 /*
- * SmartSaints contrast fix: the app zone's --zone-primary is brass gold, but
+ * Valusplus contrast fix: the app zone's --zone-primary is brass gold, but
  * the shared component classes hardcode white text (built for the old dark-wine
  * primary). White-on-gold fails contrast, so these gold-FILLED controls carry
  * dark pine text instead, matching the gadget-store "Add to cart" look (gold

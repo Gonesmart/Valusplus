@@ -32,6 +32,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'notifications_read_at' => 'datetime',
             'read_notifications' => 'array',
+            'section_seen_at' => 'array',
             'password' => 'hashed',
             'balance' => 'decimal:4',
             'role' => UserRole::class,
@@ -72,5 +73,17 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;
+    }
+
+    /**
+     * Stamp a History section (orders/deposits/transactions) as just viewed, so
+     * its sidebar badge clears. Called from each section's index page.
+     */
+    public function markSectionSeen(string $section): void
+    {
+        $seen = $this->section_seen_at ?? [];
+        $seen[$section] = now()->toISOString();
+        $this->section_seen_at = $seen;
+        $this->save();
     }
 }

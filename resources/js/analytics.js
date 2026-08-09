@@ -23,7 +23,7 @@ const dataEl = document.getElementById('analytics-data');
 if (dataEl) {
     const d = JSON.parse(dataEl.textContent);
 
-    // SmartSaints brand ramp (was reference wine/blue/green/amber). Names kept
+    // Valusplus brand ramp (was reference wine/blue/green/amber). Names kept
     // so the chart definitions below read unchanged; only the values are brand.
     const WINE = '#a38857'; // gold, revenue line + donut slice
     const BLUE = '#2a5a4e'; // pine-500, top-services bars + user-total line

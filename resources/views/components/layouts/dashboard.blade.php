@@ -13,34 +13,48 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body data-zone="app" class="min-h-screen bg-slate-50">
+{{-- App shell: dark pine topbar + sidebar, with the content in a light rounded
+     canvas nested into the bottom-right (bizthom-style layout, Valusplus brand). --}}
+<body data-zone="app" class="min-h-screen bg-pine text-slate-800">
     @include('dashboard.partials.announcement-popup')
 
-    <!-- Topbar -->
-    <header class="fixed left-0 right-0 top-0 z-40 flex h-16 items-center gap-3 border-b border-[#122f29]/5 bg-[#f1f1f0]/85 px-4 backdrop-blur lg:left-64 lg:px-6">
-        <button type="button" class="topbar-action lg:hidden" data-sidebar-open aria-label="Open menu">
-            <x-icon.menu />
-        </button>
+    <!-- Topbar (full-width, dark) -->
+    <header class="app-topbar fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-3 bg-pine px-4 lg:px-6">
+        <div class="flex items-center gap-2 lg:w-56 lg:shrink-0">
+            <button type="button" class="topbar-action lg:hidden" data-sidebar-open aria-label="Open menu">
+                <x-icon.menu />
+            </button>
+            <a href="{{ route('dashboard') }}" class="flex items-center">
+                <x-brand-logo :dark="true" img-class="h-7 w-auto" />
+            </a>
+        </div>
 
-        <h1 class="min-w-0 flex-1 truncate text-base font-bold text-pine sm:flex-none sm:text-lg">{{ $title }}</h1>
+        {{-- Global search: submits to the storefront's own service filter. --}}
+        <form method="GET" action="{{ route('dashboard') }}" class="relative mx-auto hidden w-full max-w-xl md:block">
+            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-white/40"><x-icon.search class="h-4 w-4" /></span>
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Search services, countries…"
+                   class="w-full rounded-full border border-white/10 bg-white/[0.07] py-2.5 pl-11 pr-4 text-sm text-white placeholder-white/40 transition focus:border-gold/40 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-gold/30">
+        </form>
 
         <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-            <!-- Notification bell -->
-            @include('partials.notification-bell')
+            <a href="{{ route('wallet.index') }}" class="hidden items-center gap-1.5 rounded-full bg-gold px-3.5 py-2 text-sm font-semibold text-pine transition hover:bg-gold-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:inline-flex">
+                <x-icon.plus class="h-4 w-4" /> Fund
+            </a>
 
             <span class="balance-pill px-2.5 text-xs sm:px-3 sm:text-sm">
                 <span class="hidden sm:inline-flex"><x-icon.wallet class="h-4 w-4" /></span>
                 {{ \App\Support\Money::ngnFromUsd((float) $user->balance) }}
             </span>
 
+            @include('partials.notification-bell')
+
             <!-- User dropdown -->
             <div class="relative" data-dropdown>
-                <button type="button" class="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition hover:bg-slate-100" data-dropdown-toggle>
-                    <span class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold text-white" style="background-color: var(--zone-primary);">
+                <button type="button" class="flex items-center gap-2 rounded-full py-1 pl-1 pr-1.5 transition hover:bg-white/10" data-dropdown-toggle>
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-sm font-semibold text-pine">
                         {{ strtoupper(substr($user->name, 0, 1)) }}
                     </span>
-                    <span class="hidden text-sm font-medium text-slate-700 sm:inline">{{ $user->name }}</span>
-                    <x-icon.chevron-down class="hidden text-slate-400 sm:block" />
+                    <x-icon.chevron-down class="hidden text-white/50 sm:block" />
                 </button>
                 <div class="dropdown-menu hidden" data-dropdown-panel>
                     <div class="border-b border-slate-100 px-4 py-2.5">
@@ -51,7 +65,6 @@
                     <a href="{{ route('orders.index') }}" class="dropdown-item"><x-icon.history class="h-4 w-4 text-slate-400" /> Purchase History</a>
                     <a href="{{ route('account.password.edit') }}" class="dropdown-item"><x-icon.lock class="h-4 w-4 text-slate-400" /> Change password</a>
                     <a href="{{ config('support.telegram') ?: '#' }}" @if(config('support.telegram')) target="_blank" rel="noopener noreferrer" @endif class="dropdown-item"><x-icon.telegram class="h-4 w-4 text-slate-400" /> Contact Support</a>
-                    <a href="{{ config('support.channel') ?: '#' }}" @if(config('support.channel')) target="_blank" rel="noopener noreferrer" @endif class="dropdown-item"><x-icon.telegram class="h-4 w-4 text-slate-400" /> Join our Channel</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="dropdown-item w-full text-rose-600"><x-icon.logout class="h-4 w-4" /> Log out</button>
@@ -62,19 +75,9 @@
     </header>
 
     <!-- Sidebar -->
-    <aside class="fixed bottom-0 left-0 top-0 z-40 flex w-64 -translate-x-full flex-col border-r border-white/10 bg-[#122f29] transition-transform lg:translate-x-0"
-           data-sidebar>
-        <!-- Sidebar logo header -->
-        <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/10 px-5">
-            <a href="{{ route('dashboard') }}" class="flex items-center">
-                <x-brand-logo :dark="true" img-class="h-8 w-auto" />
-            </a>
-        </div>
-        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+    <aside class="fixed bottom-0 left-0 top-16 z-40 flex w-64 -translate-x-full flex-col bg-pine transition-transform lg:translate-x-0" data-sidebar>
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5">
             <div class="sidebar-heading">Store</div>
-            {{-- One unified storefront (the old per-provider "server" tabs were
-                 retired): pick a country + service, one price, the cheapest
-                 in-stock provider is chosen server-side at buy time. --}}
             <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
                 <x-icon.bolt /> <span>Buy a Number</span>
             </a>
@@ -86,7 +89,7 @@
             <a href="{{ route('orders.index') }}" class="sidebar-link {{ request()->routeIs('orders.*') ? 'is-active' : '' }}">
                 <x-icon.history /> <span>Purchase History</span>
                 @if (($sidebarCounts['purchases'] ?? 0) > 0)
-                    <span class="sidebar-count" style="background-color: var(--zone-accent);">{{ $sidebarCounts['purchases'] }}</span>
+                    <span class="sidebar-count bg-gold text-pine">{{ $sidebarCounts['purchases'] }}</span>
                 @endif
             </a>
             <a href="{{ route('deposits.index') }}" class="sidebar-link {{ request()->routeIs('deposits.*') ? 'is-active' : '' }}">
@@ -98,62 +101,54 @@
             <a href="{{ route('transactions.index') }}" class="sidebar-link {{ request()->routeIs('transactions.*') ? 'is-active' : '' }}">
                 <x-icon.calendar /> <span>Transaction History</span>
                 @if (($sidebarCounts['transactions'] ?? 0) > 0)
-                    <span class="sidebar-count bg-slate-400">{{ $sidebarCounts['transactions'] }}</span>
+                    <span class="sidebar-count bg-white/20 text-white">{{ $sidebarCounts['transactions'] }}</span>
                 @endif
             </a>
 
             <div class="sidebar-heading">Management</div>
             <a href="{{ route('services.index') }}" class="sidebar-link {{ request()->routeIs('services.*') ? 'is-active' : '' }}">
                 <x-icon.cog /> <span>Services</span>
-                @if (($sidebarCounts['services'] ?? 0) > 0)
-                    <span class="sidebar-count bg-emerald-500">{{ $sidebarCounts['services'] }}</span>
-                @endif
             </a>
-            <a href="{{ config('support.telegram') ?: '#' }}" @if(config('support.telegram')) target="_blank" rel="noopener noreferrer" @endif class="sidebar-link">
-                <x-icon.telegram /> <span>Contact Support</span>
-            </a>
-            <a href="{{ config('support.channel') ?: '#' }}" @if(config('support.channel')) target="_blank" rel="noopener noreferrer" @endif class="sidebar-link">
-                <x-icon.telegram /> <span>Join Telegram Group</span>
+            <a href="{{ route('account.password.edit') }}" class="sidebar-link {{ request()->routeIs('account.password.*') ? 'is-active' : '' }}">
+                <x-icon.lock /> <span>Change Password</span>
             </a>
         </nav>
 
-        <!-- Profile footer -->
-        <div class="mx-3 mb-4 flex items-center gap-3 rounded-[var(--radius-control)] bg-white/5 px-3 py-2.5">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-[#122f29]" style="background-color: var(--zone-primary);">
-                {{ strtoupper(substr($user->name, 0, 1)) }}
+        <!-- Highlighted support card -->
+        <a href="{{ config('support.telegram') ?: '#' }}" @if(config('support.telegram')) target="_blank" rel="noopener noreferrer" @endif
+           class="group mx-3 mb-4 flex items-center gap-3 rounded-[var(--radius-control)] bg-gold/15 px-3 py-3 ring-1 ring-inset ring-gold/20 transition hover:bg-gold/20">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold text-pine">
+                <x-icon.headset class="h-5 w-5" />
             </span>
-            <div class="min-w-0 flex-1">
-                <p class="truncate text-sm font-medium text-[#f1f1f0]">{{ $user->name }}</p>
-                <p class="text-xs text-[#f1f1f0]/40">Member</p>
-            </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#f1f1f0]/50 transition hover:bg-white/10 hover:text-gold" aria-label="Log out">
-                    <x-icon.logout />
-                </button>
-            </form>
-        </div>
+            <span class="min-w-0 flex-1">
+                <span class="block text-sm font-semibold text-cream">Need help?</span>
+                <span class="block text-xs text-cream/50">Chat with support</span>
+            </span>
+            <x-icon.chevron-down class="-rotate-90 text-cream/40" />
+        </a>
     </aside>
 
     <!-- Mobile overlay -->
-    <div class="fixed inset-0 z-30 hidden bg-slate-900/40 lg:hidden" data-sidebar-overlay></div>
+    <div class="fixed inset-0 z-30 hidden bg-pine/50 lg:hidden" data-sidebar-overlay></div>
 
-    <!-- Main -->
+    <!-- Main light canvas -->
     <div class="pt-16 lg:pl-64">
-        <main class="px-4 py-6 lg:px-8">
-            @if (session('status'))
-                <div class="mb-6 rounded-[var(--radius-control)] bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                    {{ session('status') }}
-                </div>
-            @endif
-            @if (session('error'))
-                <div class="mb-6 rounded-[var(--radius-control)] bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-inset ring-rose-200">
-                    {{ session('error') }}
-                </div>
-            @endif
+        <div class="min-h-[calc(100vh-4rem)] bg-cream lg:rounded-tl-[1.75rem]">
+            <main class="px-4 py-6 lg:px-8 lg:py-8">
+                @if (session('status'))
+                    <div class="mb-6 flex items-start gap-2.5 rounded-[var(--radius-control)] bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                        <x-icon.check-circle class="mt-0.5 h-4 w-4 shrink-0" /> <span>{{ session('status') }}</span>
+                    </div>
+                @endif
+                @if (session('error'))
+                    <div class="mb-6 rounded-[var(--radius-control)] bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-inset ring-rose-200">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
-            {{ $slot }}
-        </main>
+                {{ $slot }}
+            </main>
+        </div>
     </div>
 </body>
 </html>

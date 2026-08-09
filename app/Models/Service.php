@@ -4,9 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'category', 'provider', 'provider_service_code', 'is_active', 'last_synced_at'])]
+#[Fillable(['name', 'canonical_service_id', 'category', 'provider', 'provider_service_code', 'is_active', 'last_synced_at'])]
 class Service extends Model
 {
     protected function casts(): array
@@ -15,6 +16,12 @@ class Service extends Model
             'is_active' => 'boolean',
             'last_synced_at' => 'datetime',
         ];
+    }
+
+    /** @return BelongsTo<CanonicalService, $this> */
+    public function canonicalService(): BelongsTo
+    {
+        return $this->belongsTo(CanonicalService::class);
     }
 
     /** @return HasMany<ServicePricing, $this> */

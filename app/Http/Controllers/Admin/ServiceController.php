@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Provider;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\CanonicalService;
 use App\Models\Country;
 use App\Models\Service;
 use App\Models\ServicePricing;
 use App\Models\Setting;
 use App\Services\AdminMetrics;
+use App\Services\CatalogMapper;
 use App\Services\PricingCalculator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -31,7 +33,7 @@ class ServiceController extends Controller
         $sort = $request->input('sort');
 
         $services = $this->filteredQuery($request)
-            ->with(['pricing' => fn ($q) => $q->orderBy('country_id')])
+            ->with(['pricing' => fn ($q) => $q->orderBy('country_id'), 'canonicalService'])
             // Sorts by each service's cheapest pricing row (MIN, via a scalar
             // subquery) rather than a join, a join fanning out over every
             // matching pricing row would duplicate service rows in the page.
@@ -67,14 +69,73 @@ class ServiceController extends Controller
 
     public function edit(Service $service): View
     {
-        $service->load(['pricing.country']);
+        $service->load(['pricing.country', 'canonicalService']);
 
         return view('admin.services.edit', [
             'service' => $service,
             'pricing' => $this->pricing,
             'defaultMarkup' => (float) Setting::get('default_markup_percentage', 0),
             'providerLabel' => Provider::adminName($service->provider),
+            'canonicalServices' => CanonicalService::orderBy('name')->get(),
         ]);
+    }
+
+    /**
+     * Auto-group the whole catalogue into canonical services by normalized
+     * name (the unified-catalogue layer). Same CatalogMapper the `catalog:map`
+     * command uses, so CLI and panel can't diverge. Fills only unmapped rows
+     * (never overwrites a hand-corrected link); the CLI's --relink is
+     * intentionally not exposed here, a blanket re-map is a deliberate,
+     * rare CLI action, not a one-click one.
+     */
+    public function autoMap(Request $request, CatalogMapper $mapper): RedirectResponse
+    {
+        $result = $mapper->mapAll(relink: false);
+
+        $summary = "Auto-map complete: {$result['canonicals_created']} canonical service(s) created, ".
+            "{$result['services_linked']} service(s) linked.";
+
+        AuditLog::record($request->user(), 'catalog.auto_mapped', $summary);
+
+        return redirect()->route('admin.services.index')->with('status', $summary);
+    }
+
+    /**
+     * Hand-correct one service's canonical link: pick an existing canonical
+     * service, create a new one from a typed name, or unlink entirely. A typed
+     * name wins over the select (find-or-create by normalized slug so it reuses
+     * an existing canonical rather than duplicating it).
+     */
+    public function remapCanonical(Request $request, Service $service): RedirectResponse
+    {
+        $validated = $request->validate([
+            'canonical_service_id' => ['nullable', 'integer', Rule::exists('canonical_services', 'id')],
+            'new_canonical_name' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $newName = trim((string) ($validated['new_canonical_name'] ?? ''));
+
+        if ($newName !== '') {
+            $slug = CanonicalService::slugFor($newName);
+
+            if ($slug === '') {
+                return back()->with('error', 'That name has no letters or numbers to map on.');
+            }
+
+            $canonical = CanonicalService::firstOrCreate(
+                ['slug' => $slug],
+                ['name' => $newName, 'category' => $service->category, 'is_active' => true],
+            );
+
+            $service->update(['canonical_service_id' => $canonical->id]);
+        } else {
+            // Empty select unlinks; otherwise link to the chosen canonical.
+            $service->update(['canonical_service_id' => $validated['canonical_service_id'] ?? null]);
+        }
+
+        AuditLog::record($request->user(), 'service.canonical_remapped', "Service #{$service->id} ({$service->name})");
+
+        return redirect()->route('admin.services.edit', $service)->with('status', 'Canonical mapping updated.');
     }
 
     public function update(Request $request, Service $service): RedirectResponse

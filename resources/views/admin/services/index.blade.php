@@ -3,6 +3,21 @@
         <x-slot:icon><x-icon.device-phone class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
+    {{-- Unified catalogue: group every provider's service rows into one
+         canonical item (by normalized name) so the storefront can show a
+         service once. Only fills unmapped rows; hand-corrections on the edit
+         page are never overwritten. --}}
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-slate-200 bg-white px-5 py-4">
+        <div>
+            <p class="text-sm font-semibold text-slate-800">Unified catalogue</p>
+            <p class="text-xs text-slate-500">Group provider services into canonical items by name. Review or correct any mapping on a service's Edit page.</p>
+        </div>
+        <form method="POST" action="{{ route('admin.services.auto-map') }}">
+            @csrf
+            <button type="submit" class="btn-primary">Auto-map catalogue</button>
+        </form>
+    </div>
+
     <!-- KPI band · Total Revenue reuses Overview's revenue source (reconciles exactly) -->
     <div class="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
         <x-admin.kpi label="Total Services" :value="number_format($kpiTotalServices)" chip="catalog" delay="0s"
@@ -85,7 +100,7 @@
                     <thead>
                         <tr>
                             <th class="w-10"><input type="checkbox" data-select-all-page aria-label="Select all on this page"></th>
-                            <th>Service</th><th>Code</th><th>Provider</th><th>Cost</th><th>Markup</th><th>Final</th><th>TTL</th><th>Status</th><th></th>
+                            <th>Service</th><th>Canonical</th><th>Code</th><th>Provider</th><th>Cost</th><th>Markup</th><th>Final</th><th>TTL</th><th>Status</th><th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -94,6 +109,13 @@
                             <tr>
                                 <td><input type="checkbox" name="service_ids[]" value="{{ $service->id }}" class="row-checkbox" data-row-checkbox></td>
                                 <td class="font-medium text-slate-800">{{ $service->name }}</td>
+                                <td>
+                                    @if ($service->canonicalService)
+                                        <span class="pill pill-blue">{{ $service->canonicalService->name }}</span>
+                                    @else
+                                        <span class="text-xs text-slate-300">unmapped</span>
+                                    @endif
+                                </td>
                                 <td class="font-mono text-xs">{{ $service->provider_service_code }}</td>
                                 <td><span class="pill pill-slate">{{ $providerName($service->provider) }}</span></td>
                                 <td class="text-slate-600">{{ $p ? \App\Support\Money::ngn($pricing->convertUsdToNgn((float) $p->cost)) : ', ' }}</td>
@@ -113,7 +135,7 @@
                                 <td class="text-right"><a href="{{ route('admin.services.edit', $service) }}" class="btn-secondary">Edit</a></td>
                             </tr>
                         @empty
-                            <tr><td colspan="10" class="px-6 py-6 text-center text-slate-400">No services.</td></tr>
+                            <tr><td colspan="11" class="px-6 py-6 text-center text-slate-400">No services.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

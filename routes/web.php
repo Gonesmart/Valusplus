@@ -103,6 +103,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/services', [\App\Http\Controllers\Admin\ServiceController::class, 'index'])->name('services.index');
     Route::post('/services/bulk/confirm', [\App\Http\Controllers\Admin\ServiceController::class, 'bulkConfirm'])->name('services.bulk.confirm');
     Route::post('/services/bulk/apply', [\App\Http\Controllers\Admin\ServiceController::class, 'bulkApply'])->name('services.bulk.apply');
+    // Unified-catalogue mapping: auto-group all services into canonical
+    // services, and hand-correct one service's canonical link.
+    Route::post('/services/auto-map', [\App\Http\Controllers\Admin\ServiceController::class, 'autoMap'])->name('services.auto-map');
+    Route::post('/services/{service}/canonical', [\App\Http\Controllers\Admin\ServiceController::class, 'remapCanonical'])->name('services.canonical');
     Route::get('/services/{service}/edit', [\App\Http\Controllers\Admin\ServiceController::class, 'edit'])->name('services.edit');
     Route::put('/services/{service}', [\App\Http\Controllers\Admin\ServiceController::class, 'update'])->name('services.update');
 

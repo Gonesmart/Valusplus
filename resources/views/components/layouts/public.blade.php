@@ -30,6 +30,7 @@
 </script>
 <style>
   body { background: #f1f1f0; }
+  html, body { overflow-x: clip; max-width: 100%; }
   .grain-dark { background-image: none; }
   /* form + card styles for the auth pages (matches the compiled app) */
   :root { --zone-primary:#122f29; --zone-accent:#a38857; }

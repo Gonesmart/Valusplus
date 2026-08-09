@@ -30,6 +30,9 @@
 </script>
 <style>
   body { background: #f1f1f0; }
+  /* Never let the page scroll sideways on mobile (clip, not hidden, so the
+     sticky header keeps working). */
+  html, body { overflow-x: clip; max-width: 100%; }
   .tabnum { font-variant-numeric: tabular-nums; }
   .card-soft { box-shadow: 0 1px 2px rgba(18,47,41,.05), 0 18px 40px -24px rgba(18,47,41,.35); }
   .reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }

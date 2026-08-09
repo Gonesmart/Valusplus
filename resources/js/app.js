@@ -454,3 +454,30 @@ if (bulkForm) {
         });
     });
 }
+
+/*
+ * Notification click-to-read. Marks the clicked notification read server-side,
+ * then follows the link. Because the feed only returns unread items, the item
+ * is gone on the next render. Navigation always proceeds, even if the mark
+ * request fails, so the click is never swallowed.
+ */
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('[data-notification-key]');
+    if (!link) return;
+    event.preventDefault();
+
+    const key = link.getAttribute('data-notification-key');
+    const href = link.getAttribute('href');
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const go = () => { window.location.href = href; };
+
+    fetch('/account/notifications/read', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-TOKEN': token,
+            'Accept': 'application/json',
+        },
+        body: 'key=' + encodeURIComponent(key),
+    }).then(go, go);
+});

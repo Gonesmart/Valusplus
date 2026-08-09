@@ -25,7 +25,7 @@
         </div>
         <div class="max-h-96 overflow-y-auto">
             @forelse ($bellItems ?? [] as $n)
-                <a href="{{ $n['url'] }}" class="flex items-start gap-3 px-4 py-3 transition hover:bg-slate-50">
+                <a href="{{ $n['url'] }}" data-notification-key="{{ $n['key'] }}" class="flex items-start gap-3 px-4 py-3 transition hover:bg-slate-50">
                     <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                         <x-dynamic-component :component="'icon.'.$n['icon']" class="h-4 w-4" />
                     </span>

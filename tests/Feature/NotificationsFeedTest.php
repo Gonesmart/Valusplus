@@ -99,10 +99,38 @@ class NotificationsFeedTest extends TestCase
         $this->actingAs($user)->post(route('account.notifications.read'))->assertRedirect();
 
         $this->assertNotNull($user->fresh()->notifications_read_at);
-        // The item is still listed, but no longer counted as new.
+        // The feed only shows unread items, so marking all read empties it.
         $feed = Notifications::for($user->fresh());
         $this->assertSame(0, $feed['count']);
-        $this->assertNotEmpty($feed['items']);
+        $this->assertEmpty($feed['items']);
+    }
+
+    public function test_reading_one_notification_removes_only_that_one(): void
+    {
+        $user = User::factory()->create();
+        $ids = [];
+        foreach (['A', 'B'] as $ref) {
+            $ids[] = $user->deposits()->create([
+                'gateway' => 'transactpay',
+                'gateway_reference' => 'ONE'.$ref,
+                'amount_ngn' => 14280,
+                'fee_ngn' => 0,
+                'net_amount_ngn' => 14280,
+                'rate_applied' => 1428,
+                'amount_usd' => 10,
+                'method' => \App\Enums\DepositMethod::Card,
+                'status' => DepositStatus::Completed,
+            ])->id;
+        }
+
+        $this->assertSame(2, Notifications::for($user)['count']);
+
+        $key = 'deposit-'.$ids[0];
+        $this->actingAs($user)->postJson(route('account.notifications.read'), ['key' => $key])->assertOk();
+
+        $feed = Notifications::for($user->fresh());
+        $this->assertSame(1, $feed['count']);
+        $this->assertFalse(collect($feed['items'])->contains('key', $key));
     }
 
     public function test_admin_sees_pending_deposit_notification(): void

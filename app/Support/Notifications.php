@@ -13,11 +13,14 @@ use App\Models\User;
  * Builds the topbar notification feed live from real account data, no separate
  * notifications table to keep in sync. Customers see their own recent activity
  * (codes received, refunds, wallet funding); admins see actionable queues
- * (deposits awaiting verification, new sign-ups, refunds to process). The
- * "count" drives the red dot: recent activity for customers, outstanding items
- * for admins.
+ * (deposits awaiting verification, refunds to process, new sign-ups).
  *
- * @phpstan-type NotificationItem array{icon: string, title: string, sub: ?string, time: ?\Illuminate\Support\Carbon, url: string}
+ * Read state is two-part: `notifications_read_at` is the bulk "mark all as
+ * read" cutoff, and `read_notifications` holds the stable keys of individual
+ * items the user has clicked. The feed only ever returns UNREAD items, so
+ * reading one (or all) makes it disappear, like an inbox.
+ *
+ * @phpstan-type NotificationItem array{key: string, icon: string, title: string, sub: ?string, time: ?\Illuminate\Support\Carbon, url: string}
  */
 class Notifications
 {
@@ -26,16 +29,17 @@ class Notifications
      */
     public static function for(User $user): array
     {
-        $feed = $user->isAdmin() ? self::admin() : self::customer($user);
+        $items = $user->isAdmin() ? self::admin() : self::customer($user);
 
-        // Unread = items newer than the user's last "mark all as read". Null
-        // read-marker means everything currently in the feed is unread.
         $readAt = $user->notifications_read_at;
-        $count = collect($feed)->filter(
-            fn ($i) => $i['time'] && (! $readAt || $i['time']->greaterThan($readAt))
-        )->count();
+        $readKeys = $user->read_notifications ?? [];
 
-        return ['items' => $feed, 'count' => $count];
+        $unread = collect($items)->filter(fn ($i) => $i['time']
+            && (! $readAt || $i['time']->greaterThan($readAt))
+            && ! in_array($i['key'], $readKeys, true)
+        )->values();
+
+        return ['items' => $unread->all(), 'count' => $unread->count()];
     }
 
     /** @return array<int, array> */
@@ -46,6 +50,7 @@ class Notifications
         $user->orders()->with('service')->whereNotNull('code')
             ->where('status', OrderStatus::Completed)->latest('updated_at')->limit(6)->get()
             ->each(fn (Order $o) => $items->push([
+                'key' => 'order-code-'.$o->id,
                 'icon' => 'check-circle',
                 'title' => 'Code received',
                 'sub' => trim(($o->service->name ?? 'Number').' · '.$o->code),
@@ -55,6 +60,7 @@ class Notifications
 
         $user->orders()->with('service')->where('status', OrderStatus::Refunded)->latest('updated_at')->limit(6)->get()
             ->each(fn (Order $o) => $items->push([
+                'key' => 'order-refund-'.$o->id,
                 'icon' => 'refresh',
                 'title' => 'Order refunded',
                 'sub' => ($o->service->name ?? 'Number').' · '.Money::ngnFromUsd((float) $o->user_price),
@@ -64,6 +70,7 @@ class Notifications
 
         $user->deposits()->where('status', DepositStatus::Completed)->latest('updated_at')->limit(6)->get()
             ->each(fn (Deposit $d) => $items->push([
+                'key' => 'deposit-'.$d->id,
                 'icon' => 'wallet',
                 'title' => 'Wallet funded',
                 'sub' => $d->amount_ngn !== null
@@ -77,8 +84,9 @@ class Notifications
     }
 
     /**
-     * Admin queue notifications. Each carries the timestamp of the most recent
-     * underlying event so the "new" count and mark-all-read behave correctly.
+     * Admin queue notifications. The key carries the latest underlying row id
+     * so a new event (e.g. another pending deposit) produces a fresh, unread
+     * notification even after the previous batch was marked read.
      *
      * @return array<int, array>
      */
@@ -89,6 +97,7 @@ class Notifications
         $pending = Deposit::where('status', DepositStatus::Pending)->latest()->get();
         if ($pending->isNotEmpty()) {
             $items->push([
+                'key' => 'admin-deposits-'.$pending->first()->id,
                 'icon' => 'money-bill',
                 'title' => $pending->count().' deposit'.($pending->count() === 1 ? '' : 's').' awaiting verification',
                 'sub' => 'Review and verify with the gateway',
@@ -100,6 +109,7 @@ class Notifications
         $refunds = Order::where('refund_pending', true)->latest('updated_at')->get();
         if ($refunds->isNotEmpty()) {
             $items->push([
+                'key' => 'admin-refunds-'.$refunds->first()->id,
                 'icon' => 'refresh',
                 'title' => $refunds->count().' refund'.($refunds->count() === 1 ? '' : 's').' to process',
                 'sub' => 'Orders flagged for refund',
@@ -111,6 +121,7 @@ class Notifications
         $newUsers = User::where('role', UserRole::User)->where('created_at', '>=', now()->subDay())->latest()->get();
         if ($newUsers->isNotEmpty()) {
             $items->push([
+                'key' => 'admin-signups-'.$newUsers->first()->id,
                 'icon' => 'users',
                 'title' => $newUsers->count().' new sign-up'.($newUsers->count() === 1 ? '' : 's').' today',
                 'sub' => 'In the last 24 hours',

@@ -44,16 +44,7 @@ class CanonicalCatalog
             ->orderBy('service_pricing.cost')
             ->orderBy('service_pricing.id')
             ->get()
-            ->map(fn (ServicePricing $row) => new CanonicalOffer(
-                canonicalServiceId: $canonical->id,
-                iso: strtoupper($iso),
-                provider: $row->provider_key,
-                servicePricingId: $row->id,
-                serviceId: (int) $row->service_id,
-                countryId: (int) $row->country_id,
-                cost: (float) $row->cost,
-                userPrice: (float) $row->user_price,
-            ));
+            ->map(fn (ServicePricing $row) => $this->makeOffer($row, $canonical->id, $iso));
     }
 
     /**
@@ -63,5 +54,57 @@ class CanonicalCatalog
     public function cheapestOffer(CanonicalService $canonical, string $iso): ?CanonicalOffer
     {
         return $this->offersFor($canonical, $iso)->first();
+    }
+
+    /**
+     * Every canonical service with at least one active provider offer in the
+     * given country, each paired with its cheapest offer, this is the unified
+     * storefront's product list for a country. Bounded by the ACTIVE
+     * (admin-curated) catalogue, so grouping the cost-ordered rows in PHP is
+     * cheap. Optional case-insensitive search on the canonical name.
+     *
+     * @return Collection<int, array{canonical: CanonicalService, offer: CanonicalOffer}>
+     */
+    public function availableForCountry(string $iso, ?string $search = null): Collection
+    {
+        $rows = ServicePricing::query()
+            ->select('service_pricing.*', 'services.canonical_service_id as cs_id', 'services.provider as provider_key')
+            ->join('services', 'services.id', '=', 'service_pricing.service_id')
+            ->join('countries', 'countries.id', '=', 'service_pricing.country_id')
+            ->whereNotNull('services.canonical_service_id')
+            ->where('services.is_active', true)
+            ->where('countries.is_active', true)
+            ->whereRaw('LOWER(countries.iso_code) = ?', [strtolower($iso)])
+            ->orderBy('service_pricing.cost')
+            ->orderBy('service_pricing.id')
+            ->get();
+
+        // Rows are cost-ordered, so the first row per canonical is its cheapest.
+        $cheapestByCanonical = $rows->groupBy('cs_id')->map->first();
+
+        $canonicals = CanonicalService::query()
+            ->whereIn('id', $cheapestByCanonical->keys()->all())
+            ->when($search !== null && trim($search) !== '', fn ($q) => $q->where('name', 'like', '%'.trim($search).'%'))
+            ->orderBy('name')
+            ->get();
+
+        return $canonicals->map(fn (CanonicalService $canonical) => [
+            'canonical' => $canonical,
+            'offer' => $this->makeOffer($cheapestByCanonical->get($canonical->id), $canonical->id, $iso),
+        ])->values();
+    }
+
+    private function makeOffer(ServicePricing $row, int $canonicalServiceId, string $iso): CanonicalOffer
+    {
+        return new CanonicalOffer(
+            canonicalServiceId: $canonicalServiceId,
+            iso: strtoupper($iso),
+            provider: $row->provider_key,
+            servicePricingId: $row->id,
+            serviceId: (int) $row->service_id,
+            countryId: (int) $row->country_id,
+            cost: (float) $row->cost,
+            userPrice: (float) $row->user_price,
+        );
     }
 }

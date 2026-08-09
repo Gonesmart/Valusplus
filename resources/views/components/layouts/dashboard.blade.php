@@ -83,6 +83,10 @@
                 (us1/us2/intl1/intl2), itself derived from config('providers.
                 servers'), masked labels only, never a real provider name.
             --}}
+            <a href="{{ route('storefront.index') }}" class="sidebar-link {{ request()->routeIs('storefront.*') ? 'is-active' : '' }}">
+                <x-icon.bolt /> <span>Buy a Number</span>
+            </a>
+
             @php($currentTab = request('tab', 'us1'))
             <a href="{{ route('dashboard', ['tab' => 'us1']) }}" class="sidebar-link {{ request()->routeIs('dashboard') && $currentTab === 'us1' ? 'is-active' : '' }}">
                 <x-icon.device-phone /> <span>{{ config('providers.panel_labels.us1.sidebar') }}</span>

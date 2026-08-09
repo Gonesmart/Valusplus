@@ -7,6 +7,7 @@ use App\Http\Controllers\DepositController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\Webhooks\NowPaymentsWebhookController;
@@ -41,6 +42,11 @@ Route::middleware(['auth'])->group(function () {
 
     // Clear the notification badge ("mark all as read").
     Route::post('/account/notifications/read', [\App\Http\Controllers\Settings\NotificationController::class, 'markRead'])->name('account.notifications.read');
+
+    // Unified storefront (Increment 2): one catalogue, pick country + service,
+    // one price, cheapest provider resolved server-side at buy time.
+    Route::get('/buy', [StorefrontController::class, 'index'])->name('storefront.index');
+    Route::post('/buy', [StorefrontController::class, 'buy'])->name('storefront.buy');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/recent-orders', [DashboardController::class, 'recentOrders'])->name('dashboard.recent-orders');

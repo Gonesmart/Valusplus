@@ -677,19 +677,27 @@
     color: rgba(241, 241, 240, 0.4); /* cream/40 */
 }
 [data-zone='app'] .sidebar-link {
-    color: rgba(241, 241, 240, 0.75); /* cream/75 */
+    color: rgba(241, 241, 240, 0.7); /* cream/70 */
+}
+[data-zone='app'] .sidebar-link svg {
+    color: rgba(241, 241, 240, 0.55); /* icons sit a touch quieter than the label */
 }
 [data-zone='app'] .sidebar-link:hover {
     background-color: rgba(241, 241, 240, 0.06);
     color: #f1f1f0; /* cream */
 }
-[data-zone='app'] .sidebar-link.is-active,
-[data-zone='app'] .sidebar-link.is-active:hover {
-    background-color: rgba(163, 136, 87, 0.18); /* gold-tinted active */
+[data-zone='app'] .sidebar-link:hover svg {
     color: #f1f1f0;
 }
+/* Clean neutral active pill (bizthom-style), with a slim gold rail for brand. */
+[data-zone='app'] .sidebar-link.is-active,
+[data-zone='app'] .sidebar-link.is-active:hover {
+    background-color: rgba(241, 241, 240, 0.09);
+    color: #f1f1f0;
+    box-shadow: inset 2px 0 0 0 #a38857;
+}
 [data-zone='app'] .sidebar-link.is-active svg {
-    color: #a38857; /* gold icon on the active item */
+    color: #f1f1f0;
 }
 
 /* App zone primary is pine (dark) with light text by default, no contrast fix

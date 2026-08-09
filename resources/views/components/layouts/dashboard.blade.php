@@ -29,13 +29,6 @@
             </a>
         </div>
 
-        {{-- Global search: submits to the storefront's own service filter. --}}
-        <form method="GET" action="{{ route('dashboard') }}" class="relative mx-auto hidden w-full max-w-xl md:block">
-            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-white/40"><x-icon.search class="h-4 w-4" /></span>
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Search services, countries…"
-                   class="w-full rounded-full border border-white/10 bg-white/[0.07] py-2.5 pl-11 pr-4 text-sm text-white placeholder-white/40 transition focus:border-gold/40 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-gold/30">
-        </form>
-
         <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             <a href="{{ route('wallet.index') }}" class="hidden items-center gap-1.5 rounded-full bg-gold px-3.5 py-2 text-sm font-semibold text-pine transition hover:bg-gold-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:inline-flex">
                 <x-icon.plus class="h-4 w-4" /> Fund

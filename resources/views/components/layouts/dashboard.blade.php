@@ -60,6 +60,7 @@
                     </div>
                     <a href="{{ route('wallet.index') }}" class="dropdown-item"><x-icon.wallet class="h-4 w-4 text-slate-400" /> Wallet</a>
                     <a href="{{ route('orders.index') }}" class="dropdown-item"><x-icon.history class="h-4 w-4 text-slate-400" /> Purchase History</a>
+                    <a href="{{ route('account.password.edit') }}" class="dropdown-item"><x-icon.lock class="h-4 w-4 text-slate-400" /> Change password</a>
                     <a href="{{ config('support.telegram') ?: '#' }}" @if(config('support.telegram')) target="_blank" rel="noopener noreferrer" @endif class="dropdown-item"><x-icon.telegram class="h-4 w-4 text-slate-400" /> Contact Support</a>
                     <a href="{{ config('support.channel') ?: '#' }}" @if(config('support.channel')) target="_blank" rel="noopener noreferrer" @endif class="dropdown-item"><x-icon.telegram class="h-4 w-4 text-slate-400" /> Join our Channel</a>
                     <form method="POST" action="{{ route('logout') }}">

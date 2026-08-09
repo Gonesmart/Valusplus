@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\AdminMetrics;
 use App\Services\WalletService;
@@ -79,5 +80,32 @@ class UserController extends Controller
         }
 
         return back()->with('status', 'Balance adjusted and recorded in the ledger.');
+    }
+
+    /**
+     * Permanently delete a customer. The DB cascades their orders, transactions,
+     * deposits, virtual accounts and favourites (foreign keys are
+     * cascadeOnDelete), and audit-log rows are preserved with a null actor
+     * (nullOnDelete). Guarded so an admin can neither delete themselves nor
+     * another admin from here.
+     */
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        if ($user->id === $request->user()->id) {
+            return back()->with('error', "You can't delete your own account.");
+        }
+
+        if ($user->isAdmin()) {
+            return back()->with('error', "Admin accounts can't be deleted here.");
+        }
+
+        $email = $user->email;
+        $user->delete();
+
+        AuditLog::record($request->user(), 'user.deleted', $email);
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('status', "User {$email} was permanently deleted.");
     }
 }

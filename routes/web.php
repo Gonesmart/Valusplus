@@ -33,6 +33,10 @@ Route::post('/webhooks/getatext', [ProviderWebhookController::class, 'getatext']
 Route::post('/webhooks/daisy', [ProviderWebhookController::class, 'daisy'])->name('webhooks.daisy');
 
 Route::middleware(['auth'])->group(function () {
+    // Change own password, available to both customers and admins.
+    Route::get('/account/password', [\App\Http\Controllers\Settings\PasswordController::class, 'edit'])->name('account.password.edit');
+    Route::put('/account/password', [\App\Http\Controllers\Settings\PasswordController::class, 'update'])->name('account.password.update');
+
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/recent-orders', [DashboardController::class, 'recentOrders'])->name('dashboard.recent-orders');
     Route::get('/dashboard/countries/{country}/services', [DashboardController::class, 'servicesForCountry'])->name('dashboard.country-services');
@@ -89,6 +93,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
     Route::get('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'show'])->name('users.show');
     Route::post('/users/{user}/adjust', [\App\Http\Controllers\Admin\UserController::class, 'adjustBalance'])->name('users.adjust');
+    Route::delete('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('users.destroy');
 
     Route::get('/services', [\App\Http\Controllers\Admin\ServiceController::class, 'index'])->name('services.index');
     Route::post('/services/bulk/confirm', [\App\Http\Controllers\Admin\ServiceController::class, 'bulkConfirm'])->name('services.bulk.confirm');

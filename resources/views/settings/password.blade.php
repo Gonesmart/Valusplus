@@ -1,0 +1,34 @@
+<x-dynamic-component :component="$layout" title="Change password">
+    <div class="mx-auto max-w-lg">
+        <div class="card">
+            <h2 class="text-lg font-semibold text-slate-900">Change password</h2>
+            <p class="mt-1 text-sm text-slate-500">Use at least 8 characters. You'll stay signed in on this device.</p>
+
+            <form method="POST" action="{{ route('account.password.update') }}" class="mt-5 space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div>
+                    <label class="field-label" for="current_password">Current password</label>
+                    <input type="password" name="current_password" id="current_password" class="field-input" required autocomplete="current-password">
+                    @error('current_password')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label class="field-label" for="password">New password</label>
+                    <input type="password" name="password" id="password" class="field-input" required autocomplete="new-password">
+                    @error('password')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label class="field-label" for="password_confirmation">Confirm new password</label>
+                    <input type="password" name="password_confirmation" id="password_confirmation" class="field-input" required autocomplete="new-password">
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="btn-primary">Update password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</x-dynamic-component>

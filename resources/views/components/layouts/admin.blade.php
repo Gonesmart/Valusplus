@@ -76,6 +76,11 @@
             <a href="{{ route('admin.announcement.edit') }}" class="sidebar-link {{ request()->routeIs('admin.announcement.*') ? 'is-active' : '' }}">
                 <x-icon.bell /> <span>Announcement</span>
             </a>
+
+            <div class="sidebar-heading">Account</div>
+            <a href="{{ route('account.password.edit') }}" class="sidebar-link {{ request()->routeIs('account.password.*') ? 'is-active' : '' }}">
+                <x-icon.lock /> <span>Change Password</span>
+            </a>
         </nav>
 
         <div class="mt-2 flex items-center gap-3 border-t border-white/10 pt-4">

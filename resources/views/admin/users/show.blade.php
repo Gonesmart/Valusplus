@@ -44,6 +44,23 @@
                     <button type="submit" class="btn-primary w-full">Apply adjustment</button>
                 </form>
             </div>
+
+            @unless ($user->isAdmin())
+                <!-- Danger zone -->
+                <div class="card ring-1 ring-rose-100">
+                    <h2 class="text-base font-semibold text-rose-700">Delete user</h2>
+                    <p class="mt-1 text-xs text-slate-500">Permanently removes {{ $user->email }} along with all their orders, deposits and transactions. This can't be undone.</p>
+                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="mt-4"
+                          onsubmit="return confirm('Permanently delete {{ $user->email }} and all of their data? This cannot be undone.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-[var(--radius-control)] bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Delete user permanently
+                        </button>
+                    </form>
+                </div>
+            @endunless
         </div>
 
         <!-- Activity -->

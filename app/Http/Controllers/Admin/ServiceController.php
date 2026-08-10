@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -78,6 +79,47 @@ class ServiceController extends Controller
             'providerLabel' => Provider::adminName($service->provider),
             'canonicalServices' => CanonicalService::orderBy('name')->get(),
         ]);
+    }
+
+    /**
+     * Pull a provider's latest service/country/price catalogue on demand. Runs
+     * the SAME `providers:sync` command the CLI uses (so panel and CLI can't
+     * diverge), then auto-maps any newly-imported rows into the canonical layer
+     * so an activated service groups correctly on the storefront. Read-only
+     * against the provider (a bulk list call, never a rent), so it's safe from
+     * the panel; new services always import inactive for review below.
+     */
+    public function sync(Request $request, CatalogMapper $mapper): RedirectResponse
+    {
+        $validated = $request->validate([
+            'provider' => ['required', Rule::in(array_map(fn (Provider $p) => $p->value, Provider::cases()))],
+        ]);
+
+        $key = $validated['provider'];
+        $label = Provider::adminName($key);
+
+        // The larger catalogues take a while to pull and upsert; let the request
+        // run past the default web time limit rather than 500-ing mid-import.
+        @set_time_limit(0);
+
+        $exitCode = Artisan::call('providers:sync', ['provider' => $key]);
+        $output = trim(Artisan::output());
+
+        if ($exitCode !== 0) {
+            AuditLog::record($request->user(), 'catalog.sync_failed', "[{$label}] {$output}");
+
+            return redirect()->route('admin.services.index')
+                ->with('error', $output !== '' ? $output : "Could not sync {$label}. Check its API key in Settings.");
+        }
+
+        // Link freshly-imported services into the canonical layer (same mapper
+        // as Auto-map) so they group with their peers once activated.
+        $map = $mapper->mapAll(relink: false);
+
+        $summary = trim("{$output} Canonical: {$map['canonicals_created']} created, {$map['services_linked']} linked.");
+        AuditLog::record($request->user(), 'catalog.synced', "[{$label}] {$summary}");
+
+        return redirect()->route('admin.services.index')->with('status', $summary);
     }
 
     /**

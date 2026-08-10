@@ -3,6 +3,25 @@
         <x-slot:icon><x-icon.device-phone class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
+    {{-- Sync a provider's live catalogue on demand. New services import
+         inactive (activate them below); read-only against the provider. --}}
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-slate-200 bg-white px-5 py-4">
+        <div>
+            <p class="text-sm font-semibold text-slate-800">Sync provider catalogue</p>
+            <p class="text-xs text-slate-500">Import the latest services, countries and prices from a provider. New services arrive <span class="font-medium text-slate-700">inactive</span> until you activate them below.</p>
+        </div>
+        <form method="POST" action="{{ route('admin.services.sync') }}" class="flex flex-wrap items-center gap-2">
+            @csrf
+            <select name="provider" required class="field-select sm:w-44">
+                <option value="" disabled selected>Choose provider…</option>
+                @foreach ($providers as $provider)
+                    <option value="{{ $provider->value }}">{{ $provider->adminLabel() }}</option>
+                @endforeach
+            </select>
+            <button type="submit" class="btn-primary">Sync now</button>
+        </form>
+    </div>
+
     {{-- Unified catalogue: group every provider's service rows into one
          canonical item (by normalized name) so the storefront can show a
          service once. Only fills unmapped rows; hand-corrections on the edit

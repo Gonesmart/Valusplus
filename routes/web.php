@@ -111,6 +111,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Unified-catalogue mapping: auto-group all services into canonical
     // services, and hand-correct one service's canonical link.
     Route::post('/services/auto-map', [\App\Http\Controllers\Admin\ServiceController::class, 'autoMap'])->name('services.auto-map');
+    // On-demand catalogue sync: pull a provider's latest services/prices.
+    Route::post('/services/sync', [\App\Http\Controllers\Admin\ServiceController::class, 'sync'])->name('services.sync');
     Route::post('/services/{service}/canonical', [\App\Http\Controllers\Admin\ServiceController::class, 'remapCanonical'])->name('services.canonical');
     Route::get('/services/{service}/edit', [\App\Http\Controllers\Admin\ServiceController::class, 'edit'])->name('services.edit');
     Route::put('/services/{service}', [\App\Http\Controllers\Admin\ServiceController::class, 'update'])->name('services.update');

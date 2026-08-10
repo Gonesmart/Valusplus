@@ -66,6 +66,15 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/vendor/apply', [\App\Http\Controllers\Marketplace\VendorApplicationController::class, 'create'])->name('vendor.apply');
     Route::post('/vendor/apply', [\App\Http\Controllers\Marketplace\VendorApplicationController::class, 'store'])->name('vendor.apply.store');
 
+    // Marketplace storefront + buyer orders. Gated by the feature flag in the
+    // controllers. Credentials are only ever revealed to the purchaser of a
+    // completed order on the purchase page.
+    Route::get('/marketplace', [\App\Http\Controllers\Marketplace\StorefrontController::class, 'index'])->name('marketplace.index');
+    Route::get('/marketplace/product/{product}', [\App\Http\Controllers\Marketplace\StorefrontController::class, 'show'])->name('marketplace.show');
+    Route::post('/marketplace/product/{product}/buy', [\App\Http\Controllers\Marketplace\OrderController::class, 'buy'])->name('marketplace.buy');
+    Route::get('/marketplace/purchases', [\App\Http\Controllers\Marketplace\OrderController::class, 'index'])->name('marketplace.purchases.index');
+    Route::get('/marketplace/purchases/{order}', [\App\Http\Controllers\Marketplace\OrderController::class, 'show'])->name('marketplace.purchases.show');
+
     // The unified storefront IS the dashboard: one catalogue, pick country +
     // service, one price, cheapest in-stock provider resolved server-side at
     // buy time (Increments 2-4 retired the old per-provider "server" tabs).
@@ -123,6 +132,15 @@ Route::middleware(['auth'])->group(function () {
 // signed-in vendor's own data.
 Route::middleware(['auth', 'vendor'])->prefix('vendor')->name('vendor.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Vendor\DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/products', [\App\Http\Controllers\Vendor\ProductController::class, 'index'])->name('products.index');
+    Route::get('/products/create', [\App\Http\Controllers\Vendor\ProductController::class, 'create'])->name('products.create');
+    Route::post('/products', [\App\Http\Controllers\Vendor\ProductController::class, 'store'])->name('products.store');
+    Route::get('/products/{product}', [\App\Http\Controllers\Vendor\ProductController::class, 'show'])->name('products.show');
+    Route::put('/products/{product}', [\App\Http\Controllers\Vendor\ProductController::class, 'update'])->name('products.update');
+    Route::post('/products/{product}/inventory', [\App\Http\Controllers\Vendor\ProductController::class, 'storeInventory'])->name('products.inventory.store');
+
+    Route::get('/sales', [\App\Http\Controllers\Vendor\SalesController::class, 'index'])->name('sales');
 });
 
 // Admin, gated to role=admin only. This is the one area where real provider

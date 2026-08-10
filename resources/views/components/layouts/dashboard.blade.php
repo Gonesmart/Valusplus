@@ -85,11 +85,21 @@
                     <x-icon.device-phone /> <span>My eSIMs</span>
                 </a>
             @endif
+            @if (config('marketplace.feature_enabled'))
+                <a href="{{ route('marketplace.index') }}" class="sidebar-link {{ request()->routeIs('marketplace.index') || request()->routeIs('marketplace.show') ? 'is-active' : '' }}">
+                    <x-icon.grid /> <span>Marketplace</span>
+                </a>
+            @endif
             <a href="{{ route('wallet.index') }}" class="sidebar-link {{ request()->routeIs('wallet.*') ? 'is-active' : '' }}">
                 <x-icon.wallet /> <span>Fund Wallet</span>
             </a>
 
             <div class="sidebar-heading">History</div>
+            @if (config('marketplace.feature_enabled'))
+                <a href="{{ route('marketplace.purchases.index') }}" class="sidebar-link {{ request()->routeIs('marketplace.purchases.*') ? 'is-active' : '' }}">
+                    <x-icon.grid /> <span>My Purchases</span>
+                </a>
+            @endif
             <a href="{{ route('orders.index') }}" class="sidebar-link {{ request()->routeIs('orders.*') ? 'is-active' : '' }}">
                 <x-icon.history /> <span>Purchase History</span>
                 @if (($sidebarCounts['purchases'] ?? 0) > 0)
@@ -120,6 +130,12 @@
                 @if (auth()->user()->isVendor())
                     <a href="{{ route('vendor.dashboard') }}" class="sidebar-link {{ request()->routeIs('vendor.dashboard') ? 'is-active' : '' }}">
                         <x-icon.grid /> <span>Vendor Dashboard</span>
+                    </a>
+                    <a href="{{ route('vendor.products.index') }}" class="sidebar-link {{ request()->routeIs('vendor.products.*') ? 'is-active' : '' }}">
+                        <x-icon.device-phone /> <span>My Products</span>
+                    </a>
+                    <a href="{{ route('vendor.sales') }}" class="sidebar-link {{ request()->routeIs('vendor.sales') ? 'is-active' : '' }}">
+                        <x-icon.money-bill /> <span>Sales</span>
                     </a>
                 @else
                     <a href="{{ route('vendor.apply') }}" class="sidebar-link {{ request()->routeIs('vendor.apply') ? 'is-active' : '' }}">

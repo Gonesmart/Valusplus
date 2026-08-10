@@ -101,6 +101,12 @@ class User extends Authenticatable
         return $this->hasMany(VendorApplication::class);
     }
 
+    /** @return HasMany<MarketplaceOrder, $this> */
+    public function marketplacePurchases(): HasMany
+    {
+        return $this->hasMany(MarketplaceOrder::class, 'buyer_id');
+    }
+
     /**
      * An approved, active vendor can reach the vendor dashboard. Admin status
      * is separate; being an admin does not by itself make someone a vendor.

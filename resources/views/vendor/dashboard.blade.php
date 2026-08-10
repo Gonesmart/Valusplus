@@ -25,16 +25,22 @@
         </div>
     </div>
 
-    <div class="card mt-6">
-        <p class="text-sm font-semibold text-slate-900">Selling tools are on the way</p>
-        <p class="mt-1 text-sm text-slate-500">Product listings, account inventory, orders, earnings and payouts are being rolled out. You will see them here as they go live.</p>
-        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            @foreach (['Products', 'Orders', 'Earnings', 'Payouts'] as $soon)
-                <div class="rounded-[var(--radius-control)] border border-dashed border-slate-200 px-3 py-4 text-center">
-                    <p class="text-sm font-medium text-slate-500">{{ $soon }}</p>
-                    <p class="text-[11px] text-slate-400">Coming soon</p>
-                </div>
-            @endforeach
-        </div>
+    <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <a href="{{ route('vendor.products.index') }}" class="card text-center transition hover:-translate-y-0.5 hover:shadow-lg">
+            <x-icon.device-phone class="mx-auto h-6 w-6 text-pine" />
+            <p class="mt-2 text-sm font-semibold text-slate-800">Products</p>
+            <p class="text-[11px] text-slate-400">Manage listings</p>
+        </a>
+        <a href="{{ route('vendor.sales') }}" class="card text-center transition hover:-translate-y-0.5 hover:shadow-lg">
+            <x-icon.money-bill class="mx-auto h-6 w-6 text-pine" />
+            <p class="mt-2 text-sm font-semibold text-slate-800">Sales</p>
+            <p class="text-[11px] text-slate-400">Orders &amp; earnings</p>
+        </a>
+        @foreach (['Payouts', 'Disputes'] as $soon)
+            <div class="rounded-[var(--radius-control)] border border-dashed border-slate-200 px-3 py-6 text-center">
+                <p class="text-sm font-medium text-slate-500">{{ $soon }}</p>
+                <p class="text-[11px] text-slate-400">Coming soon</p>
+            </div>
+        @endforeach
     </div>
 </x-layouts.dashboard>

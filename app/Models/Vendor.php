@@ -7,6 +7,7 @@ use App\Enums\VendorTier;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'user_id', 'display_name', 'status', 'tier', 'qualifying_sales_ngn',
@@ -28,6 +29,18 @@ class Vendor extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return HasMany<MarketplaceProduct, $this> */
+    public function products(): HasMany
+    {
+        return $this->hasMany(MarketplaceProduct::class);
+    }
+
+    /** @return HasMany<MarketplaceOrder, $this> */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(MarketplaceOrder::class);
     }
 
     public function isActive(): bool

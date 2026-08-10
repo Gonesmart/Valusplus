@@ -6,6 +6,7 @@ use App\Enums\DepositStatus;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Service;
+use App\Models\Setting;
 use App\Policies\OrderPolicy;
 use App\Services\ProviderManager;
 use App\Support\Notifications;
@@ -31,6 +32,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Order::class, OrderPolicy::class);
+
+        // Support/community links: an admin-set DB Setting wins over the .env
+        // fallback, so config('support.telegram') / config('support.community')
+        // stay the single read path everywhere (footer, sidebar, dashboard).
+        // Guarded, the settings table may not exist yet during a fresh migrate.
+        try {
+            config([
+                'support.telegram' => Setting::get('support_telegram_url', config('support.telegram')),
+                'support.community' => Setting::get('support_community_url', config('support.community')),
+            ]);
+        } catch (\Throwable) {
+            // Keep the .env-based config defaults if Settings isn't ready.
+        }
 
         // Brand the built-in ResetPassword notification as DeraAuth, no
         // provider/supplier names ever enter this flow, so there's nothing

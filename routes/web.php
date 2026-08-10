@@ -19,6 +19,12 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Public info pages (header/footer marketing layout). Static content, so a
+// plain Route::view is enough, no controller needed.
+Route::view('/faq', 'legal.faq')->name('faq');
+Route::view('/terms', 'legal.terms')->name('terms');
+Route::view('/anti-fraud-policy', 'legal.anti-fraud')->name('policy');
+
 // Server-to-server payment webhook, no auth, no CSRF (see bootstrap/app.php).
 // Authenticity is enforced by re-verifying every event against TransactPay.
 Route::post('/webhooks/transactpay', TransactPayWebhookController::class)->name('webhooks.transactpay');

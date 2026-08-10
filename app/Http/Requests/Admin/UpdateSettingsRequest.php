@@ -23,6 +23,11 @@ class UpdateSettingsRequest extends FormRequest
             // submissions that predate this field don't start failing validation.
             'provider_max_price_buffer_percent' => ['nullable', 'numeric', 'min:0', 'max:200'],
             'site_name' => ['required', 'string', 'max:255'],
+            // Support/community links shown in the footer, sidebar and account
+            // menu. Nullable so either can be cleared; must be a valid URL when
+            // set (e.g. a https://t.me/... Telegram link).
+            'support_telegram_url' => ['nullable', 'url', 'max:255'],
+            'support_community_url' => ['nullable', 'url', 'max:255'],
             // Provider API keys, optional (blank = keep existing). Stored
             // encrypted, never echoed back; see SettingController::update().
             'smspool_api_key' => ['nullable', 'string', 'max:255'],

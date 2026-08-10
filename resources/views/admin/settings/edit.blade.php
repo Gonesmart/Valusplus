@@ -65,6 +65,26 @@
                 </div>
             </div>
 
+            <!-- Support & community links -->
+            <div class="accent-card fade-in">
+                <h2 class="text-base font-semibold text-slate-900">Support &amp; Community</h2>
+                <p class="mt-1 text-sm text-slate-500">Links shown in the footer, sidebar and account menu. Paste full URLs (e.g. <span class="font-medium text-slate-700">https://t.me/yourchannel</span>). Leave blank to hide a link.</p>
+                <div class="mt-4 grid grid-cols-1 gap-4">
+                    <div>
+                        <label for="support_telegram_url" class="field-label">Support Telegram URL</label>
+                        <input id="support_telegram_url" type="url" name="support_telegram_url" placeholder="https://t.me/valusplussupport"
+                               value="{{ old('support_telegram_url', $supportTelegramUrl) }}" class="field-input">
+                        @error('support_telegram_url') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="support_community_url" class="field-label">Community Telegram URL</label>
+                        <input id="support_community_url" type="url" name="support_community_url" placeholder="https://t.me/valusplus"
+                               value="{{ old('support_community_url', $supportCommunityUrl) }}" class="field-input">
+                        @error('support_community_url') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
             <!-- Provider API keys (encrypted, write-only) -->
             <div class="accent-card fade-in">
                 <h2 class="text-base font-semibold text-slate-900">Provider API Keys</h2>

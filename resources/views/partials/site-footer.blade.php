@@ -19,10 +19,11 @@
     <div>
       <h4 class="font-600 text-cream">Support</h4>
       <ul class="mt-4 space-y-2.5 text-sm text-cream/60">
-        <li><a href="{{ config('support.telegram') ?: '#' }}" class="hover:text-gold transition-colors">Telegram</a></li>
-        <li><a href="{{ config('support.whatsapp') ?: '#' }}" class="hover:text-gold transition-colors">WhatsApp</a></li>
-        <li><a href="#" class="hover:text-gold transition-colors">FAQ</a></li>
-        <li><a href="#" class="hover:text-gold transition-colors">Terms</a></li>
+        <li><a href="{{ config('support.telegram') ?: '#' }}" @if(config('support.telegram')) target="_blank" rel="noopener noreferrer" @endif class="hover:text-gold transition-colors">Telegram support</a></li>
+        <li><a href="{{ config('support.community') ?: '#' }}" @if(config('support.community')) target="_blank" rel="noopener noreferrer" @endif class="hover:text-gold transition-colors">Community</a></li>
+        <li><a href="{{ route('faq') }}" class="hover:text-gold transition-colors">FAQ</a></li>
+        <li><a href="{{ route('terms') }}" class="hover:text-gold transition-colors">Terms</a></li>
+        <li><a href="{{ route('policy') }}" class="hover:text-gold transition-colors">Anti-Fraud Policy</a></li>
       </ul>
     </div>
     <div>

@@ -38,6 +38,10 @@ class SettingController extends Controller
             'usdNgnRate' => Setting::get('usd_ngn_rate', '0'),
             'buffer' => Setting::get('usd_ngn_buffer_percent', '0'),
             'markup' => Setting::get('default_markup_percentage', '0'),
+            // Reflect the saved value (config is hydrated from Settings in
+            // AppServiceProvider, falling back to .env when unset).
+            'supportTelegramUrl' => config('support.telegram'),
+            'supportCommunityUrl' => config('support.community'),
             'maxPriceBuffer' => Setting::get('provider_max_price_buffer_percent', '25'),
             'effectiveRate' => $this->pricing->effectiveUsdNgnRate(),
             // Masked hints only, the real keys are never sent to the browser.

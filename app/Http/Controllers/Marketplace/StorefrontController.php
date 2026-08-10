@@ -29,6 +29,7 @@ class StorefrontController extends Controller
             ->active()
             ->whereHas('inventory', fn ($q) => $q->where('status', InventoryStatus::Available))
             ->with(['vendor', 'category'])
+            ->withCount(['inventory as available_count' => fn ($q) => $q->where('status', InventoryStatus::Available)])
             ->when($category !== '', fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $category)))
             ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
             ->latest()

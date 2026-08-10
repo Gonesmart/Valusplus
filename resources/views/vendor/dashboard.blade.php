@@ -18,6 +18,20 @@
             <p class="text-xs text-slate-400">Current tier</p>
             <p class="mt-1 text-lg font-semibold text-slate-900">{{ $vendor->tier->label() }}</p>
             <p class="text-xs text-slate-400">You keep {{ rtrim(rtrim(number_format($vendor->tier->vendorPercent(), 2), '0'), '.') }}% of each sale</p>
+
+            @if ($vendor->nextTier())
+                <div class="mt-3">
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full bg-gold" style="width: {{ $vendor->tierProgressPercent() }}%"></div>
+                    </div>
+                    <p class="mt-1.5 text-[11px] text-slate-400">
+                        ₦{{ number_format($vendor->amountToNextTierNgn(), 0) }} more in cleared sales to reach
+                        {{ $vendor->nextTier()->label() }} ({{ rtrim(rtrim(number_format($vendor->nextTier()->vendorPercent(), 2), '0'), '.') }}%)
+                    </p>
+                </div>
+            @else
+                <p class="mt-3 text-[11px] font-medium text-emerald-600">Top tier reached, best rate unlocked.</p>
+            @endif
         </div>
         <div class="card">
             <p class="text-xs text-slate-400">Available to withdraw</p>

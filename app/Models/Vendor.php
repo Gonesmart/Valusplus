@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'user_id', 'display_name', 'status', 'tier', 'qualifying_sales_ngn',
-    'approved_by', 'approved_at',
+    'user_id', 'display_name', 'bio', 'payout_details', 'status', 'tier',
+    'qualifying_sales_ngn', 'approved_by', 'approved_at',
 ])]
 class Vendor extends Model
 {
@@ -95,5 +95,34 @@ class Vendor extends Model
     public function availableEarningsNgn(): float
     {
         return round($this->releasedEarningsNgn() - $this->withdrawnNgn(), 2);
+    }
+
+    // --- Tier progress (MASTER §14-15) -------------------------------------
+
+    public function nextTier(): ?VendorTier
+    {
+        return $this->tier->next();
+    }
+
+    /** Remaining qualifying (released) sales needed to reach the next tier. */
+    public function amountToNextTierNgn(): float
+    {
+        $next = $this->nextTier();
+
+        return $next === null
+            ? 0.0
+            : max(0.0, round($next->thresholdNgn() - (float) $this->qualifying_sales_ngn, 2));
+    }
+
+    /** Progress toward the next tier as a 0-100 percentage (0 at top tier). */
+    public function tierProgressPercent(): float
+    {
+        $next = $this->nextTier();
+
+        if ($next === null || $next->thresholdNgn() <= 0) {
+            return 100.0;
+        }
+
+        return round(min(100.0, (float) $this->qualifying_sales_ngn / $next->thresholdNgn() * 100), 1);
     }
 }

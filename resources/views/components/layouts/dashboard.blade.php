@@ -143,6 +143,9 @@
                     <a href="{{ route('vendor.disputes.index') }}" class="sidebar-link {{ request()->routeIs('vendor.disputes.*') ? 'is-active' : '' }}">
                         <x-icon.shield-check /> <span>Disputes</span>
                     </a>
+                    <a href="{{ route('vendor.profile.edit') }}" class="sidebar-link {{ request()->routeIs('vendor.profile.*') ? 'is-active' : '' }}">
+                        <x-icon.users /> <span>Vendor Profile</span>
+                    </a>
                 @else
                     <a href="{{ route('vendor.apply') }}" class="sidebar-link {{ request()->routeIs('vendor.apply') ? 'is-active' : '' }}">
                         <x-icon.grid /> <span>Become a Vendor</span>

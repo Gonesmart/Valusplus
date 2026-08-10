@@ -37,7 +37,10 @@
             <div>
                 <label class="mb-1 block text-xs font-medium text-slate-500" for="destination">Bank details</label>
                 <textarea id="destination" name="destination" rows="2" class="field-input"
-                          placeholder="Bank name, account number, account name" required>{{ old('destination') }}</textarea>
+                          placeholder="Bank name, account number, account name" required>{{ old('destination', $vendor->payout_details) }}</textarea>
+                @if ($vendor->payout_details)
+                    <p class="mt-1 text-xs text-slate-400">Prefilled from your <a href="{{ route('vendor.profile.edit') }}" class="text-pine underline">profile</a>.</p>
+                @endif
                 @error('destination')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             </div>
             <button type="submit" class="btn-primary" @disabled($available <= 0)>Request payout</button>

@@ -283,4 +283,21 @@ class MarketplaceSettlementTest extends TestCase
 
         $this->assertSame(VendorTier::Tier2, $vendor->fresh()->tier);
     }
+
+    public function test_released_sales_reach_tier_three_threshold(): void
+    {
+        $vendor = $this->vendor();
+        $product = $this->product($vendor, 10_000_000); // ₦10M released → Tier 3
+        $this->stock($product);
+        $buyer = User::factory()->create(['balance' => 1_000_000]);
+
+        $order = app(MarketplaceOrderService::class)->purchase($buyer, $product);
+        $order->update(['protection_until' => now()->subMinute()]);
+        app(MarketplaceReleaseService::class)->releaseDue();
+
+        $vendor->refresh();
+        $this->assertSame(VendorTier::Tier3, $vendor->tier);
+        // Tier 3 keeps 95% (5% fee); nothing further to climb.
+        $this->assertNull($vendor->nextTier());
+    }
 }

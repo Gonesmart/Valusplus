@@ -124,4 +124,20 @@ class MarketplaceVendorProductTest extends TestCase
             'price_ngn' => 100, 'preview_link' => 'javascript:alert(1)', 'rights_attested' => '1',
         ])->assertSessionHasErrors('preview_link');
     }
+
+    public function test_vendor_can_update_their_own_profile(): void
+    {
+        [$user, $vendor] = $this->vendorUser();
+
+        $this->actingAs($user)->put(route('vendor.profile.update'), [
+            'display_name' => 'Renamed Store',
+            'bio' => 'Fast delivery, genuine accounts.',
+            'payout_details' => 'GTBank 0123456789, Renamed Store',
+        ])->assertRedirect();
+
+        $vendor->refresh();
+        $this->assertSame('Renamed Store', $vendor->display_name);
+        $this->assertSame('Fast delivery, genuine accounts.', $vendor->bio);
+        $this->assertSame('GTBank 0123456789, Renamed Store', $vendor->payout_details);
+    }
 }

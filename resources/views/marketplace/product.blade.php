@@ -6,8 +6,17 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="lg:col-span-2">
             <div class="card">
-                <p class="text-xs text-slate-400">{{ $product->category->name }} · sold by {{ $product->vendor->display_name }}</p>
+                <p class="text-xs text-slate-400">{{ $product->category->name }}</p>
                 <h1 class="mt-1 text-xl font-semibold text-slate-900">{{ $product->name }}</h1>
+
+                <div class="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
+                    <x-icon.shield-check class="h-4 w-4 shrink-0 text-emerald-500" />
+                    <span>Sold by <span class="font-medium text-slate-700">{{ $product->vendor->display_name }}</span></span>
+                    <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-600">Verified vendor</span>
+                </div>
+                @if ($product->vendor->bio)
+                    <p class="mt-1 text-xs text-slate-400">{{ $product->vendor->bio }}</p>
+                @endif
 
                 <div class="prose-legal mt-4 text-sm leading-relaxed text-slate-600">{!! nl2br(e($product->description)) !!}</div>
 

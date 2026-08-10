@@ -149,6 +149,10 @@ Route::middleware(['auth', 'vendor'])->prefix('vendor')->name('vendor.')->group(
     Route::get('/payouts', [\App\Http\Controllers\Vendor\PayoutController::class, 'index'])->name('payouts.index');
     Route::post('/payouts', [\App\Http\Controllers\Vendor\PayoutController::class, 'store'])->name('payouts.store');
     Route::get('/disputes', [\App\Http\Controllers\Vendor\DisputeController::class, 'index'])->name('disputes.index');
+
+    // Vendor profile (display name, public bio, default payout account).
+    Route::get('/profile', [\App\Http\Controllers\Vendor\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [\App\Http\Controllers\Vendor\ProfileController::class, 'update'])->name('profile.update');
 });
 
 // Admin, gated to role=admin only. This is the one area where real provider

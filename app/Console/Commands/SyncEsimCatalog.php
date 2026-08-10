@@ -54,46 +54,63 @@ class SyncEsimCatalog extends Command
         }
 
         $new = 0;
+        $skipped = 0;
 
         foreach ($rows as $row) {
-            $plan = EsimPlan::query()->firstOrNew([
-                'provider' => $key,
-                'provider_plan_code' => $row['provider_plan_code'],
-            ]);
-            $isNew = ! $plan->exists;
+            // One malformed row (e.g. a provider field that overflows a column)
+            // must never abort the whole catalogue: log it, skip it, carry on.
+            try {
+                $plan = EsimPlan::query()->firstOrNew([
+                    'provider' => $key,
+                    'provider_plan_code' => $row['provider_plan_code'],
+                ]);
+                $isNew = ! $plan->exists;
 
-            $plan->fill([
-                'slug' => $row['slug'],
-                'name' => $row['name'],
-                'description' => $row['description'],
-                'country_code' => $row['country_code'],
-                'country_name' => $row['country_name'],
-                'region' => $row['region'],
-                'data_amount_bytes' => $row['data_amount_bytes'],
-                'unlimited' => $row['unlimited'],
-                'duration_days' => $row['duration_days'],
-                'speed' => $row['speed'],
-                'provider_cost' => $row['provider_cost'],
-                'currency' => $row['currency'],
-                'supports_topup' => $row['supports_topup'],
-                'raw' => $row['raw'],
-                'last_synced_at' => now(),
-            ]);
+                $plan->fill([
+                    'slug' => $row['slug'],
+                    'name' => $row['name'],
+                    'description' => $row['description'],
+                    'country_code' => $row['country_code'],
+                    'country_name' => $row['country_name'],
+                    'region' => $row['region'],
+                    'data_amount_bytes' => $row['data_amount_bytes'],
+                    'unlimited' => $row['unlimited'],
+                    'duration_days' => $row['duration_days'],
+                    'speed' => $row['speed'],
+                    'provider_cost' => $row['provider_cost'],
+                    'currency' => $row['currency'],
+                    'supports_topup' => $row['supports_topup'],
+                    'raw' => $row['raw'],
+                    'last_synced_at' => now(),
+                ]);
 
-            // New plans stay inactive until an admin reviews them; existing
-            // plans keep their is_active + markup as set by the admin.
-            if ($isNew) {
-                $plan->is_active = false;
-                $new++;
+                // New plans stay inactive until an admin reviews them; existing
+                // plans keep their is_active + markup as set by the admin.
+                if ($isNew) {
+                    $plan->is_active = false;
+                }
+
+                $plan->save();
+
+                // Recompute the sell price from the (possibly refreshed) cost.
+                $pricing->reprice($plan);
+
+                if ($isNew) {
+                    $new++;
+                }
+            } catch (Throwable $e) {
+                report($e);
+                Log::warning('esim.sync.row_skipped', [
+                    'provider' => $key,
+                    'code' => $row['provider_plan_code'] ?? null,
+                    'message' => $e->getMessage(),
+                ]);
+                $skipped++;
             }
-
-            $plan->save();
-
-            // Recompute the sell price from the (possibly refreshed) cost.
-            $pricing->reprice($plan);
         }
 
-        $summary = "Synced {$rows->count()} plan(s) for [{$key}], {$new} new (inactive until reviewed).";
+        $skippedNote = $skipped > 0 ? " {$skipped} skipped (see logs)." : '';
+        $summary = "Synced {$rows->count()} plan(s) for [{$key}], {$new} new (inactive until reviewed).{$skippedNote}";
         $this->writeStatus('done', "{$label}: {$summary}");
         $this->info($summary);
 

@@ -272,13 +272,18 @@ class EsimGoProvider implements EsimProviderInterface
     {
         $countries = $bundle['countries'] ?? null;
 
-        if (is_array($countries) && isset($countries[0])) {
-            $c = $countries[0];
-
-            return is_array($c) ? (string) ($c['iso'] ?? $c['name'] ?? '') : (string) $c;
+        if (! is_array($countries) || ! isset($countries[0])) {
+            return null;
         }
 
-        return null;
+        $c = $countries[0];
+        $iso = is_array($c) ? (string) ($c['iso'] ?? '') : (string) $c;
+
+        // eSIM Go reuses the `iso` field for REGION names on regional bundles
+        // (e.g. "Caribbean"), which are not ISO country codes and overflow the
+        // country_code column. Keep only a real 2-3 letter code; a region is
+        // captured in country_name/region instead.
+        return preg_match('/^[A-Za-z]{2,3}$/', $iso) ? strtoupper($iso) : null;
     }
 
     /**

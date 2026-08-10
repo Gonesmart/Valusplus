@@ -11,9 +11,9 @@
                 <p class="text-sm font-semibold text-slate-900">New API key for {{ session('new_api_key_owner') }}</p>
             </div>
             <p class="mt-1 text-xs text-slate-500">Copy it now and hand it to the reseller. It is not stored and cannot be shown again.</p>
-            <div class="mt-3 flex items-center gap-2">
-                <code class="min-w-0 flex-1 truncate rounded-[var(--radius-control)] bg-slate-900 px-3 py-2.5 font-mono text-sm text-emerald-300" id="new-key">{{ session('new_api_key') }}</code>
-                <button type="button" class="btn-secondary shrink-0" onclick="navigator.clipboard.writeText(document.getElementById('new-key').textContent).then(()=>{this.textContent='Copied';})">Copy</button>
+            <div class="mt-3 flex items-center gap-2 rounded-[var(--radius-control)] bg-pine px-3 py-2.5">
+                <code class="min-w-0 flex-1 truncate font-mono text-sm text-cream" id="new-key">{{ session('new_api_key') }}</code>
+                <button type="button" class="shrink-0 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-cream transition hover:bg-white/20" onclick="navigator.clipboard.writeText(document.getElementById('new-key').textContent).then(()=>{this.textContent='Copied';})">Copy</button>
             </div>
         </div>
     @endif

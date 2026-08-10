@@ -1,8 +1,13 @@
 <x-layouts.dashboard title="API Keys">
     <div class="mx-auto max-w-3xl">
-        <div class="mb-6">
-            <h1 class="text-xl font-bold text-slate-900">API Keys</h1>
-            <p class="text-sm text-slate-500">Build on the {{ config('app.name') }} SMS API. Your API balance is your wallet balance. Keep keys secret, treat them like a password.</p>
+        <div class="mb-6 flex items-center gap-3">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine/10 text-pine">
+                <x-icon.key class="h-5 w-5" />
+            </span>
+            <div>
+                <h1 class="text-xl font-semibold text-slate-900">API Keys</h1>
+                <p class="text-sm text-slate-500">Build on the {{ config('app.name') }} SMS API. Your API balance is your wallet balance. Keep keys secret, treat them like a password.</p>
+            </div>
         </div>
 
         {{-- The secret is shown exactly once, right after creation. --}}
@@ -13,9 +18,9 @@
                     <p class="text-sm font-semibold text-slate-900">Your new API key</p>
                 </div>
                 <p class="mt-1 text-xs text-slate-500">Copy it now. For your security we do not store it and cannot show it again.</p>
-                <div class="mt-3 flex items-center gap-2">
-                    <code class="min-w-0 flex-1 truncate rounded-[var(--radius-control)] bg-slate-900 px-3 py-2.5 font-mono text-sm text-emerald-300" id="new-key">{{ session('new_api_key') }}</code>
-                    <button type="button" class="btn-secondary shrink-0" onclick="navigator.clipboard.writeText(document.getElementById('new-key').textContent).then(()=>{this.textContent='Copied';})">Copy</button>
+                <div class="mt-3 flex items-center gap-2 rounded-[var(--radius-control)] bg-pine px-3 py-2.5">
+                    <code class="min-w-0 flex-1 truncate font-mono text-sm text-cream" id="new-key">{{ session('new_api_key') }}</code>
+                    <button type="button" class="shrink-0 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-cream transition hover:bg-white/20" onclick="navigator.clipboard.writeText(document.getElementById('new-key').textContent).then(()=>{this.textContent='Copied';})">Copy</button>
                 </div>
             </div>
         @endif

@@ -4,9 +4,14 @@
     </x-admin.page-header>
 
     @unless ($featureEnabled)
-        <div class="accent-card mb-6 border-l-4 border-amber-400">
-            <p class="text-sm font-semibold text-slate-900">The eSIM storefront is switched off</p>
-            <p class="mt-1 text-xs text-slate-500">Set <code class="font-mono">ESIM_ENABLED=true</code> (and enable at least one provider) to show the "Buy eSIM" storefront to customers. You can still sync and price plans while it is off.</p>
+        <div class="card mb-6 flex items-start gap-3">
+            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                <x-icon.globe class="h-4 w-4" />
+            </span>
+            <div>
+                <p class="text-sm font-semibold text-slate-900">The eSIM storefront is switched off</p>
+                <p class="mt-1 text-xs text-slate-500">Turn on <span class="font-medium text-slate-700">"Show eSIM storefront"</span> in <a href="{{ route('admin.settings.edit') }}" class="font-medium text-pine underline">Settings</a> (and enable at least one provider) to show the "Buy eSIM" storefront to customers. You can still sync and price plans while it is off.</p>
+            </div>
         </div>
     @endunless
 

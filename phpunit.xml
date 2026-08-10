@@ -36,5 +36,8 @@
              Http::fake(), never the local-only FakeSmsProvider, regardless
              of what a developer's own .env has PROVIDERS_FAKE set to. -->
         <env name="PROVIDERS_FAKE" value="false"/>
+        <!-- Same discipline for eSIM: always the real adapters + Http::fake,
+             never FakeEsimProvider, whatever a developer's .env ESIM_FAKE is. -->
+        <env name="ESIM_FAKE" value="false"/>
     </php>
 </phpunit>

@@ -27,6 +27,7 @@ class SettingController extends Controller
         'smspool_api_key', 'getatext_api_key', 'daisy_api_key', 'hero_api_key',
         'transactpay_public_key', 'transactpay_secret_key', 'transactpay_encryption_key',
         'nowpayments_api_key', 'nowpayments_ipn_secret',
+        'esim_access_code', 'esim_access_secret', 'esim_go_api_key',
     ];
 
     public function __construct(private readonly PricingCalculator $pricing) {}
@@ -54,6 +55,15 @@ class SettingController extends Controller
             'transactpayEncryptionKeyHint' => Setting::maskedSecret('transactpay_encryption_key'),
             'nowpaymentsApiKeyHint' => Setting::maskedSecret('nowpayments_api_key'),
             'nowpaymentsIpnSecretHint' => Setting::maskedSecret('nowpayments_ipn_secret'),
+            // eSIM providers: master storefront toggle + per-provider enable +
+            // encrypted credentials. Toggle states are read from config (which
+            // AppServiceProvider hydrates from these same Settings).
+            'esimEnabled' => (bool) config('esim.feature_enabled'),
+            'esimAccessEnabled' => (bool) config('esim.esim_access.enabled'),
+            'esimGoEnabled' => (bool) config('esim.esim_go.enabled'),
+            'esimAccessCodeHint' => Setting::maskedSecret('esim_access_code'),
+            'esimAccessSecretHint' => Setting::maskedSecret('esim_access_secret'),
+            'esimGoApiKeyHint' => Setting::maskedSecret('esim_go_api_key'),
             // Webhook URLs are not secret, shown read-only + copyable. Hero has no
             // documented SMS webhook (poll only), so it has no entry here.
             'webhookUrls' => [
@@ -62,6 +72,8 @@ class SettingController extends Controller
                 ['label' => \App\Enums\Provider::Daisy->adminLabel(), 'url' => route('webhooks.daisy')],
                 ['label' => 'TransactPay', 'url' => route('webhooks.transactpay')],
                 ['label' => 'NOWPayments (IPN)', 'url' => route('webhooks.nowpayments')],
+                ['label' => \App\Enums\EsimProvider::EsimAccess->adminLabel(), 'url' => route('webhooks.esim-access')],
+                ['label' => \App\Enums\EsimProvider::EsimGo->adminLabel(), 'url' => route('webhooks.esim-go')],
             ],
         ]);
     }

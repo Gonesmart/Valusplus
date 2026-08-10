@@ -160,6 +160,86 @@
                 </div>
             </div>
 
+            <!-- eSIM providers (toggles + encrypted credentials) -->
+            <div class="accent-card fade-in">
+                <h2 class="text-base font-semibold text-slate-900">eSIM Providers</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Credentials are stored <span class="font-semibold text-slate-700">encrypted at rest</span> (blank keeps
+                    the current value). Enable a provider, save, then sync its catalogue on the
+                    <a href="{{ route('admin.esim.providers.index') }}" class="font-medium text-pine underline">eSIM Providers</a> page.
+                </p>
+
+                <label class="mt-4 flex items-start gap-3 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                    <input type="hidden" name="esim_enabled" value="0">
+                    <input type="checkbox" name="esim_enabled" value="1" @checked($esimEnabled)
+                           class="mt-0.5 rounded border-slate-300 text-pine focus:ring-pine">
+                    <span>
+                        <span class="block text-sm font-medium text-slate-800">Show eSIM storefront to customers</span>
+                        <span class="block text-xs text-slate-400">Master switch for the "Buy eSIM" / "My eSIMs" pages. Keep off until a provider is enabled and plans are priced.</span>
+                    </span>
+                </label>
+
+                <div class="mt-5 space-y-6">
+                    <div>
+                        <label class="flex items-center gap-2">
+                            <input type="hidden" name="esim_access_enabled" value="0">
+                            <input type="checkbox" name="esim_access_enabled" value="1" @checked($esimAccessEnabled)
+                                   class="rounded border-slate-300 text-pine focus:ring-pine">
+                            <span class="text-sm font-semibold text-slate-700">Enable eSIM Access</span>
+                        </label>
+                        <div class="mt-3 space-y-4">
+                            <div>
+                                <label for="esim_access_code" class="field-label">Access code</label>
+                                <input id="esim_access_code" type="password" name="esim_access_code" value=""
+                                       autocomplete="off" autocorrect="off" spellcheck="false"
+                                       placeholder="{{ $esimAccessCodeHint ? 'Current: '.$esimAccessCodeHint.', paste to replace' : 'Not set, paste code' }}"
+                                       class="field-input">
+                                <p class="mt-1 text-xs text-slate-400">
+                                    @if ($esimAccessCodeHint) Current: <span class="font-mono">{{ $esimAccessCodeHint }}</span>
+                                    @else No code stored, using the <span class="font-mono">.env</span> fallback. @endif
+                                </p>
+                                @error('esim_access_code') <p class="field-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="esim_access_secret" class="field-label">Secret key</label>
+                                <input id="esim_access_secret" type="password" name="esim_access_secret" value=""
+                                       autocomplete="off" autocorrect="off" spellcheck="false"
+                                       placeholder="{{ $esimAccessSecretHint ? 'Current: '.$esimAccessSecretHint.', paste to replace' : 'Not set, paste key' }}"
+                                       class="field-input">
+                                <p class="mt-1 text-xs text-slate-400">
+                                    @if ($esimAccessSecretHint) Current: <span class="font-mono">{{ $esimAccessSecretHint }}</span>
+                                    @else No key stored, using the <span class="font-mono">.env</span> fallback. @endif
+                                </p>
+                                @error('esim_access_secret') <p class="field-error">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-100"></div>
+
+                    <div>
+                        <label class="flex items-center gap-2">
+                            <input type="hidden" name="esim_go_enabled" value="0">
+                            <input type="checkbox" name="esim_go_enabled" value="1" @checked($esimGoEnabled)
+                                   class="rounded border-slate-300 text-pine focus:ring-pine">
+                            <span class="text-sm font-semibold text-slate-700">Enable eSIM Go</span>
+                        </label>
+                        <div class="mt-3">
+                            <label for="esim_go_api_key" class="field-label">API key</label>
+                            <input id="esim_go_api_key" type="password" name="esim_go_api_key" value=""
+                                   autocomplete="off" autocorrect="off" spellcheck="false"
+                                   placeholder="{{ $esimGoApiKeyHint ? 'Current: '.$esimGoApiKeyHint.', paste to replace' : 'Not set, paste key' }}"
+                                   class="field-input">
+                            <p class="mt-1 text-xs text-slate-400">
+                                @if ($esimGoApiKeyHint) Current: <span class="font-mono">{{ $esimGoApiKeyHint }}</span>
+                                @else No key stored, using the <span class="font-mono">.env</span> fallback. @endif
+                            </p>
+                            @error('esim_go_api_key') <p class="field-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Payment Gateway Keys (encrypted, write-only) -->
             <div class="accent-card fade-in">
                 <h2 class="text-base font-semibold text-slate-900">Payment Gateway Keys</h2>

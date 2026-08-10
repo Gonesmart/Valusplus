@@ -43,6 +43,15 @@ class UpdateSettingsRequest extends FormRequest
             'transactpay_encryption_key' => ['nullable', 'string', 'max:8000'],
             'nowpayments_api_key' => ['nullable', 'string', 'max:255'],
             'nowpayments_ipn_secret' => ['nullable', 'string', 'max:255'],
+            // eSIM storefront + provider toggles. Hidden 0-field + checkbox, so
+            // these always arrive as '0'/'1'.
+            'esim_enabled' => ['nullable', 'boolean'],
+            'esim_access_enabled' => ['nullable', 'boolean'],
+            'esim_go_enabled' => ['nullable', 'boolean'],
+            // eSIM provider credentials, encrypted, blank keeps existing.
+            'esim_access_code' => ['nullable', 'string', 'max:255'],
+            'esim_access_secret' => ['nullable', 'string', 'max:255'],
+            'esim_go_api_key' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

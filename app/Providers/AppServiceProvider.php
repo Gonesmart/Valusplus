@@ -45,6 +45,20 @@ class AppServiceProvider extends ServiceProvider
                 'support.telegram' => Setting::get('support_telegram_url', config('support.telegram')),
                 'support.community' => Setting::get('support_community_url', config('support.community')),
             ]);
+
+            // eSIM enable flags: an admin-set DB Setting wins over the .env
+            // fallback, so the whole module can be turned on/off from the
+            // Settings page without editing .env. A missing Setting keeps the
+            // env-based config default; a present one ('0'/'1') overrides it.
+            $overrideFlag = function (string $settingKey, string $configKey): void {
+                $value = Setting::get($settingKey, null);
+                if ($value !== null) {
+                    config([$configKey => (bool) (int) $value]);
+                }
+            };
+            $overrideFlag('esim_enabled', 'esim.feature_enabled');
+            $overrideFlag('esim_access_enabled', 'esim.esim_access.enabled');
+            $overrideFlag('esim_go_enabled', 'esim.esim_go.enabled');
         } catch (\Throwable) {
             // Keep the .env-based config defaults if Settings isn't ready.
         }

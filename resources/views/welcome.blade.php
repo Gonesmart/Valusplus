@@ -135,7 +135,7 @@
         <div class="reveal rounded-2xl bg-white p-6 card-soft" style="transition-delay:.08s">
           <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3" stroke-linecap="round"/></svg></div>
           <h3 class="mt-5 font-600 text-lg">2 · Pick a service</h3>
-          <p class="mt-1.5 text-sm text-muted leading-relaxed">Choose a service and server, then rent a number in one click.</p>
+          <p class="mt-1.5 text-sm text-muted leading-relaxed">Search the service you need and rent a number in one click, we pick the best available option for you.</p>
         </div>
         <div class="reveal rounded-2xl bg-white p-6 card-soft" style="transition-delay:.16s">
           <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5l-1 4V4Z" stroke-linejoin="round"/><path d="M8 9h8M8 12h5"/></svg></div>
@@ -174,7 +174,7 @@
     <div class="reveal rounded-[1.5rem] bg-pine grain-dark p-8 text-cream card-soft">
       <div class="grid grid-cols-2 gap-4">
         <div class="rounded-2xl bg-cream/5 border border-cream/10 p-5"><div class="font-700 text-3xl text-gold">99.9%</div><div class="text-sm text-cream/60 mt-1">Uptime</div></div>
-        <div class="rounded-2xl bg-cream/5 border border-cream/10 p-5"><div class="font-700 text-3xl text-gold">4</div><div class="text-sm text-cream/60 mt-1">Servers</div></div>
+        <div class="rounded-2xl bg-cream/5 border border-cream/10 p-5"><div class="font-700 text-3xl text-gold">100+</div><div class="text-sm text-cream/60 mt-1">Countries</div></div>
         <div class="rounded-2xl bg-cream/5 border border-cream/10 p-5"><div class="font-700 text-3xl text-gold">₦</div><div class="text-sm text-cream/60 mt-1">Card · transfer · crypto</div></div>
         <div class="rounded-2xl bg-cream/5 border border-cream/10 p-5"><div class="font-700 text-3xl text-gold">24/7</div><div class="text-sm text-cream/60 mt-1">Support</div></div>
       </div>
@@ -227,10 +227,10 @@
   document.documentElement.classList.add('js');
   // popular services
   const pop = [
-    ["WhatsApp","WA",911.70,"USA · Server 1"],
-    ["Telegram","TG",695.40,"All Country · S1"],
-    ["ChatGPT / OpenAI","AI",695.40,"USA · Server 2"],
-    ["Airbnb","AB",911.70,"All Country · S2"],
+    ["WhatsApp","WA",911.70,"Messaging"],
+    ["Telegram","TG",695.40,"Messaging"],
+    ["ChatGPT / OpenAI","AI",695.40,"AI & tools"],
+    ["Airbnb","AB",911.70,"Marketplace"],
   ];
   const naira = n => "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
   document.getElementById("popGrid").innerHTML = pop.map(([name,mono,price,srv]) => `

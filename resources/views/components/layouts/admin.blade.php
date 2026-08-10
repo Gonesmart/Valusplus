@@ -117,8 +117,14 @@
             <a href="{{ route('admin.vendors.applications') }}" class="sidebar-link {{ request()->routeIs('admin.vendors.*') ? 'is-active' : '' }}">
                 <x-icon.users /> <span>Vendor Applications</span>
             </a>
-            <a href="{{ route('admin.marketplace.categories.index') }}" class="sidebar-link {{ request()->routeIs('admin.marketplace.*') ? 'is-active' : '' }}">
+            <a href="{{ route('admin.marketplace.categories.index') }}" class="sidebar-link {{ request()->routeIs('admin.marketplace.categories.*') ? 'is-active' : '' }}">
                 <x-icon.grid /> <span>Categories</span>
+            </a>
+            <a href="{{ route('admin.marketplace.disputes.index') }}" class="sidebar-link {{ request()->routeIs('admin.marketplace.disputes.*') ? 'is-active' : '' }}">
+                <x-icon.shield-check /> <span>Disputes</span>
+            </a>
+            <a href="{{ route('admin.marketplace.payouts.index') }}" class="sidebar-link {{ request()->routeIs('admin.marketplace.payouts.*') ? 'is-active' : '' }}">
+                <x-icon.money-bill /> <span>Payouts</span>
             </a>
             <a href="{{ route('account.password.edit') }}" class="sidebar-link {{ request()->routeIs('account.password.*') ? 'is-active' : '' }}">
                 <x-icon.lock /> <span>Change Password</span>

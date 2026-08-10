@@ -74,6 +74,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/marketplace/product/{product}/buy', [\App\Http\Controllers\Marketplace\OrderController::class, 'buy'])->name('marketplace.buy');
     Route::get('/marketplace/purchases', [\App\Http\Controllers\Marketplace\OrderController::class, 'index'])->name('marketplace.purchases.index');
     Route::get('/marketplace/purchases/{order}', [\App\Http\Controllers\Marketplace\OrderController::class, 'show'])->name('marketplace.purchases.show');
+    // Buyer opens a dispute against their own order within the protection window.
+    Route::post('/marketplace/purchases/{order}/dispute', [\App\Http\Controllers\Marketplace\DisputeController::class, 'store'])->name('marketplace.purchases.dispute');
 
     // The unified storefront IS the dashboard: one catalogue, pick country +
     // service, one price, cheapest in-stock provider resolved server-side at
@@ -141,6 +143,12 @@ Route::middleware(['auth', 'vendor'])->prefix('vendor')->name('vendor.')->group(
     Route::post('/products/{product}/inventory', [\App\Http\Controllers\Vendor\ProductController::class, 'storeInventory'])->name('products.inventory.store');
 
     Route::get('/sales', [\App\Http\Controllers\Vendor\SalesController::class, 'index'])->name('sales');
+
+    // Earnings + payouts (MASTER §16) and read-only view of disputes raised
+    // against this vendor's orders (MASTER §17). All scoped to this vendor.
+    Route::get('/payouts', [\App\Http\Controllers\Vendor\PayoutController::class, 'index'])->name('payouts.index');
+    Route::post('/payouts', [\App\Http\Controllers\Vendor\PayoutController::class, 'store'])->name('payouts.store');
+    Route::get('/disputes', [\App\Http\Controllers\Vendor\DisputeController::class, 'index'])->name('disputes.index');
 });
 
 // Admin, gated to role=admin only. This is the one area where real provider
@@ -207,6 +215,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/marketplace/categories', [\App\Http\Controllers\Admin\MarketplaceCategoryController::class, 'index'])->name('marketplace.categories.index');
     Route::post('/marketplace/categories', [\App\Http\Controllers\Admin\MarketplaceCategoryController::class, 'store'])->name('marketplace.categories.store');
     Route::put('/marketplace/categories/{category}', [\App\Http\Controllers\Admin\MarketplaceCategoryController::class, 'update'])->name('marketplace.categories.update');
+
+    // Marketplace financials (Phase 2): dispute resolution + vendor payouts.
+    Route::get('/marketplace/disputes', [\App\Http\Controllers\Admin\DisputeController::class, 'index'])->name('marketplace.disputes.index');
+    Route::post('/marketplace/disputes/{dispute}/review', [\App\Http\Controllers\Admin\DisputeController::class, 'review'])->name('marketplace.disputes.review');
+    Route::post('/marketplace/disputes/{dispute}/resolve', [\App\Http\Controllers\Admin\DisputeController::class, 'resolve'])->name('marketplace.disputes.resolve');
+    Route::get('/marketplace/payouts', [\App\Http\Controllers\Admin\PayoutController::class, 'index'])->name('marketplace.payouts.index');
+    Route::post('/marketplace/payouts/{payout}/paid', [\App\Http\Controllers\Admin\PayoutController::class, 'markPaid'])->name('marketplace.payouts.paid');
+    Route::post('/marketplace/payouts/{payout}/reject', [\App\Http\Controllers\Admin\PayoutController::class, 'reject'])->name('marketplace.payouts.reject');
 });
 
 require __DIR__.'/auth.php';

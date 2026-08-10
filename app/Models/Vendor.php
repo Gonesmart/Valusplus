@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\MarketOrderStatus;
+use App\Enums\PayoutStatus;
 use App\Enums\VendorStatus;
 use App\Enums\VendorTier;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -43,8 +45,55 @@ class Vendor extends Model
         return $this->hasMany(MarketplaceOrder::class);
     }
 
+    /** @return HasMany<VendorPayout, $this> */
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(VendorPayout::class);
+    }
+
+    /** @return HasMany<MarketplaceDispute, $this> */
+    public function disputes(): HasMany
+    {
+        return $this->hasMany(MarketplaceDispute::class);
+    }
+
     public function isActive(): bool
     {
         return $this->status === VendorStatus::Active;
+    }
+
+    // --- Earnings (MASTER §16) ---------------------------------------------
+    // All figures are DERIVED from orders + payouts, never a running column
+    // that could drift. `qualifying_sales_ngn` is the only cached number, and
+    // it is recomputed from released orders inside the release transaction.
+
+    /** Earnings still in the buyer-protection hold or frozen by a dispute. */
+    public function pendingEarningsNgn(): float
+    {
+        return (float) $this->orders()
+            ->whereIn('status', [MarketOrderStatus::Held->value, MarketOrderStatus::Disputed->value])
+            ->sum('vendor_net_ngn');
+    }
+
+    /** Lifetime earnings that have cleared the protection window. */
+    public function releasedEarningsNgn(): float
+    {
+        return (float) $this->orders()
+            ->where('status', MarketOrderStatus::Released->value)
+            ->sum('vendor_net_ngn');
+    }
+
+    /** Amount tied up in payout requests not yet paid out (or paid). */
+    private function withdrawnNgn(): float
+    {
+        return (float) $this->payouts()
+            ->whereIn('status', [PayoutStatus::Requested->value, PayoutStatus::Paid->value])
+            ->sum('amount_ngn');
+    }
+
+    /** Released earnings not yet requested or paid out, the withdrawable balance. */
+    public function availableEarningsNgn(): float
+    {
+        return round($this->releasedEarningsNgn() - $this->withdrawnNgn(), 2);
     }
 }

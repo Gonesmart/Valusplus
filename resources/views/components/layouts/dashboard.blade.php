@@ -137,6 +137,12 @@
                     <a href="{{ route('vendor.sales') }}" class="sidebar-link {{ request()->routeIs('vendor.sales') ? 'is-active' : '' }}">
                         <x-icon.money-bill /> <span>Sales</span>
                     </a>
+                    <a href="{{ route('vendor.payouts.index') }}" class="sidebar-link {{ request()->routeIs('vendor.payouts.*') ? 'is-active' : '' }}">
+                        <x-icon.wallet /> <span>Payouts</span>
+                    </a>
+                    <a href="{{ route('vendor.disputes.index') }}" class="sidebar-link {{ request()->routeIs('vendor.disputes.*') ? 'is-active' : '' }}">
+                        <x-icon.shield-check /> <span>Disputes</span>
+                    </a>
                 @else
                     <a href="{{ route('vendor.apply') }}" class="sidebar-link {{ request()->routeIs('vendor.apply') ? 'is-active' : '' }}">
                         <x-icon.grid /> <span>Become a Vendor</span>

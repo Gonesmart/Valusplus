@@ -52,6 +52,27 @@ class VendorService
         });
     }
 
+    /**
+     * Recompute a vendor's qualifying sales + tier from their RELEASED orders
+     * (MASTER §15: tier is derived from auditable, cleared sales, never a
+     * hand-set column). Called inside the release/refund transactions after an
+     * order's terminal state changes. `qualifying_sales_ngn` is a cache of the
+     * released gross; the tier follows from it.
+     */
+    public function recomputeStanding(Vendor $vendor): Vendor
+    {
+        $qualifying = (float) $vendor->orders()
+            ->where('status', \App\Enums\MarketOrderStatus::Released->value)
+            ->sum('amount_ngn');
+
+        $vendor->forceFill([
+            'qualifying_sales_ngn' => $qualifying,
+            'tier' => VendorTier::forQualifyingSalesNgn($qualifying),
+        ])->save();
+
+        return $vendor;
+    }
+
     public function reject(VendorApplication $application, User $admin, ?string $notes = null): VendorApplication
     {
         $application->update([

@@ -20,8 +20,9 @@
             <p class="text-xs text-slate-400">You keep {{ rtrim(rtrim(number_format($vendor->tier->vendorPercent(), 2), '0'), '.') }}% of each sale</p>
         </div>
         <div class="card">
-            <p class="text-xs text-slate-400">Qualifying sales</p>
-            <p class="mt-1 text-lg font-semibold text-slate-900">₦{{ number_format((float) $vendor->qualifying_sales_ngn, 2) }}</p>
+            <p class="text-xs text-slate-400">Available to withdraw</p>
+            <p class="mt-1 text-lg font-semibold text-emerald-600">₦{{ number_format($vendor->availableEarningsNgn(), 2) }}</p>
+            <p class="text-xs text-slate-400">₦{{ number_format($vendor->pendingEarningsNgn(), 2) }} still in buyer protection</p>
         </div>
     </div>
 
@@ -36,11 +37,15 @@
             <p class="mt-2 text-sm font-semibold text-slate-800">Sales</p>
             <p class="text-[11px] text-slate-400">Orders &amp; earnings</p>
         </a>
-        @foreach (['Payouts', 'Disputes'] as $soon)
-            <div class="rounded-[var(--radius-control)] border border-dashed border-slate-200 px-3 py-6 text-center">
-                <p class="text-sm font-medium text-slate-500">{{ $soon }}</p>
-                <p class="text-[11px] text-slate-400">Coming soon</p>
-            </div>
-        @endforeach
+        <a href="{{ route('vendor.payouts.index') }}" class="card text-center transition hover:-translate-y-0.5 hover:shadow-lg">
+            <x-icon.wallet class="mx-auto h-6 w-6 text-pine" />
+            <p class="mt-2 text-sm font-semibold text-slate-800">Payouts</p>
+            <p class="text-[11px] text-slate-400">Withdraw earnings</p>
+        </a>
+        <a href="{{ route('vendor.disputes.index') }}" class="card text-center transition hover:-translate-y-0.5 hover:shadow-lg">
+            <x-icon.shield-check class="mx-auto h-6 w-6 text-pine" />
+            <p class="mt-2 text-sm font-semibold text-slate-800">Disputes</p>
+            <p class="text-[11px] text-slate-400">Buyer issues</p>
+        </a>
     </div>
 </x-layouts.dashboard>

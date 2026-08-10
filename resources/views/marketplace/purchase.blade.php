@@ -41,10 +41,29 @@
             </div>
 
             @php($until = $order->protection_until ? ' until '.$order->protection_until->format('M j, g:ia') : '')
+            @php($canDispute = $order->status->value === 'held' && $order->protection_until && $order->protection_until->isFuture())
             <div class="flex items-start gap-2 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3 text-xs text-slate-500">
                 <x-icon.shield-check class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                <span>Covered by 48-hour buyer protection{{ $until }}. If something is wrong with this order, contact support to open a dispute.</span>
+                <span>Covered by 48-hour buyer protection{{ $until }}. If something is wrong with this order, open a dispute below and our team will review it.</span>
             </div>
+
+            @if ($order->status->value === 'disputed')
+                <div class="flex items-start gap-2 rounded-[var(--radius-control)] bg-amber-50 px-4 py-3 text-xs text-amber-700">
+                    <x-icon.clock class="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>A dispute is open on this order. Our team is reviewing it and will be in touch.</span>
+                </div>
+            @elseif ($canDispute)
+                <details class="card">
+                    <summary class="cursor-pointer text-sm font-medium text-slate-700">Report a problem with this order</summary>
+                    <form method="POST" action="{{ route('marketplace.purchases.dispute', $order) }}" class="mt-3 space-y-3">
+                        @csrf
+                        <textarea name="reason" rows="3" minlength="10" maxlength="1000" required class="field-input"
+                                  placeholder="Tell us what is wrong, for example the account does not log in.">{{ old('reason') }}</textarea>
+                        @error('reason')<p class="text-xs text-rose-600">{{ $message }}</p>@enderror
+                        <button type="submit" class="rounded-[var(--radius-control)] border border-rose-200 px-3 py-1.5 text-sm font-medium text-rose-600 transition hover:bg-rose-50">Open dispute</button>
+                    </form>
+                </details>
+            @endif
         @elseif ($order->status->value === 'refunded')
             <div class="card">
                 <p class="text-sm text-slate-600">This order was refunded and the account details are no longer available.</p>

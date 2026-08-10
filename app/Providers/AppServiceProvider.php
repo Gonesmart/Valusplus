@@ -11,8 +11,11 @@ use App\Policies\OrderPolicy;
 use App\Services\ProviderManager;
 use App\Support\Notifications;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -45,6 +48,20 @@ class AppServiceProvider extends ServiceProvider
         } catch (\Throwable) {
             // Keep the .env-based config defaults if Settings isn't ready.
         }
+
+        // Per-API-key rate limiters for the public SMS API. Keyed by the
+        // authenticated key (falling back to IP for unauthenticated hits), with
+        // aggressive separate buckets for purchases and OTP polling.
+        $by = fn (Request $request) => ($k = $request->attributes->get('api_key')) ? 'key:'.$k->id : 'ip:'.$request->ip();
+
+        RateLimiter::for('sms-api', function (Request $request) use ($by) {
+            $key = $request->attributes->get('api_key');
+            $perMinute = ($key && $key->rate_limit) ? (int) $key->rate_limit : 120;
+
+            return Limit::perMinute($perMinute)->by($by($request));
+        });
+        RateLimiter::for('sms-api-purchase', fn (Request $request) => Limit::perMinute(30)->by($by($request)));
+        RateLimiter::for('sms-api-poll', fn (Request $request) => Limit::perMinute(60)->by($by($request)));
 
         // Brand the built-in ResetPassword notification as DeraAuth, no
         // provider/supplier names ever enter this flow, so there's nothing

@@ -105,6 +105,9 @@
             <a href="{{ route('services.index') }}" class="sidebar-link {{ request()->routeIs('services.*') ? 'is-active' : '' }}">
                 <x-icon.cog /> <span>Services</span>
             </a>
+            <a href="{{ route('account.api-keys.index') }}" class="sidebar-link {{ request()->routeIs('account.api-keys.*') ? 'is-active' : '' }}">
+                <x-icon.key /> <span>API Keys</span>
+            </a>
             <a href="{{ route('account.password.edit') }}" class="sidebar-link {{ request()->routeIs('account.password.*') ? 'is-active' : '' }}">
                 <x-icon.lock /> <span>Change Password</span>
             </a>

@@ -50,6 +50,11 @@ Route::middleware(['auth'])->group(function () {
     // Clear the notification badge ("mark all as read").
     Route::post('/account/notifications/read', [\App\Http\Controllers\Settings\NotificationController::class, 'markRead'])->name('account.notifications.read');
 
+    // Self-serve SMS API keys (reseller/developer access).
+    Route::get('/account/api-keys', [\App\Http\Controllers\Settings\ApiKeyController::class, 'index'])->name('account.api-keys.index');
+    Route::post('/account/api-keys', [\App\Http\Controllers\Settings\ApiKeyController::class, 'store'])->name('account.api-keys.store');
+    Route::delete('/account/api-keys/{apiKey}', [\App\Http\Controllers\Settings\ApiKeyController::class, 'destroy'])->name('account.api-keys.destroy');
+
     // The unified storefront IS the dashboard: one catalogue, pick country +
     // service, one price, cheapest in-stock provider resolved server-side at
     // buy time (Increments 2-4 retired the old per-provider "server" tabs).

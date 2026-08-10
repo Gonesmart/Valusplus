@@ -46,6 +46,12 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    /** @return HasMany<ApiKey, $this> */
+    public function apiKeys(): HasMany
+    {
+        return $this->hasMany(ApiKey::class);
+    }
+
     /** @return HasMany<Transaction, $this> */
     public function transactions(): HasMany
     {

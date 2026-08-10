@@ -22,6 +22,12 @@ class PublicInfoPagesTest extends TestCase
         $this->get(route('faq'))->assertOk()->assertSee('Frequently asked questions');
         $this->get(route('terms'))->assertOk()->assertSee('Terms of Service');
         $this->get(route('policy'))->assertOk()->assertSee('Anti-Fraud Policy');
+        $this->get(route('contact'))->assertOk()->assertSee('Contact us');
+    }
+
+    public function test_homepage_includes_the_faq_section(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Frequently asked questions')->assertSee('id="faq"', false);
     }
 
     public function test_footer_drops_whatsapp_and_links_the_policy(): void

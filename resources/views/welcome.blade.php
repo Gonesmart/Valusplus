@@ -208,6 +208,18 @@
     </div>
   </section>
 
+  <!-- FAQ -->
+  <section id="faq" class="mt-16">
+    <div class="text-center max-w-xl mx-auto reveal">
+      <span class="inline-flex items-center gap-2 rounded-full bg-sand text-gold-deep px-3 py-1 text-xs font-600 uppercase tracking-wide">FAQ</span>
+      <h2 class="mt-3 font-700 text-2xl sm:text-3xl tracking-tight">Frequently asked questions</h2>
+    </div>
+    <div class="mt-8 max-w-3xl mx-auto reveal">
+      @include('partials.faq')
+    </div>
+    <p class="mt-6 text-center text-sm text-muted">Still curious? <a href="{{ route('faq') }}" class="text-gold-deep font-600 underline underline-offset-2">See all FAQs</a>.</p>
+  </section>
+
   <!-- CTA -->
   <section class="mt-14 mb-16">
     <div class="rounded-[1.5rem] bg-sand/70 border border-gold/20 p-10 sm:p-14 text-center">

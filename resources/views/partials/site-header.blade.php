@@ -8,7 +8,8 @@
       <a href="{{ url('/#services') }}" class="hover:text-pine transition-colors">Services</a>
       <a href="{{ url('/#how') }}" class="hover:text-pine transition-colors">How it works</a>
       <a href="{{ url('/#why') }}" class="hover:text-pine transition-colors">Why us</a>
-      <a href="{{ url('/#reviews') }}" class="hover:text-pine transition-colors">Reviews</a>
+      <a href="{{ url('/#faq') }}" class="hover:text-pine transition-colors">FAQ</a>
+      <a href="{{ route('contact') }}" class="hover:text-pine transition-colors">Contact</a>
     </div>
     <div class="hidden md:flex items-center gap-2.5">
       <a href="{{ route('login') }}" class="text-sm font-500 text-pine hover:text-gold transition-colors px-3 py-2">Log in</a>
@@ -26,7 +27,8 @@
       <a href="{{ url('/#services') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">Services</a>
       <a href="{{ url('/#how') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">How it works</a>
       <a href="{{ url('/#why') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">Why us</a>
-      <a href="{{ url('/#reviews') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">Reviews</a>
+      <a href="{{ url('/#faq') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">FAQ</a>
+      <a href="{{ route('contact') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">Contact</a>
       <div class="mt-2 flex gap-2">
         <a href="{{ route('login') }}" class="flex-1 rounded-full border border-pine/15 py-2.5 text-center text-pine">Log in</a>
         <a href="{{ route('register') }}" class="flex-1 rounded-full bg-pine py-2.5 text-center font-600 text-cream">Get started</a>

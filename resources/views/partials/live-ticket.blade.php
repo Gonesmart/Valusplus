@@ -3,13 +3,13 @@
 <div class="rounded-2xl bg-cream text-pine p-4 sm:p-5 card-soft ring-1 ring-pine/10">
     <div class="flex items-center justify-between">
         <span class="inline-flex items-center gap-1.5 text-xs text-muted"><span class="h-2 w-2 rounded-full bg-emerald-500 blip"></span> Live rental</span>
-        <span class="font-mono text-[11px] text-muted">#SS-90241</span>
+        <span class="font-mono text-[11px] text-muted">#VP-90241</span>
     </div>
     <div class="mt-4 rounded-xl border border-pine/10 bg-white p-4">
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <span class="grid place-items-center h-10 w-10 rounded-xl bg-pine text-cream text-xs font-700">WA</span>
-                <div><div class="text-sm font-600">WhatsApp</div><div class="text-xs text-muted">Server 1 · United States</div></div>
+                <div><div class="text-sm font-600">WhatsApp</div><div class="text-xs text-muted">United States</div></div>
             </div>
             <span class="text-[11px] rounded-full bg-sand text-gold-deep px-2.5 py-1 font-600">Active</span>
         </div>

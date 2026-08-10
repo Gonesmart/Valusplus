@@ -24,6 +24,7 @@ Route::get('/', function () {
 Route::view('/faq', 'legal.faq')->name('faq');
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/anti-fraud-policy', 'legal.anti-fraud')->name('policy');
+Route::view('/contact', 'legal.contact')->name('contact');
 
 // Server-to-server payment webhook, no auth, no CSRF (see bootstrap/app.php).
 // Authenticity is enforced by re-verifying every event against TransactPay.

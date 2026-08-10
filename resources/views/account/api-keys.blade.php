@@ -7,8 +7,11 @@
 
         {{-- The secret is shown exactly once, right after creation. --}}
         @if (session('new_api_key'))
-            <div class="card mb-6 border-l-4 border-gold">
-                <p class="text-sm font-semibold text-slate-900">Your new API key</p>
+            <div class="card mb-6 ring-1 ring-emerald-200">
+                <div class="flex items-center gap-2">
+                    <x-icon.check-circle class="h-4 w-4 shrink-0 text-emerald-500" />
+                    <p class="text-sm font-semibold text-slate-900">Your new API key</p>
+                </div>
                 <p class="mt-1 text-xs text-slate-500">Copy it now. For your security we do not store it and cannot show it again.</p>
                 <div class="mt-3 flex items-center gap-2">
                     <code class="min-w-0 flex-1 truncate rounded-[var(--radius-control)] bg-slate-900 px-3 py-2.5 font-mono text-sm text-emerald-300" id="new-key">{{ session('new_api_key') }}</code>

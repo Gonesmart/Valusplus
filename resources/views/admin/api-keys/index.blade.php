@@ -5,8 +5,11 @@
 
     {{-- Secret shown exactly once, right after issuing. --}}
     @if (session('new_api_key'))
-        <div class="accent-card fade-in mb-6 border-l-4 border-gold">
-            <p class="text-sm font-semibold text-slate-900">New API key for {{ session('new_api_key_owner') }}</p>
+        <div class="card fade-in mb-6 ring-1 ring-emerald-200">
+            <div class="flex items-center gap-2">
+                <x-icon.check-circle class="h-4 w-4 shrink-0 text-emerald-500" />
+                <p class="text-sm font-semibold text-slate-900">New API key for {{ session('new_api_key_owner') }}</p>
+            </div>
             <p class="mt-1 text-xs text-slate-500">Copy it now and hand it to the reseller. It is not stored and cannot be shown again.</p>
             <div class="mt-3 flex items-center gap-2">
                 <code class="min-w-0 flex-1 truncate rounded-[var(--radius-control)] bg-slate-900 px-3 py-2.5 font-mono text-sm text-emerald-300" id="new-key">{{ session('new_api_key') }}</code>

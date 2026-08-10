@@ -101,6 +101,17 @@
             <a href="{{ route('admin.api-clients.index') }}" class="sidebar-link {{ request()->routeIs('admin.api-clients.*') ? 'is-active' : '' }}">
                 <x-icon.key /> <span>API Clients</span>
             </a>
+
+            <div class="sidebar-heading">eSIM</div>
+            <a href="{{ route('admin.esim.providers.index') }}" class="sidebar-link {{ request()->routeIs('admin.esim.providers.*') ? 'is-active' : '' }}">
+                <x-icon.globe /> <span>eSIM Providers</span>
+            </a>
+            <a href="{{ route('admin.esim.plans.index') }}" class="sidebar-link {{ request()->routeIs('admin.esim.plans.*') ? 'is-active' : '' }}">
+                <x-icon.device-phone /> <span>eSIM Plans</span>
+            </a>
+            <a href="{{ route('admin.esim.orders.index') }}" class="sidebar-link {{ request()->routeIs('admin.esim.orders.*') ? 'is-active' : '' }}">
+                <x-icon.history /> <span>eSIM Orders</span>
+            </a>
             <a href="{{ route('account.password.edit') }}" class="sidebar-link {{ request()->routeIs('account.password.*') ? 'is-active' : '' }}">
                 <x-icon.lock /> <span>Change Password</span>
             </a>

@@ -77,6 +77,14 @@
             <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
                 <x-icon.bolt /> <span>Buy a Number</span>
             </a>
+            @if (config('esim.feature_enabled'))
+                <a href="{{ route('esim.index') }}" class="sidebar-link {{ request()->routeIs('esim.index') || request()->routeIs('esim.show') ? 'is-active' : '' }}">
+                    <x-icon.globe /> <span>Buy eSIM</span>
+                </a>
+                <a href="{{ route('esim.orders.index') }}" class="sidebar-link {{ request()->routeIs('esim.orders.*') ? 'is-active' : '' }}">
+                    <x-icon.device-phone /> <span>My eSIMs</span>
+                </a>
+            @endif
             <a href="{{ route('wallet.index') }}" class="sidebar-link {{ request()->routeIs('wallet.*') ? 'is-active' : '' }}">
                 <x-icon.wallet /> <span>Fund Wallet</span>
             </a>

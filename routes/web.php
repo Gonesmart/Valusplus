@@ -42,6 +42,12 @@ Route::post('/webhooks/smspool', [ProviderWebhookController::class, 'smspool'])-
 Route::post('/webhooks/getatext', [ProviderWebhookController::class, 'getatext'])->name('webhooks.getatext');
 Route::post('/webhooks/daisy', [ProviderWebhookController::class, 'daisy'])->name('webhooks.daisy');
 
+// eSIM provider webhooks (eSIM Access / eSIM Go). Same trust model: logged +
+// re-verified server-side (EsimOrderService::checkOrderStatus) before any
+// order/profile/money state changes.
+Route::post('/webhooks/esim-access', [\App\Http\Controllers\Webhooks\EsimWebhookController::class, 'esimaccess'])->name('webhooks.esim-access');
+Route::post('/webhooks/esim-go', [\App\Http\Controllers\Webhooks\EsimWebhookController::class, 'esimgo'])->name('webhooks.esim-go');
+
 Route::middleware(['auth'])->group(function () {
     // Change own password, available to both customers and admins.
     Route::get('/account/password', [\App\Http\Controllers\Settings\PasswordController::class, 'edit'])->name('account.password.edit');
@@ -70,6 +76,18 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 
     Route::post('/favorites/toggle', [FavoriteController::class, 'toggle'])->name('favorites.toggle');
+
+    // eSIM storefront + orders. Gated by config('esim.feature_enabled'); every
+    // route 404s while the module is off. Plans are the unified aggregator, one
+    // catalogue, providers masked (EsimProvider), same as the SMS storefront.
+    Route::get('/esims', [\App\Http\Controllers\EsimStorefrontController::class, 'index'])->name('esim.index');
+    Route::get('/esims/plan/{plan}', [\App\Http\Controllers\EsimStorefrontController::class, 'show'])->name('esim.show');
+    Route::post('/esims/plan/{plan}/buy', [\App\Http\Controllers\EsimOrderController::class, 'buy'])->name('esim.buy');
+    Route::get('/my-esims', [\App\Http\Controllers\EsimOrderController::class, 'index'])->name('esim.orders.index');
+    Route::get('/my-esims/{order}', [\App\Http\Controllers\EsimOrderController::class, 'show'])->name('esim.orders.show');
+    Route::get('/my-esims/{order}/status', [\App\Http\Controllers\EsimOrderController::class, 'status'])->name('esim.orders.status');
+    Route::post('/my-esims/{order}/topup/{plan}', [\App\Http\Controllers\EsimOrderController::class, 'topup'])->name('esim.orders.topup');
+    Route::post('/my-esims/{order}/cancel', [\App\Http\Controllers\EsimOrderController::class, 'cancel'])->name('esim.orders.cancel');
 
     Route::post('/announcement/dismiss', [AnnouncementDismissalController::class, 'store'])->name('announcement.dismiss');
 
@@ -143,6 +161,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/api-clients', [\App\Http\Controllers\Admin\ApiKeyController::class, 'index'])->name('api-clients.index');
     Route::post('/api-clients', [\App\Http\Controllers\Admin\ApiKeyController::class, 'store'])->name('api-clients.store');
     Route::delete('/api-clients/{apiKey}', [\App\Http\Controllers\Admin\ApiKeyController::class, 'destroy'])->name('api-clients.revoke');
+
+    // eSIM marketplace admin (the only place real eSIM provider names show).
+    Route::get('/esim/providers', [\App\Http\Controllers\Admin\EsimProviderController::class, 'index'])->name('esim.providers.index');
+    Route::post('/esim/providers/sync', [\App\Http\Controllers\Admin\EsimProviderController::class, 'sync'])->name('esim.providers.sync');
+    Route::get('/esim/plans', [\App\Http\Controllers\Admin\EsimPlanController::class, 'index'])->name('esim.plans.index');
+    Route::put('/esim/plans/{plan}', [\App\Http\Controllers\Admin\EsimPlanController::class, 'update'])->name('esim.plans.update');
+    Route::get('/esim/orders', [\App\Http\Controllers\Admin\EsimOrderController::class, 'index'])->name('esim.orders.index');
 });
 
 require __DIR__.'/auth.php';

@@ -1,0 +1,57 @@
+<x-layouts.dashboard title="Buy eSIM">
+    <div class="mb-6 flex items-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-pine/10 text-pine">
+            <x-icon.globe class="h-5 w-5" />
+        </span>
+        <div>
+            <h1 class="text-xl font-semibold text-slate-900">Buy an eSIM</h1>
+            <p class="text-sm text-slate-500">Instant data plans for travel. Install by QR, no physical SIM.</p>
+        </div>
+    </div>
+
+    <form method="GET" class="card mb-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div class="min-w-0 flex-1">
+            <label for="destination" class="field-label">Destination</label>
+            <select id="destination" name="destination" class="field-input" onchange="this.form.submit()">
+                <option value="">All destinations</option>
+                @foreach ($destinations as $destination)
+                    <option value="{{ $destination }}" @selected($selected === $destination)>{{ $destination }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="min-w-0 flex-1">
+            <label for="q" class="field-label">Search</label>
+            <input id="q" name="q" type="text" value="{{ $search }}" placeholder="Country or plan name..." class="field-input">
+        </div>
+        <button type="submit" class="btn-primary shrink-0">Search</button>
+    </form>
+
+    @if ($plans->isEmpty())
+        <x-empty-state title="No eSIM plans found">
+            <x-slot:icon><x-icon.globe class="h-6 w-6" /></x-slot:icon>
+            Try a different destination, or check back soon.
+        </x-empty-state>
+    @else
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($plans as $plan)
+                <a href="{{ route('esim.show', $plan) }}"
+                   class="card group flex flex-col gap-3 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="truncate font-semibold text-slate-900">{{ $plan->country_name ?? $plan->region ?? $plan->name }}</p>
+                            <p class="truncate text-xs text-slate-400">{{ $plan->name }}</p>
+                        </div>
+                        <span class="shrink-0 rounded-full bg-pine/10 px-2 py-0.5 text-[11px] font-medium text-pine">{{ $plan->durationLabel() }}</span>
+                    </div>
+                    <div class="flex items-end justify-between">
+                        <span class="text-lg font-bold text-slate-900">{{ $plan->dataLabel() }}</span>
+                        <span class="text-right">
+                            <span class="block text-base font-semibold text-pine">{{ \App\Support\Money::ngnFromUsd((float) $plan->customer_price) }}</span>
+                            <span class="text-[11px] text-slate-400 group-hover:text-gold">View plan</span>
+                        </span>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    @endif
+</x-layouts.dashboard>

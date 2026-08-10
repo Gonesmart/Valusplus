@@ -76,6 +76,18 @@ class User extends Authenticatable
         return $this->hasMany(Favorite::class);
     }
 
+    /** @return HasMany<EsimOrder, $this> */
+    public function esimOrders(): HasMany
+    {
+        return $this->hasMany(EsimOrder::class);
+    }
+
+    /** @return HasMany<EsimProfile, $this> */
+    public function esimProfiles(): HasMany
+    {
+        return $this->hasMany(EsimProfile::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;

@@ -119,4 +119,17 @@ return [
         ],
     ],
 
+    // eSIM upstream providers. Keys are entered in the admin Settings page and
+    // stored encrypted (Setting::getSecret); these .env values are the fallback
+    // and the source for local/CI. NEVER exposed to the browser (server-side
+    // adapter calls only). See config/esim.php for the provider registry.
+    'esim_access' => [
+        'access_code' => env('ESIM_ACCESS_CODE'),
+        'secret_key' => env('ESIM_ACCESS_SECRET'),
+    ],
+
+    'esim_go' => [
+        'api_key' => env('ESIM_GO_API_KEY'),
+    ],
+
 ];

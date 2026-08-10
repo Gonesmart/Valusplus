@@ -98,6 +98,9 @@
             <a href="{{ route('admin.announcement.edit') }}" class="sidebar-link {{ request()->routeIs('admin.announcement.*') ? 'is-active' : '' }}">
                 <x-icon.bell /> <span>Announcement</span>
             </a>
+            <a href="{{ route('admin.api-clients.index') }}" class="sidebar-link {{ request()->routeIs('admin.api-clients.*') ? 'is-active' : '' }}">
+                <x-icon.key /> <span>API Clients</span>
+            </a>
             <a href="{{ route('account.password.edit') }}" class="sidebar-link {{ request()->routeIs('account.password.*') ? 'is-active' : '' }}">
                 <x-icon.lock /> <span>Change Password</span>
             </a>

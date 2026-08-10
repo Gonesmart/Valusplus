@@ -138,6 +138,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('/announcement', [\App\Http\Controllers\Admin\AnnouncementController::class, 'edit'])->name('announcement.edit');
     Route::put('/announcement', [\App\Http\Controllers\Admin\AnnouncementController::class, 'update'])->name('announcement.update');
+
+    // SMS API reseller accounts / keys (admin oversight of Phase 8).
+    Route::get('/api-clients', [\App\Http\Controllers\Admin\ApiKeyController::class, 'index'])->name('api-clients.index');
+    Route::post('/api-clients', [\App\Http\Controllers\Admin\ApiKeyController::class, 'store'])->name('api-clients.store');
+    Route::delete('/api-clients/{apiKey}', [\App\Http\Controllers\Admin\ApiKeyController::class, 'destroy'])->name('api-clients.revoke');
 });
 
 require __DIR__.'/auth.php';

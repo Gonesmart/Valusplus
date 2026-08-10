@@ -240,6 +240,43 @@
                 </div>
             </div>
 
+            <!-- Marketplace go-live switch -->
+            <div class="accent-card fade-in">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-base font-semibold text-slate-900">Marketplace</h2>
+                    @if ($marketplaceEnabled)
+                        <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">Live</span>
+                    @else
+                        <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">Off</span>
+                    @endif
+                </div>
+                <p class="mt-1 text-sm text-slate-500">
+                    Master switch for the vendor Marketplace, the "Marketplace" / "My Purchases" pages, vendor
+                    applications, and vendor dashboards. While off, none of it is reachable by customers.
+                </p>
+
+                <div class="mt-4 grid grid-cols-2 gap-3 sm:max-w-sm">
+                    <div class="rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                        <p class="text-xs text-slate-400">Active vendors</p>
+                        <p class="text-lg font-semibold text-slate-900">{{ number_format($marketplaceVendorCount) }}</p>
+                    </div>
+                    <div class="rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                        <p class="text-xs text-slate-400">Live products</p>
+                        <p class="text-lg font-semibold text-slate-900">{{ number_format($marketplaceProductCount) }}</p>
+                    </div>
+                </div>
+
+                <label class="mt-4 flex items-start gap-3 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                    <input type="hidden" name="marketplace_enabled" value="0">
+                    <input type="checkbox" name="marketplace_enabled" value="1" @checked($marketplaceEnabled)
+                           class="mt-0.5 rounded border-slate-300 text-pine focus:ring-pine">
+                    <span>
+                        <span class="block text-sm font-medium text-slate-800">Show the Marketplace to customers</span>
+                        <span class="block text-xs text-slate-400">Turn on once you have approved vendors with priced, in-stock products. Takes effect on save.</span>
+                    </span>
+                </label>
+            </div>
+
             <!-- Payment Gateway Keys (encrypted, write-only) -->
             <div class="accent-card fade-in">
                 <h2 class="text-base font-semibold text-slate-900">Payment Gateway Keys</h2>

@@ -52,6 +52,9 @@ class UpdateSettingsRequest extends FormRequest
             'esim_access_code' => ['nullable', 'string', 'max:255'],
             'esim_access_secret' => ['nullable', 'string', 'max:255'],
             'esim_go_api_key' => ['nullable', 'string', 'max:255'],
+            // Marketplace master go-live switch. Hidden 0-field + checkbox, so
+            // it always arrives as '0'/'1'.
+            'marketplace_enabled' => ['nullable', 'boolean'],
         ];
     }
 }

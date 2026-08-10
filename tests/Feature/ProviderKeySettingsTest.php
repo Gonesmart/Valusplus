@@ -31,6 +31,20 @@ class ProviderKeySettingsTest extends TestCase
         ], $overrides);
     }
 
+    public function test_admin_can_take_the_marketplace_live_from_settings(): void
+    {
+        $this->actingAs($this->admin())
+            ->put(route('admin.settings.update'), $this->baseSettings(['marketplace_enabled' => '1']))
+            ->assertRedirect();
+        $this->assertSame('1', Setting::get('marketplace_enabled')); // persisted -> hydrates the flag
+
+        // And switching it back off persists too.
+        $this->actingAs($this->admin())
+            ->put(route('admin.settings.update'), $this->baseSettings(['marketplace_enabled' => '0']))
+            ->assertRedirect();
+        $this->assertSame('0', Setting::get('marketplace_enabled'));
+    }
+
     public function test_saved_key_is_encrypted_read_back_and_used_provider_first(): void
     {
         $this->actingAs($this->admin())

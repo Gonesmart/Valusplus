@@ -64,6 +64,10 @@ class SettingController extends Controller
             'esimAccessCodeHint' => Setting::maskedSecret('esim_access_code'),
             'esimAccessSecretHint' => Setting::maskedSecret('esim_access_secret'),
             'esimGoApiKeyHint' => Setting::maskedSecret('esim_go_api_key'),
+            // Marketplace go-live switch (hydrated from Setting the same way).
+            'marketplaceEnabled' => (bool) config('marketplace.feature_enabled'),
+            'marketplaceVendorCount' => \App\Models\Vendor::where('status', \App\Enums\VendorStatus::Active)->count(),
+            'marketplaceProductCount' => \App\Models\MarketplaceProduct::where('status', \App\Enums\ProductStatus::Active)->count(),
             // Webhook URLs are not secret, shown read-only + copyable. Hero has no
             // documented SMS webhook (poll only), so it has no entry here.
             'webhookUrls' => [

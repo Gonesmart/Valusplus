@@ -9,11 +9,11 @@
             gradient="#122f29">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Pending" :value="number_format($kpiPendingCount)" :sub="\App\Support\Money::ngn((float) $kpiPendingNgn)" chip="awaiting" delay="0.06s"
+        <x-admin.kpi label="Pending" :value="\App\Support\Money::ngn((float) $kpiPendingNgn)" :sub="number_format($kpiPendingCount).' transactions'" chip="awaiting" delay="0.06s"
             gradient="#a38857">
             <x-slot:icon><x-icon.calendar class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Completed" :value="number_format($kpiCompletedCount)" :sub="\App\Support\Money::ngn((float) $kpiCompletedNgn)" chip="settled" delay="0.12s"
+        <x-admin.kpi label="Completed" :value="\App\Support\Money::ngn((float) $kpiCompletedNgn)" :sub="number_format($kpiCompletedCount).' transactions'" chip="settled" delay="0.12s"
             gradient="#2a5a4e">
             <x-slot:icon><x-icon.check class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>

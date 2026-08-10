@@ -116,6 +116,17 @@
             <a href="{{ route('account.api-keys.index') }}" class="sidebar-link {{ request()->routeIs('account.api-keys.*') ? 'is-active' : '' }}">
                 <x-icon.key /> <span>API Keys</span>
             </a>
+            @if (config('marketplace.feature_enabled'))
+                @if (auth()->user()->isVendor())
+                    <a href="{{ route('vendor.dashboard') }}" class="sidebar-link {{ request()->routeIs('vendor.dashboard') ? 'is-active' : '' }}">
+                        <x-icon.grid /> <span>Vendor Dashboard</span>
+                    </a>
+                @else
+                    <a href="{{ route('vendor.apply') }}" class="sidebar-link {{ request()->routeIs('vendor.apply') ? 'is-active' : '' }}">
+                        <x-icon.grid /> <span>Become a Vendor</span>
+                    </a>
+                @endif
+            @endif
             <a href="{{ route('account.password.edit') }}" class="sidebar-link {{ request()->routeIs('account.password.*') ? 'is-active' : '' }}">
                 <x-icon.lock /> <span>Change Password</span>
             </a>

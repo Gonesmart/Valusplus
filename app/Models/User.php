@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -86,6 +87,27 @@ class User extends Authenticatable
     public function esimProfiles(): HasMany
     {
         return $this->hasMany(EsimProfile::class);
+    }
+
+    /** @return HasOne<Vendor, $this> */
+    public function vendor(): HasOne
+    {
+        return $this->hasOne(Vendor::class);
+    }
+
+    /** @return HasMany<VendorApplication, $this> */
+    public function vendorApplications(): HasMany
+    {
+        return $this->hasMany(VendorApplication::class);
+    }
+
+    /**
+     * An approved, active vendor can reach the vendor dashboard. Admin status
+     * is separate; being an admin does not by itself make someone a vendor.
+     */
+    public function isVendor(): bool
+    {
+        return $this->vendor !== null && $this->vendor->isActive();
     }
 
     public function isAdmin(): bool

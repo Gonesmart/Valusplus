@@ -45,11 +45,16 @@
                     </div>
                     <div class="flex items-end justify-between">
                         <span class="text-lg font-bold text-slate-900">{{ $plan->dataLabel() }}</span>
-                        <span class="text-right">
-                            <span class="block text-base font-semibold text-pine">{{ \App\Support\Money::ngnFromUsd((float) $plan->customer_price) }}</span>
-                            <span class="text-[11px] text-slate-400 group-hover:text-gold">View plan</span>
-                        </span>
+                        <span class="text-base font-semibold text-pine">{{ \App\Support\Money::ngnFromUsd((float) $plan->customer_price) }}</span>
                     </div>
+                    {{-- A clear call-to-action so the card is obviously tappable. The
+                         whole card is the link; this is the visible affordance. --}}
+                    <span class="mt-1 inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-gold px-3 py-2 text-sm font-semibold text-pine transition group-hover:bg-gold-bright">
+                        View plan
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="h-4 w-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+                        </svg>
+                    </span>
                 </a>
             @endforeach
         </div>

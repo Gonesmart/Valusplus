@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'crypto-deposits-enabled' => \App\Http\Middleware\EnsureCryptoDepositsAreEnabled::class,
             'api.key' => \App\Http\Middleware\AuthenticateApiKey::class,
             'api.scope' => \App\Http\Middleware\EnsureApiScope::class,
+            'vendor' => \App\Http\Middleware\EnsureUserIsVendor::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

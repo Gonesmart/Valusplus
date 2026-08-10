@@ -59,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
             $overrideFlag('esim_enabled', 'esim.feature_enabled');
             $overrideFlag('esim_access_enabled', 'esim.esim_access.enabled');
             $overrideFlag('esim_go_enabled', 'esim.esim_go.enabled');
+            $overrideFlag('marketplace_enabled', 'marketplace.feature_enabled');
         } catch (\Throwable) {
             // Keep the .env-based config defaults if Settings isn't ready.
         }

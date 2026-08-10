@@ -61,6 +61,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/account/api-keys', [\App\Http\Controllers\Settings\ApiKeyController::class, 'store'])->name('account.api-keys.store');
     Route::delete('/account/api-keys/{apiKey}', [\App\Http\Controllers\Settings\ApiKeyController::class, 'destroy'])->name('account.api-keys.destroy');
 
+    // Marketplace: any authenticated user can apply to become a vendor. Gated
+    // by the feature flag in the controller; applications are manually approved.
+    Route::get('/vendor/apply', [\App\Http\Controllers\Marketplace\VendorApplicationController::class, 'create'])->name('vendor.apply');
+    Route::post('/vendor/apply', [\App\Http\Controllers\Marketplace\VendorApplicationController::class, 'store'])->name('vendor.apply.store');
+
     // The unified storefront IS the dashboard: one catalogue, pick country +
     // service, one price, cheapest in-stock provider resolved server-side at
     // buy time (Increments 2-4 retired the old per-provider "server" tabs).
@@ -111,6 +116,13 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/{currency}/amount', [CryptoDepositController::class, 'storeAmount'])->name('amount.store');
         Route::get('/{deposit}/pay', [CryptoDepositController::class, 'pay'])->name('pay');
     });
+});
+
+// Vendor dashboard, gated to approved active vendors (and the marketplace
+// feature flag) by the `vendor` middleware. Everything here is scoped to the
+// signed-in vendor's own data.
+Route::middleware(['auth', 'vendor'])->prefix('vendor')->name('vendor.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Vendor\DashboardController::class, 'index'])->name('dashboard');
 });
 
 // Admin, gated to role=admin only. This is the one area where real provider
@@ -169,6 +181,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/esim/plans/bulk', [\App\Http\Controllers\Admin\EsimPlanController::class, 'bulk'])->name('esim.plans.bulk');
     Route::put('/esim/plans/{plan}', [\App\Http\Controllers\Admin\EsimPlanController::class, 'update'])->name('esim.plans.update');
     Route::get('/esim/orders', [\App\Http\Controllers\Admin\EsimOrderController::class, 'index'])->name('esim.orders.index');
+
+    // Marketplace admin (Phase 1): vendor vetting + admin-controlled categories.
+    Route::get('/vendors/applications', [\App\Http\Controllers\Admin\VendorApplicationController::class, 'index'])->name('vendors.applications');
+    Route::post('/vendors/applications/{application}/approve', [\App\Http\Controllers\Admin\VendorApplicationController::class, 'approve'])->name('vendors.approve');
+    Route::post('/vendors/applications/{application}/reject', [\App\Http\Controllers\Admin\VendorApplicationController::class, 'reject'])->name('vendors.reject');
+    Route::get('/marketplace/categories', [\App\Http\Controllers\Admin\MarketplaceCategoryController::class, 'index'])->name('marketplace.categories.index');
+    Route::post('/marketplace/categories', [\App\Http\Controllers\Admin\MarketplaceCategoryController::class, 'store'])->name('marketplace.categories.store');
+    Route::put('/marketplace/categories/{category}', [\App\Http\Controllers\Admin\MarketplaceCategoryController::class, 'update'])->name('marketplace.categories.update');
 });
 
 require __DIR__.'/auth.php';

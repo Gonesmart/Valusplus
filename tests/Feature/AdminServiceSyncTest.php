@@ -3,16 +3,18 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
-use App\Models\Service;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * The admin "Sync now" button runs the same providers:sync command the CLI
- * uses. New services import inactive; the endpoint is admin-only and validates
- * the provider key. Uses Http::fake so a test never touches a real provider.
+ * The admin "Sync now" button records intent and spawns the catalogue sync in
+ * the background (the real work + its assertions live in CatalogSyncCommandTest,
+ * since a large sync can't run inside the web request). Here we prove the
+ * endpoint is admin-only, validates the provider, and flags a "running" status.
+ * The detached spawn is skipped under tests, so no provider is ever hit.
  */
 class AdminServiceSyncTest extends TestCase
 {
@@ -23,13 +25,9 @@ class AdminServiceSyncTest extends TestCase
         return User::factory()->create(['role' => UserRole::Admin, 'email_verified_at' => now()]);
     }
 
-    public function test_admin_can_sync_a_provider_catalogue_from_the_panel(): void
+    public function test_admin_triggering_sync_records_running_status_and_flashes(): void
     {
-        Http::fake([
-            'daisysms.io/stubs/handler_api.php*' => Http::response(json_encode([
-                'ds' => ['cost' => 0.45, 'count' => 120, 'multi' => 1],
-            ])),
-        ]);
+        Http::preventStrayRequests();
 
         $response = $this->actingAs($this->admin())
             ->post(route('admin.services.sync'), ['provider' => 'daisy']);
@@ -37,22 +35,8 @@ class AdminServiceSyncTest extends TestCase
         $response->assertRedirect(route('admin.services.index'));
         $response->assertSessionHas('status');
 
-        $service = Service::where('provider', 'daisy')->sole();
-        $this->assertFalse($service->is_active, 'Synced services must import inactive for review.');
-    }
-
-    public function test_sync_flashes_an_error_when_the_provider_rejects_the_key(): void
-    {
-        Http::fake([
-            'daisysms.io/stubs/handler_api.php*' => Http::response('BAD_KEY'),
-        ]);
-
-        $this->actingAs($this->admin())
-            ->post(route('admin.services.sync'), ['provider' => 'daisy'])
-            ->assertRedirect(route('admin.services.index'))
-            ->assertSessionHas('error');
-
-        $this->assertSame(0, Service::where('provider', 'daisy')->count());
+        $status = json_decode((string) Setting::get('catalog_sync_status'), true);
+        $this->assertSame('running', $status['state']);
     }
 
     public function test_sync_rejects_an_unknown_provider(): void

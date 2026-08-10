@@ -17,7 +17,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -82,14 +81,15 @@ class ServiceController extends Controller
     }
 
     /**
-     * Pull a provider's latest service/country/price catalogue on demand. Runs
-     * the SAME `providers:sync` command the CLI uses (so panel and CLI can't
-     * diverge), then auto-maps any newly-imported rows into the canonical layer
-     * so an activated service groups correctly on the storefront. Read-only
-     * against the provider (a bulk list call, never a rent), so it's safe from
-     * the panel; new services always import inactive for review below.
+     * Kick off an on-demand catalogue sync for one provider. The larger
+     * catalogues take minutes to pull and upsert, far longer than the web/proxy
+     * timeout (a synchronous run 504s), so this records intent and spawns the
+     * `catalog:sync` command DETACHED, returning immediately. That command runs
+     * the same providers:sync the CLI uses, canonical-maps the new rows, and
+     * writes its result back to the catalog_sync_status setting the panel shows.
+     * New services always import inactive for review below.
      */
-    public function sync(Request $request, CatalogMapper $mapper): RedirectResponse
+    public function sync(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'provider' => ['required', Rule::in(array_map(fn (Provider $p) => $p->value, Provider::cases()))],
@@ -98,28 +98,45 @@ class ServiceController extends Controller
         $key = $validated['provider'];
         $label = Provider::adminName($key);
 
-        // The larger catalogues take a while to pull and upsert; let the request
-        // run past the default web time limit rather than 500-ing mid-import.
-        @set_time_limit(0);
+        // Record intent up front so the panel shows "running" the instant the
+        // admin is redirected back, before the detached worker writes anything.
+        Setting::set('catalog_sync_status', json_encode([
+            'state' => 'running',
+            'message' => "Syncing {$label}...",
+            'at' => now()->toISOString(),
+        ]));
 
-        $exitCode = Artisan::call('providers:sync', ['provider' => $key]);
-        $output = trim(Artisan::output());
+        AuditLog::record($request->user(), 'catalog.sync_started', "[{$label}]");
 
-        if ($exitCode !== 0) {
-            AuditLog::record($request->user(), 'catalog.sync_failed', "[{$label}] {$output}");
+        $this->spawnCatalogSync($key);
 
-            return redirect()->route('admin.services.index')
-                ->with('error', $output !== '' ? $output : "Could not sync {$label}. Check its API key in Settings.");
+        return redirect()->route('admin.services.index')->with(
+            'status',
+            "Sync started for {$label}. New services import inactive and appear here within a minute, refresh to see them.",
+        );
+    }
+
+    /**
+     * Fire-and-forget the catalogue sync in a detached CLI process. No-op under
+     * tests (they assert the recorded intent, not a real spawn) and if exec is
+     * unavailable. Uses the configured CLI PHP binary because the web SAPI's
+     * PHP_BINARY can be the FPM/LSAPI binary rather than a CLI one.
+     */
+    private function spawnCatalogSync(string $key): void
+    {
+        if (app()->runningUnitTests() || ! function_exists('exec')) {
+            return;
         }
 
-        // Link freshly-imported services into the canonical layer (same mapper
-        // as Auto-map) so they group with their peers once activated.
-        $map = $mapper->mapAll(relink: false);
+        $command = sprintf(
+            '%s %s catalog:sync %s >> %s 2>&1 &',
+            escapeshellarg((string) config('catalog.php_cli_binary')),
+            escapeshellarg(base_path('artisan')),
+            escapeshellarg($key),
+            escapeshellarg(storage_path('logs/catalog-sync.log')),
+        );
 
-        $summary = trim("{$output} Canonical: {$map['canonicals_created']} created, {$map['services_linked']} linked.");
-        AuditLog::record($request->user(), 'catalog.synced', "[{$label}] {$summary}");
-
-        return redirect()->route('admin.services.index')->with('status', $summary);
+        exec($command);
     }
 
     /**

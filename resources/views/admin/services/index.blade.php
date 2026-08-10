@@ -3,23 +3,34 @@
         <x-slot:icon><x-icon.device-phone class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
-    {{-- Sync a provider's live catalogue on demand. New services import
-         inactive (activate them below); read-only against the provider. --}}
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-slate-200 bg-white px-5 py-4">
-        <div>
-            <p class="text-sm font-semibold text-slate-800">Sync provider catalogue</p>
-            <p class="text-xs text-slate-500">Import the latest services, countries and prices from a provider. New services arrive <span class="font-medium text-slate-700">inactive</span> until you activate them below.</p>
+    {{-- Sync a provider's live catalogue on demand. Runs in the background
+         (large catalogues exceed the request timeout); new services import
+         inactive (activate them below). Read-only against the provider. --}}
+    <div class="mb-4 rounded-[var(--radius-control)] border border-slate-200 bg-white px-5 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <p class="text-sm font-semibold text-slate-800">Sync provider catalogue</p>
+                <p class="text-xs text-slate-500">Import the latest services, countries and prices from a provider. Runs in the background, new services arrive <span class="font-medium text-slate-700">inactive</span> until you activate them below.</p>
+            </div>
+            <form method="POST" action="{{ route('admin.services.sync') }}" class="flex flex-wrap items-center gap-2">
+                @csrf
+                <select name="provider" required class="field-select sm:w-44">
+                    <option value="" disabled selected>Choose provider…</option>
+                    @foreach ($providers as $provider)
+                        <option value="{{ $provider->value }}">{{ $provider->adminLabel() }}</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="btn-primary">Sync now</button>
+            </form>
         </div>
-        <form method="POST" action="{{ route('admin.services.sync') }}" class="flex flex-wrap items-center gap-2">
-            @csrf
-            <select name="provider" required class="field-select sm:w-44">
-                <option value="" disabled selected>Choose provider…</option>
-                @foreach ($providers as $provider)
-                    <option value="{{ $provider->value }}">{{ $provider->adminLabel() }}</option>
-                @endforeach
-            </select>
-            <button type="submit" class="btn-primary">Sync now</button>
-        </form>
+        @php($syncStatus = json_decode((string) \App\Models\Setting::get('catalog_sync_status'), true))
+        @if (is_array($syncStatus) && ! empty($syncStatus['message']))
+            <p class="mt-3 border-t border-slate-100 pt-3 text-xs {{ $syncStatus['state'] === 'failed' ? 'text-rose-600' : ($syncStatus['state'] === 'running' ? 'text-amber-600' : 'text-emerald-700') }}">
+                <span class="font-medium">{{ $syncStatus['state'] === 'running' ? 'Sync running' : ($syncStatus['state'] === 'failed' ? 'Last sync failed' : 'Last sync') }}:</span>
+                {{ $syncStatus['message'] }}
+                @if (! empty($syncStatus['at'])) ({{ \Illuminate\Support\Carbon::parse($syncStatus['at'])->diffForHumans() }}) @endif
+            </p>
+        @endif
     </div>
 
     {{-- Unified catalogue: group every provider's service rows into one

@@ -28,19 +28,12 @@ class EsimPlanController extends Controller
 
     public function index(Request $request): View
     {
-        $search = trim((string) $request->input('search', ''));
-        $provider = (string) $request->input('provider', '');
-        $status = (string) $request->input('status', '');
+        $filters = $this->filters($request);
 
-        $plans = EsimPlan::query()
-            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('country_name', 'like', "%{$search}%")
-                ->orWhere('region', 'like', "%{$search}%")
-                ->orWhere('provider_plan_code', 'like', "%{$search}%")))
-            ->when(in_array($provider, ['esim_access', 'esim_go'], true), fn ($q) => $q->where('provider', $provider))
-            ->when($status === 'active', fn ($q) => $q->where('is_active', true))
-            ->when($status === 'inactive', fn ($q) => $q->where('is_active', false))
+        $matching = $this->filteredQuery($filters);
+        $total = (clone $matching)->count();
+
+        $plans = $matching
             ->orderByDesc('is_active')
             ->orderBy('provider_cost')
             ->paginate(25)
@@ -48,12 +41,45 @@ class EsimPlanController extends Controller
 
         return view('admin.esim.plans', [
             'plans' => $plans,
-            'search' => $search,
-            'provider' => $provider,
-            'status' => $status,
+            'total' => $total,
+            'search' => $filters['search'],
+            'provider' => $filters['provider'],
+            'status' => $filters['status'],
             'pricing' => $this->pricing,
             'adminName' => fn (string $key) => EsimProvider::adminName($key),
         ]);
+    }
+
+    /**
+     * @return array{search: string, provider: string, status: string}
+     */
+    private function filters(Request $request): array
+    {
+        return [
+            'search' => trim((string) $request->input('search', '')),
+            'provider' => (string) $request->input('provider', ''),
+            'status' => (string) $request->input('status', ''),
+        ];
+    }
+
+    /**
+     * The single filtered query used by both the list and "select all matching",
+     * so the bulk action targets exactly what the admin is looking at.
+     *
+     * @param  array{search: string, provider: string, status: string}  $filters
+     * @return \Illuminate\Database\Eloquent\Builder<EsimPlan>
+     */
+    private function filteredQuery(array $filters)
+    {
+        return EsimPlan::query()
+            ->when($filters['search'] !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('name', 'like', "%{$filters['search']}%")
+                ->orWhere('country_name', 'like', "%{$filters['search']}%")
+                ->orWhere('region', 'like', "%{$filters['search']}%")
+                ->orWhere('provider_plan_code', 'like', "%{$filters['search']}%")))
+            ->when(in_array($filters['provider'], ['esim_access', 'esim_go'], true), fn ($q) => $q->where('provider', $filters['provider']))
+            ->when($filters['status'] === 'active', fn ($q) => $q->where('is_active', true))
+            ->when($filters['status'] === 'inactive', fn ($q) => $q->where('is_active', false));
     }
 
     public function update(Request $request, EsimPlan $plan): RedirectResponse
@@ -84,14 +110,20 @@ class EsimPlanController extends Controller
     }
 
     /**
-     * Bulk activate/deactivate the checkbox-selected plans, optionally applying
-     * one markup to the whole batch. provider_cost is untouched; customer_price
-     * is recomputed per plan from the resulting markup.
+     * Bulk activate/deactivate plans, optionally applying one markup to the
+     * whole batch. Targets either the checkbox-selected ids, or, when
+     * select_all_matching is set, EVERY plan matching the current filter
+     * (across pagination). provider_cost is untouched.
+     *
+     * The is_active flip is one query (instant for any size); a batch markup
+     * then recomputes customer_price per plan in chunks (synced plans already
+     * carry a price, so activating without a new markup needs no recompute).
      */
     public function bulk(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'plan_ids' => ['required', 'array', 'min:1'],
+            'select_all_matching' => ['nullable', 'boolean'],
+            'plan_ids' => ['nullable', 'array'],
             'plan_ids.*' => ['integer'],
             'action' => ['required', 'in:activate,deactivate'],
             'markup' => ['nullable', 'string', 'max:20'],
@@ -103,25 +135,47 @@ class EsimPlanController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
+        $selectAll = (bool) ($data['select_all_matching'] ?? false);
+
+        if (! $selectAll && empty($data['plan_ids'])) {
+            return back()->with('error', 'Select at least one plan first.');
+        }
+
+        // Resolve the target set: the whole filtered query, or the ticked ids.
+        $base = $selectAll
+            ? $this->filteredQuery($this->filters($request))
+            : EsimPlan::query()->whereIn('id', $data['plan_ids']);
+
+        $ids = (clone $base)->pluck('id');
+        $count = $ids->count();
+
+        if ($count === 0) {
+            return back()->with('error', 'No plans matched your selection.');
+        }
+
         $activate = $data['action'] === 'activate';
-        $plans = EsimPlan::whereIn('id', $data['plan_ids'])->get();
 
-        foreach ($plans as $plan) {
-            $attributes = ['is_active' => $activate];
+        // One fast query for the active flag, regardless of how many rows.
+        EsimPlan::query()->whereIn('id', $ids)->update(['is_active' => $activate]);
 
-            // A markup entered on the bulk bar applies to every selected plan.
-            if ($markup !== null) {
-                $attributes['markup_type'] = $markup['type'];
-                $attributes['markup_value'] = $markup['value'];
-            }
+        // A batch markup applies to every targeted plan; recompute prices in
+        // chunks so a large selection never exhausts memory.
+        if ($markup !== null) {
+            EsimPlan::query()->whereIn('id', $ids)->update([
+                'markup_type' => $markup['type'],
+                'markup_value' => $markup['value'],
+            ]);
 
-            $plan->fill($attributes)->save();
-            $this->pricing->reprice($plan);
+            EsimPlan::query()->whereIn('id', $ids)->chunkById(200, function ($chunk) {
+                foreach ($chunk as $plan) {
+                    $this->pricing->reprice($plan);
+                }
+            });
         }
 
         $verb = $activate ? 'activated' : 'deactivated';
-        AuditLog::record($request->user(), "esim.plans_bulk_{$verb}", $plans->count().' plan(s)');
+        AuditLog::record($request->user(), "esim.plans_bulk_{$verb}", "{$count} plan(s)".($selectAll ? ' (all matching)' : ''));
 
-        return back()->with('status', $plans->count()." plan(s) {$verb}".($markup !== null ? ', markup applied' : '').'.');
+        return back()->with('status', "{$count} plan(s) {$verb}".($markup !== null ? ', markup applied' : '').'.');
     }
 }

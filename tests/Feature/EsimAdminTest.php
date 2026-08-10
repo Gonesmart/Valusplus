@@ -87,6 +87,34 @@ class EsimAdminTest extends TestCase
         $this->assertEqualsWithDelta(6.00, (float) $b->fresh()->customer_price, 0.0001); // 4.00 +50%
     }
 
+    public function test_bulk_select_all_matching_activates_the_whole_filtered_set(): void
+    {
+        // 3 eSIM Go + 1 eSIM Access, all inactive. Filtering to eSIM Go and
+        // "select all matching" should activate exactly the 3 Go plans, across
+        // pagination, without listing their ids.
+        $this->plan(['provider' => 'esim_go', 'provider_plan_code' => 'go_1']);
+        $this->plan(['provider' => 'esim_go', 'provider_plan_code' => 'go_2']);
+        $this->plan(['provider' => 'esim_go', 'provider_plan_code' => 'go_3']);
+        $access = $this->plan(['provider' => 'esim_access', 'provider_plan_code' => 'ac_1']);
+
+        $this->actingAs($this->admin())
+            ->post(route('admin.esim.plans.bulk'), [
+                'select_all_matching' => '1',
+                'provider' => 'esim_go',
+                'action' => 'activate',
+            ])->assertRedirect();
+
+        $this->assertSame(3, EsimPlan::where('provider', 'esim_go')->where('is_active', true)->count());
+        $this->assertFalse($access->fresh()->is_active); // outside the filter, untouched
+    }
+
+    public function test_bulk_with_no_selection_is_rejected(): void
+    {
+        $this->actingAs($this->admin())
+            ->post(route('admin.esim.plans.bulk'), ['action' => 'activate'])
+            ->assertSessionHas('error');
+    }
+
     public function test_bulk_deactivate_selected_plans(): void
     {
         $a = $this->plan(['provider_plan_code' => 'go_a', 'is_active' => true]);

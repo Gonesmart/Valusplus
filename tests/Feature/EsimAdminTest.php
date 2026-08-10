@@ -65,6 +65,43 @@ class EsimAdminTest extends TestCase
         $this->assertEqualsWithDelta(3.00, (float) $plan->customer_price, 0.0001); // 2.00 + 50%
     }
 
+    public function test_admin_can_bulk_activate_selected_plans_with_markup(): void
+    {
+        Setting::set('default_markup_percentage', '0');
+        $a = $this->plan(['provider_plan_code' => 'go_a', 'provider_cost' => 2.00]);
+        $b = $this->plan(['provider_plan_code' => 'go_b', 'provider_cost' => 4.00]);
+        $untouched = $this->plan(['provider_plan_code' => 'go_c', 'provider_cost' => 9.00]);
+
+        $this->actingAs($this->admin())
+            ->post(route('admin.esim.plans.bulk'), [
+                'plan_ids' => [$a->id, $b->id],
+                'action' => 'activate',
+                'markup' => '50%',
+            ])->assertRedirect();
+
+        // Selected plans activated + repriced; the unselected one is untouched.
+        $this->assertTrue($a->fresh()->is_active);
+        $this->assertTrue($b->fresh()->is_active);
+        $this->assertFalse($untouched->fresh()->is_active);
+        $this->assertEqualsWithDelta(3.00, (float) $a->fresh()->customer_price, 0.0001); // 2.00 +50%
+        $this->assertEqualsWithDelta(6.00, (float) $b->fresh()->customer_price, 0.0001); // 4.00 +50%
+    }
+
+    public function test_bulk_deactivate_selected_plans(): void
+    {
+        $a = $this->plan(['provider_plan_code' => 'go_a', 'is_active' => true]);
+        $b = $this->plan(['provider_plan_code' => 'go_b', 'is_active' => true]);
+
+        $this->actingAs($this->admin())
+            ->post(route('admin.esim.plans.bulk'), [
+                'plan_ids' => [$a->id, $b->id],
+                'action' => 'deactivate',
+            ])->assertRedirect();
+
+        $this->assertFalse($a->fresh()->is_active);
+        $this->assertFalse($b->fresh()->is_active);
+    }
+
     public function test_admin_orders_list_renders(): void
     {
         EsimOrder::create([

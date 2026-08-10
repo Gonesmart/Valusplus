@@ -82,4 +82,46 @@ class EsimPlanController extends Controller
 
         return back()->with('status', "Updated \"{$plan->name}\".");
     }
+
+    /**
+     * Bulk activate/deactivate the checkbox-selected plans, optionally applying
+     * one markup to the whole batch. provider_cost is untouched; customer_price
+     * is recomputed per plan from the resulting markup.
+     */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'plan_ids' => ['required', 'array', 'min:1'],
+            'plan_ids.*' => ['integer'],
+            'action' => ['required', 'in:activate,deactivate'],
+            'markup' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        try {
+            $markup = $this->calc->parseMarkupInput($data['markup'] ?? null);
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $activate = $data['action'] === 'activate';
+        $plans = EsimPlan::whereIn('id', $data['plan_ids'])->get();
+
+        foreach ($plans as $plan) {
+            $attributes = ['is_active' => $activate];
+
+            // A markup entered on the bulk bar applies to every selected plan.
+            if ($markup !== null) {
+                $attributes['markup_type'] = $markup['type'];
+                $attributes['markup_value'] = $markup['value'];
+            }
+
+            $plan->fill($attributes)->save();
+            $this->pricing->reprice($plan);
+        }
+
+        $verb = $activate ? 'activated' : 'deactivated';
+        AuditLog::record($request->user(), "esim.plans_bulk_{$verb}", $plans->count().' plan(s)');
+
+        return back()->with('status', $plans->count()." plan(s) {$verb}".($markup !== null ? ', markup applied' : '').'.');
+    }
 }

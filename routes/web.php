@@ -166,6 +166,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/esim/providers', [\App\Http\Controllers\Admin\EsimProviderController::class, 'index'])->name('esim.providers.index');
     Route::post('/esim/providers/sync', [\App\Http\Controllers\Admin\EsimProviderController::class, 'sync'])->name('esim.providers.sync');
     Route::get('/esim/plans', [\App\Http\Controllers\Admin\EsimPlanController::class, 'index'])->name('esim.plans.index');
+    Route::post('/esim/plans/bulk', [\App\Http\Controllers\Admin\EsimPlanController::class, 'bulk'])->name('esim.plans.bulk');
     Route::put('/esim/plans/{plan}', [\App\Http\Controllers\Admin\EsimPlanController::class, 'update'])->name('esim.plans.update');
     Route::get('/esim/orders', [\App\Http\Controllers\Admin\EsimOrderController::class, 'index'])->name('esim.orders.index');
 });

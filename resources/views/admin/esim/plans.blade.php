@@ -28,10 +28,22 @@
             <button type="submit" class="btn-secondary shrink-0">Filter</button>
         </form>
 
+        {{-- Bulk action bar. Row checkboxes below post to this form via the
+             form= attribute (so the table's per-row edit forms aren't nested). --}}
+        <form id="esim-bulk" method="POST" action="{{ route('admin.esim.plans.bulk') }}"
+              class="mb-4 flex flex-wrap items-center gap-3 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+            @csrf
+            <span class="text-sm text-slate-600"><span id="bulk-count" class="font-semibold text-slate-900">0</span> selected</span>
+            <input type="text" name="markup" placeholder="Markup for batch, e.g. 50% (optional)" class="field-input w-56 py-1.5 text-sm">
+            <button type="submit" name="action" value="activate" class="btn-primary py-1.5 text-sm" data-bulk-submit disabled>Activate selected</button>
+            <button type="submit" name="action" value="deactivate" class="btn-secondary py-1.5 text-sm" data-bulk-submit disabled>Deactivate selected</button>
+        </form>
+
         <div class="overflow-x-auto">
             <table class="data-table w-full">
                 <thead>
                     <tr>
+                        <th class="w-8"><input type="checkbox" data-select-all class="rounded border-slate-300 text-pine focus:ring-pine" aria-label="Select all on this page"></th>
                         <th>Plan</th>
                         <th>Provider</th>
                         <th>Data / Validity</th>
@@ -46,6 +58,10 @@
                     @forelse ($plans as $plan)
                         @php($fid = 'plan-'.$plan->id)
                         <tr>
+                            <td>
+                                <input type="checkbox" name="plan_ids[]" value="{{ $plan->id }}" form="esim-bulk"
+                                       data-bulk-cb class="rounded border-slate-300 text-pine focus:ring-pine">
+                            </td>
                             <td>
                                 <div class="font-medium text-slate-800">{{ $plan->name }}</div>
                                 <div class="text-xs text-slate-400">{{ $plan->country_name ?? $plan->region ?? '—' }} · <span class="font-mono">{{ $plan->provider_plan_code }}</span></div>
@@ -74,7 +90,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="py-6 text-center text-sm text-slate-400">No plans yet. Sync a provider on the eSIM Providers page.</td></tr>
+                        <tr><td colspan="9" class="py-6 text-center text-sm text-slate-400">No plans yet. Sync a provider on the eSIM Providers page.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -82,4 +98,35 @@
 
         <div class="mt-4">{{ $plans->links() }}</div>
     </div>
+
+    <script>
+        (function () {
+            const boxes = () => Array.from(document.querySelectorAll('[data-bulk-cb]'));
+            const selectAll = document.querySelector('[data-select-all]');
+            const count = document.getElementById('bulk-count');
+            const submits = Array.from(document.querySelectorAll('[data-bulk-submit]'));
+
+            function refresh() {
+                const n = boxes().filter(b => b.checked).length;
+                count.textContent = n;
+                submits.forEach(b => b.disabled = n === 0);
+                if (selectAll) {
+                    const all = boxes();
+                    selectAll.checked = all.length > 0 && all.every(b => b.checked);
+                    selectAll.indeterminate = n > 0 && !selectAll.checked;
+                }
+            }
+
+            if (selectAll) {
+                selectAll.addEventListener('change', () => {
+                    boxes().forEach(b => { b.checked = selectAll.checked; });
+                    refresh();
+                });
+            }
+            document.addEventListener('change', (e) => {
+                if (e.target.matches('[data-bulk-cb]')) refresh();
+            });
+            refresh();
+        })();
+    </script>
 </x-layouts.admin>

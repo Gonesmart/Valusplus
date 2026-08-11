@@ -231,17 +231,17 @@
         <figure class="reveal rounded-2xl bg-cream/5 border border-cream/10 p-6">
           <div class="text-gold text-sm">★★★★★</div>
           <blockquote class="mt-3 text-cream/80 text-sm leading-relaxed">"Codes come through in seconds. I've verified dozens of accounts without a single failure."</blockquote>
-          <figcaption class="mt-5 flex items-center gap-3"><span class="grid place-items-center h-9 w-9 rounded-full bg-gold text-pine font-700">A</span><span class="text-sm"><span class="block font-600">Ada N.</span><span class="text-cream/50">Customer since 2024</span></span></figcaption>
+          <figcaption class="mt-5 flex items-center gap-3"><span class="grid place-items-center h-9 w-9 rounded-full bg-gold text-pine font-700">F</span><span class="text-sm"><span class="block font-600">Frank CJ</span><span class="text-cream/50">Customer since 2024</span></span></figcaption>
         </figure>
         <figure class="reveal rounded-2xl bg-cream/5 border border-cream/10 p-6" style="transition-delay:.07s">
           <div class="text-gold text-sm">★★★★★</div>
           <blockquote class="mt-3 text-cream/80 text-sm leading-relaxed">"The auto-refund sold me, I never lose money on a number that doesn't deliver."</blockquote>
-          <figcaption class="mt-5 flex items-center gap-3"><span class="grid place-items-center h-9 w-9 rounded-full bg-gold text-pine font-700">T</span><span class="text-sm"><span class="block font-600">Tunde A.</span><span class="text-cream/50">Customer since 2025</span></span></figcaption>
+          <figcaption class="mt-5 flex items-center gap-3"><span class="grid place-items-center h-9 w-9 rounded-full bg-gold text-pine font-700">E</span><span class="text-sm"><span class="block font-600">Evare</span><span class="text-cream/50">Customer since 2025</span></span></figcaption>
         </figure>
         <figure class="reveal rounded-2xl bg-cream/5 border border-cream/10 p-6" style="transition-delay:.14s">
           <div class="text-gold text-sm">★★★★★</div>
           <blockquote class="mt-3 text-cream/80 text-sm leading-relaxed">"Clean dashboard, fair Naira prices, and support that actually replies. Recommend."</blockquote>
-          <figcaption class="mt-5 flex items-center gap-3"><span class="grid place-items-center h-9 w-9 rounded-full bg-gold text-pine font-700">C</span><span class="text-sm"><span class="block font-600">Chidi O.</span><span class="text-cream/50">Customer since 2023</span></span></figcaption>
+          <figcaption class="mt-5 flex items-center gap-3"><span class="grid place-items-center h-9 w-9 rounded-full bg-gold text-pine font-700">S</span><span class="text-sm"><span class="block font-600">Saint</span><span class="text-cream/50">Customer since 2023</span></span></figcaption>
         </figure>
       </div>
     </div>

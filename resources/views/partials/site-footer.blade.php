@@ -3,7 +3,7 @@
   <div class="mx-auto max-w-6xl px-5 py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
     <div>
       <a href="/" class="inline-flex items-center">
-        <x-brand-logo :dark="true" img-class="h-8 w-auto" />
+        <x-brand-logo :dark="true" img-class="h-6 w-auto sm:h-7" />
       </a>
       <p class="mt-4 text-sm text-cream/60 max-w-xs">SMS verification, travel eSIMs, and a vetted digital marketplace, all from one Naira wallet. Fast, private, fairly priced.</p>
     </div>

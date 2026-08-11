@@ -7,15 +7,17 @@
         <div class="lg:col-span-2">
             <div class="card">
                 @if ($product->image_path)
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) }}" alt="{{ $product->name }}" class="mb-4 h-40 w-56 rounded-[var(--radius-control)] object-cover ring-1 ring-slate-200/60">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) }}" alt="{{ $product->name }}" class="mb-4 h-24 w-32 rounded-[var(--radius-control)] object-cover ring-1 ring-slate-200/60">
                 @endif
                 <p class="text-xs text-slate-400">{{ $product->category->name }}</p>
                 <h1 class="mt-1 text-xl font-semibold text-slate-900">{{ $product->name }}</h1>
 
-                <div class="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
-                    <x-icon.shield-check class="h-4 w-4 shrink-0 text-emerald-500" />
-                    <span>Sold by <span class="font-medium text-slate-700">{{ $product->vendor->display_name }}</span></span>
-                    <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-600">Verified vendor</span>
+                <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
+                    <span class="inline-flex min-w-0 items-center gap-1.5">
+                        <x-icon.shield-check class="h-4 w-4 shrink-0 text-emerald-500" />
+                        <span class="truncate">Sold by <span class="font-medium text-slate-700">{{ $product->vendor->display_name }}</span></span>
+                    </span>
+                    <span class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-600">Verified vendor</span>
                 </div>
                 @if ($product->vendor->bio)
                     <p class="mt-1 text-xs text-slate-400">{{ $product->vendor->bio }}</p>

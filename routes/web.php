@@ -205,6 +205,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/newsletter', [\App\Http\Controllers\Admin\NewsletterController::class, 'index'])->name('newsletter.index');
     Route::get('/newsletter/export', [\App\Http\Controllers\Admin\NewsletterController::class, 'export'])->name('newsletter.export');
 
+    Route::get('/readiness', [\App\Http\Controllers\Admin\ReadinessController::class, 'index'])->name('readiness.index');
+    Route::post('/readiness/check-providers', [\App\Http\Controllers\Admin\ReadinessController::class, 'checkProviders'])->name('readiness.check-providers');
+
     // SMS API reseller accounts / keys (admin oversight of Phase 8).
     Route::get('/api-clients', [\App\Http\Controllers\Admin\ApiKeyController::class, 'index'])->name('api-clients.index');
     Route::post('/api-clients', [\App\Http\Controllers\Admin\ApiKeyController::class, 'store'])->name('api-clients.store');

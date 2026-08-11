@@ -103,6 +103,9 @@
             <a href="{{ route('admin.settings.edit') }}" class="sidebar-link {{ request()->routeIs('admin.settings.*') ? 'is-active' : '' }}">
                 <x-icon.cog /> <span>Settings</span>
             </a>
+            <a href="{{ route('admin.readiness.index') }}" class="sidebar-link {{ request()->routeIs('admin.readiness.*') ? 'is-active' : '' }}">
+                <x-icon.shield-check /> <span>Launch Readiness</span>
+            </a>
             <a href="{{ route('admin.announcement.edit') }}" class="sidebar-link {{ request()->routeIs('admin.announcement.*') ? 'is-active' : '' }}">
                 <x-icon.bell /> <span>Announcement</span>
             </a>

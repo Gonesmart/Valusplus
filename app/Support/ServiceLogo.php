@@ -55,8 +55,9 @@ class ServiceLogo
     {
         $domain = self::domain($name);
 
-        // Clearbit returns a clean square brand logo and 404s on unknown
-        // domains, which is exactly what the letter-avatar fallback needs.
-        return $domain ? 'https://logo.clearbit.com/'.$domain : null;
+        // DuckDuckGo's favicon service is fast, unlimited and returns the brand
+        // icon for real domains. (Clearbit's logo API was discontinued.) A wrong
+        // guess just yields a plain icon; junk/numeric names never reach here.
+        return $domain ? 'https://icons.duckduckgo.com/ip3/'.$domain.'.ico' : null;
     }
 }

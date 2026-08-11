@@ -27,6 +27,6 @@ class ServiceLogoTest extends TestCase
 
     public function test_url_points_at_a_logo_service(): void
     {
-        $this->assertSame('https://logo.clearbit.com/discord.com', ServiceLogo::url('Discord'));
+        $this->assertSame('https://icons.duckduckgo.com/ip3/discord.com.ico', ServiceLogo::url('Discord'));
     }
 }

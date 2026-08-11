@@ -95,10 +95,14 @@
     .btn-primary:hover {
         background-color: var(--zone-primary-dark);
     }
-    /* Secondary is a solid dark button (near-black) with white text, so it is
-       never a weak light-on-white control. */
+    /* Secondary is a solid black button with white text that turns PINE on
+       hover (never an ash/grey hover), so it's never a weak light-on-white
+       control and matches the brand on interaction. */
     .btn-secondary {
-        @apply bg-slate-900 text-white hover:bg-slate-700;
+        @apply bg-slate-900 text-white;
+    }
+    .btn-secondary:hover {
+        background-color: var(--zone-primary);
     }
     .btn-accent {
         @apply text-white;

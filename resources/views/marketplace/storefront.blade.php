@@ -52,7 +52,7 @@
                     </div>
                     <div class="mt-auto flex items-center justify-between">
                         <span class="text-lg font-bold text-slate-900">₦{{ number_format((float) $product->price_ngn, 2) }}</span>
-                        <span class="rounded-[var(--radius-control)] bg-gold px-3 py-1.5 text-sm font-semibold text-pine transition group-hover:bg-gold-bright">View</span>
+                        <span class="rounded-[var(--radius-control)] bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white transition group-hover:bg-pine group-hover:-translate-y-0.5 group-hover:shadow-md group-active:translate-y-0 group-active:scale-[0.98]">View</span>
                     </div>
                 </a>
             @endforeach

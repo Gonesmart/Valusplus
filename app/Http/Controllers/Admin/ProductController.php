@@ -123,10 +123,13 @@ class ProductController extends Controller
             return;
         }
 
-        try {
-            Mail::to($email)->send($mailable);
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Vendor product decision email failed', ['message' => $e->getMessage()]);
-        }
+        // After the response, so approve/reject returns instantly (SMTP is slow).
+        dispatch(function () use ($email, $mailable) {
+            try {
+                Mail::to($email)->send($mailable);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Vendor product decision email failed', ['message' => $e->getMessage()]);
+            }
+        })->afterResponse();
     }
 }

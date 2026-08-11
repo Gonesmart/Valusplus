@@ -20,19 +20,25 @@ class AdminNotifier
 {
     public static function mail(Mailable $mailable): void
     {
-        try {
-            $recipients = User::where('role', UserRole::Admin)
-                ->whereNotNull('email')
-                ->pluck('email')
-                ->all();
+        $recipients = User::where('role', UserRole::Admin)
+            ->whereNotNull('email')
+            ->pluck('email')
+            ->all();
 
-            if ($recipients === []) {
-                return;
-            }
-
-            Mail::to($recipients)->send($mailable);
-        } catch (Throwable $e) {
-            Log::warning('Admin notification email failed', ['message' => $e->getMessage()]);
+        if ($recipients === []) {
+            return;
         }
+
+        // Send AFTER the HTTP response so SMTP latency never blocks the action
+        // that triggered it. Shared hosting has no queue worker, so afterResponse
+        // (runs in the same process during terminate) is the right tool here, not
+        // ShouldQueue.
+        dispatch(function () use ($recipients, $mailable) {
+            try {
+                Mail::to($recipients)->send($mailable);
+            } catch (Throwable $e) {
+                Log::warning('Admin notification email failed', ['message' => $e->getMessage()]);
+            }
+        })->afterResponse();
     }
 }

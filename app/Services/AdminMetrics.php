@@ -397,6 +397,174 @@ class AdminMetrics
     }
 
     // ---------------------------------------------------------------------
+    // eSIM analytics, money is USD internally (amount_paid / profit), same as
+    // SMS orders, converted for display with toNgn().
+    // ---------------------------------------------------------------------
+
+    /** Total eSIM transaction volume = what customers paid us, USD. */
+    public function esimRevenueUsd(): float
+    {
+        return (float) \App\Models\EsimOrder::sum('amount_paid');
+    }
+
+    /** Total eSIM profit = stored spread, net of costs eaten on failed orders, USD. */
+    public function esimProfitUsd(): float
+    {
+        return (float) \App\Models\EsimOrder::sum('profit');
+    }
+
+    public function esimTransactionCount(): int
+    {
+        return \App\Models\EsimOrder::count();
+    }
+
+    /** Active subscriptions = eSIM orders whose profile is provisioned & ready. */
+    public function esimActiveSubscriptions(): int
+    {
+        return \App\Models\EsimOrder::where('status', \App\Enums\EsimOrderStatus::Completed->value)->count();
+    }
+
+    /**
+     * eSIM order status bucketed completed / failed / pending, same shape as the
+     * rental buckets. "failed" = failed + refunded + cancelled; "pending" =
+     * pending + provisioning (not yet terminal).
+     *
+     * @return array{completed: int, failed: int, pending: int}
+     */
+    public function esimStatusBuckets(): array
+    {
+        $c = \App\Models\EsimOrder::query()->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
+
+        return [
+            'completed' => (int) ($c[\App\Enums\EsimOrderStatus::Completed->value] ?? 0),
+            'failed' => (int) (($c[\App\Enums\EsimOrderStatus::Failed->value] ?? 0)
+                + ($c[\App\Enums\EsimOrderStatus::Refunded->value] ?? 0)
+                + ($c[\App\Enums\EsimOrderStatus::Cancelled->value] ?? 0)),
+            'pending' => (int) (($c[\App\Enums\EsimOrderStatus::Pending->value] ?? 0)
+                + ($c[\App\Enums\EsimOrderStatus::Provisioning->value] ?? 0)),
+        ];
+    }
+
+    /**
+     * Per-day eSIM revenue & profit (USD) over [from, to] inclusive.
+     *
+     * @return Collection<int, array{date: string, revenue: float, profit: float}>
+     */
+    public function esimRevenueProfitTrendUsd(CarbonInterface $from, CarbonInterface $to): Collection
+    {
+        return \App\Models\EsimOrder::query()
+            ->selectRaw('date(created_at) as d, sum(amount_paid) as revenue, sum(profit) as profit')
+            ->whereBetween('created_at', [$from, $to])
+            ->groupBy('d')->orderBy('d')->get()
+            ->map(fn ($r): array => ['date' => (string) $r->d, 'revenue' => (float) $r->revenue, 'profit' => (float) $r->profit]);
+    }
+
+    /**
+     * Top eSIM plans by revenue (USD) over [from, to].
+     *
+     * @return Collection<int, array{name: string, revenue: float}>
+     */
+    public function esimTopPlansByRevenueUsd(CarbonInterface $from, CarbonInterface $to, int $limit = 8): Collection
+    {
+        return \App\Models\EsimOrder::query()
+            ->selectRaw('esim_plan_id, sum(amount_paid) as revenue')
+            ->whereBetween('created_at', [$from, $to])
+            ->groupBy('esim_plan_id')->orderByDesc('revenue')->limit($limit)
+            ->with('plan:id,name')->get()
+            ->map(fn ($r): array => ['name' => $r->plan?->name ?? 'Unknown', 'revenue' => (float) $r->revenue]);
+    }
+
+    // ---------------------------------------------------------------------
+    // Marketplace analytics, money is native NGN (never toNgn'd). Sales +
+    // commission exclude reversed orders (refunded / cancelled).
+    // ---------------------------------------------------------------------
+
+    private const MARKETPLACE_LIVE_STATUSES_EXCLUDED = ['refunded', 'cancelled'];
+
+    /**
+     * Total commission the SITE keeps (its profit after the vendor's share is
+     * removed), across all delivered (non-reversed) orders, NGN.
+     */
+    public function marketplaceCommissionTotalNgn(): float
+    {
+        return (float) \App\Models\MarketplaceOrder::query()
+            ->whereNotIn('status', self::MARKETPLACE_LIVE_STATUSES_EXCLUDED)
+            ->sum('commission_ngn');
+    }
+
+    /**
+     * Top products by gross revenue (NGN).
+     *
+     * @return Collection<int, array{name: string, category: string, revenue: float, orders: int}>
+     */
+    public function marketplaceTopProductsNgn(int $limit = 8): Collection
+    {
+        return \App\Models\MarketplaceOrder::query()
+            ->whereNotIn('status', self::MARKETPLACE_LIVE_STATUSES_EXCLUDED)
+            ->selectRaw('product_id, sum(amount_ngn) as revenue, count(*) as orders')
+            ->groupBy('product_id')->orderByDesc('revenue')->limit($limit)
+            ->with('product.category')->get()
+            ->map(fn ($r): array => [
+                'name' => $r->product?->name ?? 'Unknown',
+                'category' => $r->product?->category?->name ?? '-',
+                'revenue' => (float) $r->revenue,
+                'orders' => (int) $r->orders,
+            ]);
+    }
+
+    /**
+     * Gross revenue by category (NGN), highest first.
+     *
+     * @return Collection<int, array{name: string, revenue: float}>
+     */
+    public function marketplaceRevenueByCategoryNgn(int $limit = 10): Collection
+    {
+        return \App\Models\MarketplaceOrder::query()
+            ->whereNotIn('marketplace_orders.status', self::MARKETPLACE_LIVE_STATUSES_EXCLUDED)
+            ->join('marketplace_products', 'marketplace_orders.product_id', '=', 'marketplace_products.id')
+            ->join('marketplace_categories', 'marketplace_products.category_id', '=', 'marketplace_categories.id')
+            ->selectRaw('marketplace_categories.name as name, sum(marketplace_orders.amount_ngn) as revenue')
+            ->groupBy('marketplace_categories.name')->orderByDesc('revenue')->limit($limit)->get()
+            ->map(fn ($r): array => ['name' => (string) $r->name, 'revenue' => (float) $r->revenue]);
+    }
+
+    /**
+     * Top vendors by gross revenue (NGN), with tier + the site commission they
+     * generated.
+     *
+     * @return Collection<int, array{name: string, tier: string, revenue: float, commission: float}>
+     */
+    public function marketplaceTopVendorsNgn(int $limit = 8): Collection
+    {
+        return \App\Models\MarketplaceOrder::query()
+            ->whereNotIn('status', self::MARKETPLACE_LIVE_STATUSES_EXCLUDED)
+            ->selectRaw('vendor_id, sum(amount_ngn) as revenue, sum(commission_ngn) as commission')
+            ->groupBy('vendor_id')->orderByDesc('revenue')->limit($limit)
+            ->with('vendor')->get()
+            ->map(fn ($r): array => [
+                'name' => $r->vendor?->display_name ?? 'Unknown',
+                'tier' => $r->vendor?->tier?->label() ?? '-',
+                'revenue' => (float) $r->revenue,
+                'commission' => (float) $r->commission,
+            ]);
+    }
+
+    /**
+     * Per-day marketplace sales + site commission (NGN) over [from, to].
+     *
+     * @return Collection<int, array{date: string, sales: float, commission: float}>
+     */
+    public function marketplaceSalesTrendNgn(CarbonInterface $from, CarbonInterface $to): Collection
+    {
+        return \App\Models\MarketplaceOrder::query()
+            ->whereNotIn('status', self::MARKETPLACE_LIVE_STATUSES_EXCLUDED)
+            ->selectRaw('date(created_at) as d, sum(amount_ngn) as sales, sum(commission_ngn) as commission')
+            ->whereBetween('created_at', [$from, $to])
+            ->groupBy('d')->orderBy('d')->get()
+            ->map(fn ($r): array => ['date' => (string) $r->d, 'sales' => (float) $r->sales, 'commission' => (float) $r->commission]);
+    }
+
+    // ---------------------------------------------------------------------
     // Display helper, the ONE USD→NGN conversion path
     // ---------------------------------------------------------------------
 

@@ -168,6 +168,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/{provider}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])->name('reports.show');
     Route::get('/analytics', [\App\Http\Controllers\Admin\AnalyticsController::class, 'index'])->name('analytics.index');
+    Route::get('/analytics/esim', [\App\Http\Controllers\Admin\EsimAnalyticsController::class, 'index'])->name('analytics.esim');
+    Route::get('/analytics/marketplace', [\App\Http\Controllers\Admin\MarketplaceAnalyticsController::class, 'index'])->name('analytics.marketplace');
 
     Route::get('/rentals', [\App\Http\Controllers\Admin\RentalController::class, 'index'])->name('rentals.index');
     Route::post('/rentals/{order}/cancel', [\App\Http\Controllers\Admin\RentalController::class, 'cancel'])->name('rentals.cancel');

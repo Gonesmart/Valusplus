@@ -1,4 +1,8 @@
 {
+  "_chart-CGb3IHqK.js": {
+    "file": "assets/chart-CGb3IHqK.js",
+    "name": "chart"
+  },
   "_fonts-Dq8krupo.css": {
     "file": "assets/fonts-Dq8krupo.css",
     "src": "_fonts-Dq8krupo.css"
@@ -220,7 +224,7 @@
     "src": "_poppins-800-normal-YoItoZZV.woff"
   },
   "resources/css/app.css": {
-    "file": "assets/app-AufgJwMz.css",
+    "file": "assets/app-C9maAp2y.css",
     "name": "app",
     "names": [
       "app.css"
@@ -229,15 +233,36 @@
     "isEntry": true
   },
   "resources/js/analytics.js": {
-    "file": "assets/analytics-BnsHUhFw.js",
+    "file": "assets/analytics-Xm5NJcbh.js",
     "name": "analytics",
     "src": "resources/js/analytics.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_chart-CGb3IHqK.js"
+    ]
   },
   "resources/js/app.js": {
     "file": "assets/app-DRmuYXai.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
+  },
+  "resources/js/esim-analytics.js": {
+    "file": "assets/esim-analytics-C2jbJ_3t.js",
+    "name": "esim-analytics",
+    "src": "resources/js/esim-analytics.js",
+    "isEntry": true,
+    "imports": [
+      "_chart-CGb3IHqK.js"
+    ]
+  },
+  "resources/js/marketplace-analytics.js": {
+    "file": "assets/marketplace-analytics-CozzsvZk.js",
+    "name": "marketplace-analytics",
+    "src": "resources/js/marketplace-analytics.js",
+    "isEntry": true,
+    "imports": [
+      "_chart-CGb3IHqK.js"
+    ]
   }
 }

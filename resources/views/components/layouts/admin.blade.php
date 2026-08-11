@@ -70,7 +70,7 @@
             <a href="{{ route('admin.reports.index') }}" class="sidebar-link {{ request()->routeIs('admin.reports.*') ? 'is-active' : '' }}">
                 <x-icon.chart /> <span>Profit &amp; Loss</span>
             </a>
-            <a href="{{ route('admin.analytics.index') }}" class="sidebar-link {{ request()->routeIs('admin.analytics.*') ? 'is-active' : '' }}">
+            <a href="{{ route('admin.analytics.index') }}" class="sidebar-link {{ request()->routeIs('admin.analytics.index') ? 'is-active' : '' }}">
                 <x-icon.chart /> <span>Analytics</span>
             </a>
 
@@ -112,6 +112,9 @@
             <a href="{{ route('admin.esim.orders.index') }}" class="sidebar-link {{ request()->routeIs('admin.esim.orders.*') ? 'is-active' : '' }}">
                 <x-icon.history /> <span>eSIM Orders</span>
             </a>
+            <a href="{{ route('admin.analytics.esim') }}" class="sidebar-link {{ request()->routeIs('admin.analytics.esim') ? 'is-active' : '' }}">
+                <x-icon.chart /> <span>eSIM Analytics</span>
+            </a>
 
             <div class="sidebar-heading">Marketplace</div>
             <a href="{{ route('admin.vendors.applications') }}" class="sidebar-link {{ request()->routeIs('admin.vendors.*') ? 'is-active' : '' }}">
@@ -125,6 +128,9 @@
             </a>
             <a href="{{ route('admin.marketplace.payouts.index') }}" class="sidebar-link {{ request()->routeIs('admin.marketplace.payouts.*') ? 'is-active' : '' }}">
                 <x-icon.money-bill /> <span>Payouts</span>
+            </a>
+            <a href="{{ route('admin.analytics.marketplace') }}" class="sidebar-link {{ request()->routeIs('admin.analytics.marketplace') ? 'is-active' : '' }}">
+                <x-icon.chart /> <span>Marketplace Analytics</span>
             </a>
             <a href="{{ route('account.password.edit') }}" class="sidebar-link {{ request()->routeIs('account.password.*') ? 'is-active' : '' }}">
                 <x-icon.lock /> <span>Change Password</span>

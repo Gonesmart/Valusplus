@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/analytics.js'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/analytics.js', 'resources/js/esim-analytics.js', 'resources/js/marketplace-analytics.js'],
             refresh: true,
             fonts: [
                 bunny('Poppins', {

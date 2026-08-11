@@ -46,9 +46,18 @@
                 <a href="{{ route('esim.show', $plan) }}"
                    class="card group flex flex-col gap-2.5 p-3.5 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine sm:gap-3 sm:p-5">
                     <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="truncate text-sm font-medium text-slate-900">{{ $plan->country_name ? \App\Support\CountryNormalizer::canonical($plan->country_name, $plan->country_code) : ($plan->region ?? $plan->name) }}</p>
-                            <p class="truncate text-xs text-slate-400">{{ $plan->name }}</p>
+                        <div class="flex min-w-0 items-center gap-2.5">
+                            <span class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-pine/10 text-pine">
+                                <x-icon.globe class="h-4 w-4" />
+                                @if ($flag = \App\Support\CountryFlag::url($plan->country_code, $plan->country_name))
+                                    <img src="{{ $flag }}" alt="" loading="lazy" onerror="this.remove()"
+                                         class="absolute inset-0 h-full w-full rounded-full object-cover">
+                                @endif
+                            </span>
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium text-slate-900">{{ $plan->country_name ? \App\Support\CountryNormalizer::canonical($plan->country_name, $plan->country_code) : ($plan->region ?? $plan->name) }}</p>
+                                <p class="truncate text-xs text-slate-400">{{ $plan->name }}</p>
+                            </div>
                         </div>
                         <span class="shrink-0 rounded-full bg-pine/10 px-2 py-0.5 text-[11px] font-medium text-pine">{{ $plan->durationLabel() }}</span>
                     </div>

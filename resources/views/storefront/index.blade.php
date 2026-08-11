@@ -36,8 +36,12 @@
             <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
                 @foreach ($items as $item)
                     <div class="group flex items-center gap-3 rounded-[var(--radius-card)] bg-white p-3 ring-1 ring-slate-200/60 transition hover:-translate-y-0.5 hover:ring-slate-300 sm:gap-3.5 sm:p-4" style="box-shadow: var(--shadow-card);">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/15 text-xs font-semibold text-gold-deep sm:h-10 sm:w-10 sm:text-sm">
+                        <span class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold/15 text-xs font-semibold text-gold-deep sm:h-10 sm:w-10 sm:text-sm">
                             {{ strtoupper(substr($item['name'], 0, 1)) }}
+                            @if ($logo = \App\Support\ServiceLogo::url($item['name']))
+                                <img src="{{ $logo }}" alt="" loading="lazy" onerror="this.remove()"
+                                     class="absolute inset-0 h-full w-full rounded-full bg-white object-contain p-1">
+                            @endif
                         </span>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-[13px] font-medium text-slate-800">{{ $item['name'] }}</p>

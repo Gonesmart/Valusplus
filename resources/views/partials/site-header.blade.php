@@ -18,7 +18,7 @@
         <span class="grid place-items-center h-7 w-7 rounded-full bg-gold text-pine"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10h9M10 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
     </div>
-    <button type="button" data-mnav-toggle class="md:hidden grid place-items-center h-10 w-10 rounded-full text-pine hover:bg-pine/5 transition" aria-label="Open menu" aria-expanded="false">
+    <button type="button" data-mnav-toggle class="md:hidden -mr-2.5 grid place-items-center h-10 w-10 rounded-full text-pine hover:bg-pine/5 transition md:mr-0" aria-label="Open menu" aria-expanded="false">
       <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
     </button>
   </nav>

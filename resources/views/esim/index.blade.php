@@ -1,11 +1,11 @@
 <x-layouts.dashboard title="Buy eSIM">
     <div class="mb-6 flex items-center gap-3">
-        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-pine/10 text-pine">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine/10 text-pine">
             <x-icon.globe class="h-5 w-5" />
         </span>
-        <div>
-            <h1 class="text-xl font-semibold text-slate-900">Buy an eSIM</h1>
-            <p class="text-sm text-slate-500">Instant data plans for travel. Install by QR, no physical SIM.</p>
+        <div class="min-w-0">
+            <h1 class="text-lg font-semibold text-slate-900 sm:text-xl">Buy an eSIM</h1>
+            <p class="text-xs text-slate-500 sm:text-sm">Instant data plans for travel. Install by QR, no physical SIM.</p>
         </div>
     </div>
 

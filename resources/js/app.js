@@ -515,3 +515,118 @@ document.addEventListener('click', (event) => {
         setTimeout(() => targets.forEach((el) => el.classList.add('is-visible')), 1400);
     });
 })();
+
+/*
+ * Searchable select: progressively enhances any <select data-searchable> into a
+ * filterable dropdown so a long country/destination list can be searched
+ * instead of scrolled. The native <select> stays in the DOM (visually hidden)
+ * as the source of truth, on choose we set its value and dispatch a native
+ * 'change' event so the existing inline onchange (submit the form) still fires.
+ * Without JS the plain <select> works unchanged.
+ */
+document.querySelectorAll('select[data-searchable]').forEach((select) => {
+    const options = Array.from(select.options).map((o) => ({ value: o.value, label: o.textContent.trim() }));
+    if (options.length === 0) return;
+
+    const labelFor = (val) => (options.find((o) => o.value === val) || options[0]).label;
+
+    const combo = document.createElement('div');
+    combo.className = 'ss-combo';
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = select.className + ' ss-combo-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML =
+        '<span class="ss-combo-value"></span>' +
+        '<svg class="ss-combo-caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    trigger.querySelector('.ss-combo-value').textContent = labelFor(select.value);
+
+    const panel = document.createElement('div');
+    panel.className = 'ss-combo-panel';
+    panel.hidden = true;
+    const placeholder = select.dataset.searchPlaceholder || 'Search...';
+    panel.innerHTML =
+        '<div class="ss-combo-search-wrap"><input type="text" class="ss-combo-search" autocomplete="off" spellcheck="false" placeholder="' + placeholder + '"></div>' +
+        '<ul class="ss-combo-list" role="listbox"></ul>' +
+        '<p class="ss-combo-empty" hidden>No matches</p>';
+
+    const list = panel.querySelector('.ss-combo-list');
+    const search = panel.querySelector('.ss-combo-search');
+    const empty = panel.querySelector('.ss-combo-empty');
+
+    let filtered = options.slice();
+    let activeIndex = -1;
+
+    function render() {
+        list.innerHTML = '';
+        filtered.forEach((o, i) => {
+            const li = document.createElement('li');
+            li.className = 'ss-combo-option' + (o.value === select.value ? ' is-selected' : '') + (i === activeIndex ? ' is-active' : '');
+            li.setAttribute('role', 'option');
+            li.textContent = o.label;
+            li.addEventListener('mousedown', (e) => { e.preventDefault(); choose(o); });
+            list.appendChild(li);
+        });
+        empty.hidden = filtered.length > 0;
+    }
+
+    function scrollActiveIntoView() {
+        const el = list.children[activeIndex];
+        if (el) el.scrollIntoView({ block: 'nearest' });
+    }
+
+    function open() {
+        panel.hidden = false;
+        combo.dataset.open = 'true';
+        trigger.setAttribute('aria-expanded', 'true');
+        search.value = '';
+        filtered = options.slice();
+        activeIndex = Math.max(0, filtered.findIndex((o) => o.value === select.value));
+        render();
+        scrollActiveIntoView();
+        search.focus();
+    }
+
+    function close() {
+        panel.hidden = true;
+        combo.dataset.open = 'false';
+        trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function choose(o) {
+        close();
+        trigger.querySelector('.ss-combo-value').textContent = o.label;
+        if (select.value !== o.value) {
+            select.value = o.value;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+
+    trigger.addEventListener('click', () => (panel.hidden ? open() : close()));
+
+    search.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        filtered = q === '' ? options.slice() : options.filter((o) => o.label.toLowerCase().includes(q));
+        activeIndex = filtered.length ? 0 : -1;
+        render();
+    });
+
+    search.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); activeIndex = Math.min(activeIndex + 1, filtered.length - 1); render(); scrollActiveIntoView(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); activeIndex = Math.max(activeIndex - 1, 0); render(); scrollActiveIntoView(); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (filtered[activeIndex]) choose(filtered[activeIndex]); }
+        else if (e.key === 'Escape') { e.preventDefault(); close(); trigger.focus(); }
+    });
+
+    document.addEventListener('click', (e) => { if (!combo.contains(e.target)) close(); });
+
+    // Hide the native control but keep it submitting; mount the combo after it.
+    select.classList.add('ss-native-hidden');
+    select.setAttribute('tabindex', '-1');
+    select.setAttribute('aria-hidden', 'true');
+    select.after(combo);
+    combo.appendChild(trigger);
+    combo.appendChild(panel);
+});

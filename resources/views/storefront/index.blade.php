@@ -10,7 +10,8 @@
         <form method="GET" action="{{ route('dashboard') }}" class="mb-6 flex flex-col gap-3 rounded-[var(--radius-card)] bg-white p-3 ring-1 ring-slate-200/60 sm:flex-row sm:items-center" style="box-shadow: var(--shadow-card);">
             <label class="relative sm:w-56">
                 <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><x-icon.globe class="h-4 w-4" /></span>
-                <select name="country" class="field-select w-full pl-10" onchange="this.form.submit()">
+                <select name="country" class="field-select w-full pl-10" onchange="this.form.submit()" data-searchable data-search-placeholder="Search country...">
+
                     @forelse ($countries as $c)
                         <option value="{{ $c }}" @selected($selectedCountry === $c)>{{ $c }}</option>
                     @empty
@@ -51,9 +52,11 @@
                     </div>
                 @endforeach
             </div>
-            @if ($total > $shown)
-                <p class="mt-5 text-center text-xs text-slate-400">Showing {{ $shown }} of {{ number_format($total) }} services, use search to find a specific one.</p>
-            @endif
+            <div class="mt-5 flex flex-col items-center gap-3">
+                <p class="text-xs text-slate-400">{{ number_format($total) }} service{{ $total === 1 ? '' : 's' }} in {{ $selectedCountry }}. Tip: use search to jump straight to one.</p>
+                {{ $items->links() }}
+            </div>
+
         @endif
 
         {{-- Live "Recent SMS Orders" panel, same polling contract as before the

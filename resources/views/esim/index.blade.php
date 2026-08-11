@@ -12,7 +12,7 @@
     <form method="GET" class="card mb-6 flex flex-col gap-3 sm:flex-row sm:items-end">
         <div class="min-w-0 flex-1">
             <label for="destination" class="field-label">Destination</label>
-            <select id="destination" name="destination" class="field-input" onchange="this.form.submit()">
+            <select id="destination" name="destination" class="field-input" onchange="this.form.submit()" data-searchable data-search-placeholder="Search destination...">
                 <option value="">All destinations</option>
                 @foreach ($destinations as $destination)
                     <option value="{{ $destination }}" @selected($selected === $destination)>{{ $destination }}</option>

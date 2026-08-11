@@ -11,6 +11,8 @@ use App\Services\OrderService;
 use App\Services\PricingCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Throwable;
@@ -34,8 +36,8 @@ class StorefrontController extends Controller
         private readonly OrderService $orders,
     ) {}
 
-    /** Hard cap on storefront cards per view; the search box narrows beyond it. */
-    private const MAX_ITEMS = 60;
+    /** Storefront cards per page; the list paginates and the search box narrows. */
+    private const PER_PAGE = 60;
 
     public function index(Request $request): View
     {
@@ -54,11 +56,20 @@ class StorefrontController extends Controller
             ? collect()
             : $this->catalog->availableForCountry($selectedCountry, $search);
 
+        // Paginate the matched catalogue so a customer can browse every service
+        // page by page (not just a capped slice). Only the current page's rows
+        // are price-converted. Country + search are carried on the page links.
         $total = $all->count();
-        $items = $all->take(self::MAX_ITEMS)->map(fn (array $row) => [
+        $page = Paginator::resolveCurrentPage();
+        $pageRows = $all->forPage($page, self::PER_PAGE)->map(fn (array $row) => [
             'canonical_service_id' => $row['canonical']->id,
             'name' => $row['canonical']->name,
             'price_ngn' => $this->pricing->convertUsdToNgn($row['offer']->userPrice),
+        ])->values();
+
+        $items = new LengthAwarePaginator($pageRows, $total, self::PER_PAGE, $page, [
+            'path' => Paginator::resolveCurrentPath(),
+            'query' => $request->query(),
         ]);
 
         return view('storefront.index', [
@@ -66,10 +77,7 @@ class StorefrontController extends Controller
             'selectedCountry' => $selectedCountry,
             'search' => $search,
             'items' => $items,
-            // How many matched vs how many are shown, so the view can prompt a
-            // search when the list was capped.
             'total' => $total,
-            'shown' => $items->count(),
             // The live "Recent SMS Orders" panel (polls dashboard.recent-orders).
             'recentOrders' => $request->user()->orders()->with(['service', 'country'])->latest()->limit(6)->get(),
         ]);

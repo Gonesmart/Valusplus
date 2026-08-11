@@ -284,6 +284,33 @@ class MarketplaceSettlementTest extends TestCase
         $this->assertSame(VendorTier::Tier2, $vendor->fresh()->tier);
     }
 
+    public function test_admin_marketplace_metrics_report_money_and_counts(): void
+    {
+        $metrics = app(\App\Services\AdminMetrics::class);
+
+        // One held order (₦5000 @ Tier1: ₦750 commission, ₦4250 net).
+        $order = $this->boughtOrder(5000);
+
+        // Held: counts toward sales + held, not yet commission.
+        $this->assertEqualsWithDelta(5000.00, $metrics->marketplaceSalesNgn(), 0.01);
+        $this->assertEqualsWithDelta(4250.00, $metrics->marketplaceHeldNgn(), 0.01);
+        $this->assertEqualsWithDelta(0.00, $metrics->marketplaceCommissionEarnedNgn(), 0.01);
+        $this->assertSame(1, $metrics->marketplaceOrderCount());
+
+        // Release it: commission is now earned, nothing left held.
+        $order->update(['protection_until' => now()->subMinute()]);
+        app(MarketplaceReleaseService::class)->releaseDue();
+
+        $this->assertEqualsWithDelta(750.00, $metrics->marketplaceCommissionEarnedNgn(), 0.01);
+        $this->assertEqualsWithDelta(0.00, $metrics->marketplaceHeldNgn(), 0.01);
+        $this->assertEqualsWithDelta(5000.00, $metrics->marketplaceSalesNgn(), 0.01); // still a delivered sale
+
+        // A payout request shows as pending money + count.
+        app(PayoutService::class)->request($order->vendor->fresh(), 1000, 'GTB');
+        $this->assertEqualsWithDelta(1000.00, $metrics->marketplacePendingPayoutsNgn(), 0.01);
+        $this->assertSame(1, $metrics->marketplacePendingPayoutCount());
+    }
+
     public function test_released_sales_reach_tier_three_threshold(): void
     {
         $vendor = $this->vendor();

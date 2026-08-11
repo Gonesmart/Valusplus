@@ -50,6 +50,56 @@
         </x-admin.kpi>
     </div>
 
+    <!-- Marketplace band (only once the module is live) -->
+    @if ($marketplace)
+        <div class="mt-8">
+            <div class="mb-4 flex items-center justify-between">
+                <h2 class="section-title"><span class="section-title-icon"><x-icon.grid class="h-4 w-4" /></span> Marketplace</h2>
+                <div class="flex items-center gap-3 text-xs font-semibold">
+                    <a href="{{ route('admin.marketplace.disputes.index') }}" style="color: var(--zone-accent);">Disputes</a>
+                    <a href="{{ route('admin.marketplace.payouts.index') }}" style="color: var(--zone-accent);">Payouts</a>
+                </div>
+            </div>
+
+            <!-- Money (native NGN, never USD-converted) -->
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                <x-admin.kpi label="Sales Volume" :value="\App\Support\Money::ngn($marketplace['sales'])" chip="delivered" gradient="#122f29">
+                    <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
+                </x-admin.kpi>
+                <x-admin.kpi label="Commission Earned" :value="\App\Support\Money::ngn($marketplace['commission'])" chip="released" delay="0.06s" gradient="#8c7146">
+                    <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
+                </x-admin.kpi>
+                <x-admin.kpi label="Held in Protection" :value="\App\Support\Money::ngn($marketplace['held'])" chip="owed to vendors" delay="0.12s" gradient="#2a5a4e">
+                    <x-slot:icon><x-icon.shield-check class="h-5 w-5" /></x-slot:icon>
+                </x-admin.kpi>
+                <x-admin.kpi label="Pending Payouts" :value="\App\Support\Money::ngn($marketplace['pendingPayoutsNgn'])" :chip="$marketplace['pendingPayoutCount'].' request'.($marketplace['pendingPayoutCount'] === 1 ? '' : 's')" delay="0.18s" gradient="#a38857">
+                    <x-slot:icon><x-icon.wallet class="h-5 w-5" /></x-slot:icon>
+                </x-admin.kpi>
+            </div>
+
+            <!-- Counts -->
+            <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div class="card text-center">
+                    <p class="text-xs text-slate-400">Orders</p>
+                    <p class="mt-0.5 text-lg font-bold text-slate-900">{{ number_format($marketplace['orders']) }}</p>
+                </div>
+                <div class="card text-center">
+                    <p class="text-xs text-slate-400">Active vendors</p>
+                    <p class="mt-0.5 text-lg font-bold text-slate-900">{{ number_format($marketplace['vendors']) }}</p>
+                </div>
+                <div class="card text-center">
+                    <p class="text-xs text-slate-400">Live products</p>
+                    <p class="mt-0.5 text-lg font-bold text-slate-900">{{ number_format($marketplace['products']) }}</p>
+                </div>
+                <a href="{{ route('admin.marketplace.disputes.index') }}"
+                   class="card text-center transition hover:-translate-y-0.5 hover:shadow-lg {{ $marketplace['activeDisputes'] > 0 ? 'ring-1 ring-rose-200' : '' }}">
+                    <p class="text-xs text-slate-400">Active disputes</p>
+                    <p class="mt-0.5 text-lg font-bold {{ $marketplace['activeDisputes'] > 0 ? 'text-rose-600' : 'text-slate-900' }}">{{ number_format($marketplace['activeDisputes']) }}</p>
+                </a>
+            </div>
+        </div>
+    @endif
+
     <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <!-- Recent transactions (activity list) -->
         <div class="accent-card fade-in">

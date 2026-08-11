@@ -333,6 +333,70 @@ class AdminMetrics
     }
 
     // ---------------------------------------------------------------------
+    // Marketplace, all money is NATIVE NGN (amount_ngn / commission_ngn /
+    // vendor_net_ngn), never USD-converted, same rule as deposits.
+    // ---------------------------------------------------------------------
+
+    /** Gross merchandise value: value of delivered (non-reversed) sales, NGN. */
+    public function marketplaceSalesNgn(): float
+    {
+        return (float) \App\Models\MarketplaceOrder::query()
+            ->whereNotIn('status', [\App\Enums\MarketOrderStatus::Refunded->value, \App\Enums\MarketOrderStatus::Cancelled->value])
+            ->sum('amount_ngn');
+    }
+
+    /** Commission we have actually earned: sum over released orders, NGN. */
+    public function marketplaceCommissionEarnedNgn(): float
+    {
+        return (float) \App\Models\MarketplaceOrder::query()
+            ->where('status', \App\Enums\MarketOrderStatus::Released->value)
+            ->sum('commission_ngn');
+    }
+
+    /** Vendor earnings still frozen in the buyer-protection hold (or a dispute), NGN. */
+    public function marketplaceHeldNgn(): float
+    {
+        return (float) \App\Models\MarketplaceOrder::query()
+            ->whereIn('status', [\App\Enums\MarketOrderStatus::Held->value, \App\Enums\MarketOrderStatus::Disputed->value])
+            ->sum('vendor_net_ngn');
+    }
+
+    /** Payouts requested but not yet settled, NGN. */
+    public function marketplacePendingPayoutsNgn(): float
+    {
+        return (float) \App\Models\VendorPayout::query()
+            ->where('status', \App\Enums\PayoutStatus::Requested->value)
+            ->sum('amount_ngn');
+    }
+
+    public function marketplaceOrderCount(): int
+    {
+        return \App\Models\MarketplaceOrder::count();
+    }
+
+    public function marketplaceActiveDisputeCount(): int
+    {
+        return \App\Models\MarketplaceDispute::query()
+            ->whereIn('status', [\App\Enums\DisputeStatus::Open->value, \App\Enums\DisputeStatus::UnderReview->value])
+            ->count();
+    }
+
+    public function marketplacePendingPayoutCount(): int
+    {
+        return \App\Models\VendorPayout::where('status', \App\Enums\PayoutStatus::Requested->value)->count();
+    }
+
+    public function activeVendorCount(): int
+    {
+        return \App\Models\Vendor::where('status', \App\Enums\VendorStatus::Active->value)->count();
+    }
+
+    public function activeMarketplaceProductCount(): int
+    {
+        return \App\Models\MarketplaceProduct::where('status', \App\Enums\ProductStatus::Active->value)->count();
+    }
+
+    // ---------------------------------------------------------------------
     // Display helper, the ONE USD→NGN conversion path
     // ---------------------------------------------------------------------
 

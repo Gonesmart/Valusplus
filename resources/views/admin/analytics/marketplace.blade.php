@@ -26,12 +26,12 @@
         <x-admin.kpi label="Site Commission" :value="\App\Support\Money::ngn($kpiCommissionNgn)" chip="site profit" delay="0.06s" gradient="#2a5a4e">
             <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Top Product" :value="$topProduct['name'] ?? '—'"
-            :sub="$topProduct ? \App\Support\Money::ngn($topProduct['revenue']) : 'No sales yet'" chip="best seller" delay="0.12s" gradient="#8c7146">
+        <x-admin.kpi label="Top Product" :value="$topProduct ? \App\Support\Money::ngn($topProduct['revenue']) : '-'"
+            :sub="$topProduct['name'] ?? 'No sales yet'" chip="best seller" delay="0.12s" gradient="#8c7146">
             <x-slot:icon><x-icon.device-phone class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Top Category" :value="$topCategory['name'] ?? '—'"
-            :sub="$topCategory ? \App\Support\Money::ngn($topCategory['revenue']) : 'No sales yet'" chip="best category" delay="0.18s" gradient="#a38857">
+        <x-admin.kpi label="Top Category" :value="$topCategory ? \App\Support\Money::ngn($topCategory['revenue']) : '-'"
+            :sub="$topCategory['name'] ?? 'No sales yet'" chip="best category" delay="0.18s" gradient="#a38857">
             <x-slot:icon><x-icon.grid class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
     </div>

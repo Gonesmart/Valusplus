@@ -4,7 +4,7 @@
         <div class="card flex items-center justify-between" style="background-color: var(--zone-accent);">
             <div>
                 <p class="text-sm font-medium text-white/70">Current balance</p>
-                <p class="mt-1 text-3xl font-bold text-white">{{ \App\Support\Money::ngnFromUsd((float) auth()->user()->balance) }}</p>
+                <p class="mt-1 text-2xl font-bold text-white">{{ \App\Support\Money::ngnFromUsd((float) auth()->user()->balance) }}</p>
             </div>
             <x-icon.wallet class="h-8 w-8 text-white/40" />
         </div>
@@ -44,7 +44,7 @@
 
                 <div class="flex flex-wrap gap-2">
                     @foreach ([2000, 5000, 10000, 20000] as $preset)
-                        <button type="button" class="btn-secondary" data-preset-amount="{{ $preset }}">₦{{ number_format($preset) }}</button>
+                        <button type="button" class="btn-secondary px-3 py-1.5 text-xs" data-preset-amount="{{ $preset }}">₦{{ number_format($preset) }}</button>
                     @endforeach
                 </div>
 

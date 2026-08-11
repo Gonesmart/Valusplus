@@ -25,7 +25,7 @@
                 <x-icon.menu />
             </button>
             <a href="{{ route('dashboard') }}" class="flex items-center">
-                <x-brand-logo :dark="true" img-class="h-7 w-auto" />
+                <x-brand-logo :dark="true" img-class="h-5 w-auto sm:h-7" />
             </a>
         </div>
 

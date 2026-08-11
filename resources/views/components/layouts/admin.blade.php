@@ -24,7 +24,7 @@
                 <x-icon.menu />
             </button>
             <a href="{{ route('admin.dashboard') }}" class="flex items-center">
-                <x-brand-logo :dark="true" img-class="h-7 w-auto" />
+                <x-brand-logo :dark="true" img-class="h-5 w-auto sm:h-7" />
             </a>
             <span class="rounded-full bg-gold px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-pine">Admin</span>
         </div>

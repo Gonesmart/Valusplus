@@ -17,9 +17,9 @@
             <span class="kpi-chip">{{ $chip }}</span>
         @endif
     </div>
-    <p class="relative mt-3 text-lg font-semibold text-white sm:mt-4 sm:text-3xl sm:font-bold">{{ $value }}</p>
-    <p class="relative mt-0.5 text-xs font-medium text-white/70 sm:text-sm">{{ $label }}</p>
+    <p class="relative mt-4 text-3xl font-bold text-white">{{ $value }}</p>
+    <p class="relative mt-0.5 text-sm font-medium text-white/70">{{ $label }}</p>
     @if ($sub)
-        <p class="relative mt-1 truncate text-[11px] text-white/60 sm:text-xs">{{ $sub }}</p>
+        <p class="relative mt-1 truncate text-xs text-white/60">{{ $sub }}</p>
     @endif
 </div>

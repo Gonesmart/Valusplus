@@ -31,7 +31,7 @@
     @endif
 
     <!-- KPI cards -->
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <x-admin.kpi label="Total Users" :value="number_format($totalUsers)" chip="customers" delay="0s"
             gradient="#122f29">
             <x-slot:icon><x-icon.users class="h-5 w-5" /></x-slot:icon>

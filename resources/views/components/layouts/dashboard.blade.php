@@ -43,11 +43,11 @@
 
             <!-- User dropdown -->
             <div class="relative" data-dropdown>
-                <button type="button" class="flex items-center gap-2 rounded-full py-1 pl-1 pr-1.5 transition hover:bg-white/10" data-dropdown-toggle>
+                <button type="button" class="flex items-center gap-2 rounded-full py-1 pl-1 pr-2.5 transition hover:bg-white/10 sm:pr-1.5" data-dropdown-toggle>
                     <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gold text-sm font-semibold text-pine">
                         {{ strtoupper(substr($user->name, 0, 1)) }}
                     </span>
-                    <x-icon.chevron-down class="hidden text-white/50 sm:block" />
+                    <span class="hidden text-white/50 sm:block"><x-icon.chevron-down /></span>
                 </button>
                 <div class="dropdown-menu hidden" data-dropdown-panel>
                     <div class="border-b border-slate-100 px-4 py-2.5">

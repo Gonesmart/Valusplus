@@ -285,6 +285,34 @@
                 </label>
             </div>
 
+            <!-- Maintenance mode -->
+            <div class="accent-card fade-in">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-base font-semibold text-slate-900">Maintenance mode</h2>
+                    @if ($maintenanceMode)
+                        <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">Site down</span>
+                    @else
+                        <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">Live</span>
+                    @endif
+                </div>
+                <p class="mt-1 text-sm text-slate-500">
+                    When on, visitors and customers see a branded "We'll be right back" page. You (admin) can still
+                    browse and log in to turn it back off, and payment webhooks keep processing. Takes effect on save.
+                </p>
+
+                <label class="mt-4 flex items-center justify-between gap-4 rounded-[var(--radius-control)] px-4 py-3 {{ $maintenanceMode ? 'bg-rose-50' : 'bg-slate-50' }}">
+                    <span class="min-w-0">
+                        <span class="block text-sm font-medium text-slate-800">Put the site into maintenance</span>
+                        <span class="block text-xs text-slate-400">The customer storefront, eSIM, marketplace and homepage go offline; the admin panel stays open.</span>
+                    </span>
+                    <span class="switch">
+                        <input type="hidden" name="maintenance_mode" value="0">
+                        <input type="checkbox" name="maintenance_mode" value="1" @checked($maintenanceMode)>
+                        <span class="track"></span>
+                    </span>
+                </label>
+            </div>
+
             <!-- Payment Gateway Keys (encrypted, write-only) -->
             <div class="accent-card fade-in">
                 <h2 class="text-base font-semibold text-slate-900">Payment Gateway Keys</h2>

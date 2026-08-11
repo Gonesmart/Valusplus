@@ -21,6 +21,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'webhooks/*',
         ]);
 
+        // App-level maintenance mode (admin-toggleable Setting). Appended so it
+        // runs after session/auth start and can read the current user.
+        $middleware->web(append: [
+            \App\Http\Middleware\CheckMaintenanceMode::class,
+        ]);
+
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
             'crypto-deposits-enabled' => \App\Http\Middleware\EnsureCryptoDepositsAreEnabled::class,

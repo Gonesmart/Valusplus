@@ -66,6 +66,9 @@ class SettingController extends Controller
             'esimGoApiKeyHint' => Setting::maskedSecret('esim_go_api_key'),
             // Marketplace go-live switch (hydrated from Setting the same way).
             'marketplaceEnabled' => (bool) config('marketplace.feature_enabled'),
+            // Site-wide maintenance mode (read straight from Settings; the
+            // CheckMaintenanceMode middleware reads the same key live).
+            'maintenanceMode' => (bool) (int) Setting::get('maintenance_mode', 0),
             'marketplaceVendorCount' => \App\Models\Vendor::where('status', \App\Enums\VendorStatus::Active)->count(),
             'marketplaceProductCount' => \App\Models\MarketplaceProduct::where('status', \App\Enums\ProductStatus::Active)->count(),
             // Webhook URLs are not secret, shown read-only + copyable. Hero has no

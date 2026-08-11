@@ -55,6 +55,8 @@ class UpdateSettingsRequest extends FormRequest
             // Marketplace master go-live switch. Hidden 0-field + checkbox, so
             // it always arrives as '0'/'1'.
             'marketplace_enabled' => ['nullable', 'boolean'],
+            // Site-wide maintenance mode. Hidden 0-field + checkbox → '0'/'1'.
+            'maintenance_mode' => ['nullable', 'boolean'],
         ];
     }
 }

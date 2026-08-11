@@ -15,21 +15,8 @@ class DashboardController extends Controller
     {
         // Every figure comes from AdminMetrics, the single source of truth, // so Overview can never diverge from P&L or the KPI bands. Revenue and
         // profit are USD (accounting currency), converted for display via toNgn.
-        // The Marketplace band only appears once the module is live, so the
-        // Overview stays uncluttered while it is dormant. Money here is native
-        // NGN (never USD-converted).
-        $marketplace = config('marketplace.feature_enabled') ? [
-            'sales' => $this->metrics->marketplaceSalesNgn(),
-            'commission' => $this->metrics->marketplaceCommissionEarnedNgn(),
-            'held' => $this->metrics->marketplaceHeldNgn(),
-            'pendingPayoutsNgn' => $this->metrics->marketplacePendingPayoutsNgn(),
-            'pendingPayoutCount' => $this->metrics->marketplacePendingPayoutCount(),
-            'activeDisputes' => $this->metrics->marketplaceActiveDisputeCount(),
-            'orders' => $this->metrics->marketplaceOrderCount(),
-            'vendors' => $this->metrics->activeVendorCount(),
-            'products' => $this->metrics->activeMarketplaceProductCount(),
-        ] : null;
-
+        // Overview is the SMS cockpit. eSIM and Marketplace each have their own
+        // dedicated Analytics page, so their figures are NOT mixed in here.
         return view('admin.dashboard', [
             'totalUsers' => $this->metrics->customerCount(),
             'totalRevenue' => $this->metrics->totalRevenueUsd(),
@@ -38,7 +25,6 @@ class DashboardController extends Controller
             'pendingDeposits' => $this->metrics->pendingDepositCount(),
             'recentTransactions' => $this->metrics->recentTransactions(8),
             'recentOrders' => $this->metrics->recentRentals(8),
-            'marketplace' => $marketplace,
             'toNgn' => fn (float $usd) => $this->metrics->toNgn($usd),
             'transactionType' => TransactionType::class,
         ]);

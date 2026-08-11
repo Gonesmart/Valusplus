@@ -11,10 +11,13 @@
             <div class="accent-card fade-in">
                 <div class="flex items-center justify-between">
                     <h2 class="text-base font-semibold text-slate-900">Content</h2>
-                    <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
-                        <input type="hidden" name="is_active" value="0">
-                        <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $announcement->is_active)) class="rounded border-slate-300">
+                    <label class="flex items-center gap-2.5 text-sm font-medium text-slate-700">
                         Active
+                        <span class="switch">
+                            <input type="hidden" name="is_active" value="0">
+                            <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $announcement->is_active))>
+                            <span class="track"></span>
+                        </span>
                     </label>
                 </div>
                 <p class="mt-1 text-sm text-slate-500">

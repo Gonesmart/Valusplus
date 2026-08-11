@@ -39,9 +39,12 @@
                     <span class="field-label">Scopes</span>
                     <div class="mt-1 grid grid-cols-2 gap-2">
                         @foreach ($scopes as $scope)
-                            <label class="flex items-center gap-2 rounded-[var(--radius-control)] border border-slate-200 px-3 py-2 text-sm text-slate-700">
-                                <input type="checkbox" name="scopes[]" value="{{ $scope }}" @checked(in_array($scope, old('scopes', $scopes), true)) class="rounded border-slate-300 text-pine focus:ring-pine">
+                            <label class="flex items-center justify-between gap-2.5 rounded-[var(--radius-control)] border border-slate-200 px-3 py-2 text-sm text-slate-700">
                                 <code class="font-mono text-xs">{{ $scope }}</code>
+                                <span class="switch">
+                                    <input type="checkbox" name="scopes[]" value="{{ $scope }}" @checked(in_array($scope, old('scopes', $scopes), true))>
+                                    <span class="track"></span>
+                                </span>
                             </label>
                         @endforeach
                     </div>

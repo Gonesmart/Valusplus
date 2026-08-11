@@ -32,21 +32,23 @@
                 <p class="mt-1 text-xs text-slate-400">Try another country, or check back soon.</p>
             </div>
         @else
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
                 @foreach ($items as $item)
-                    <div class="group flex items-center gap-3.5 rounded-[var(--radius-card)] bg-white p-4 ring-1 ring-slate-200/60 transition hover:-translate-y-0.5 hover:ring-slate-300" style="box-shadow: var(--shadow-card);">
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/15 text-sm font-bold text-gold-deep">
-                            {{ strtoupper(substr($item['name'], 0, 1)) }}
-                        </span>
-                        <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-semibold text-slate-800">{{ $item['name'] }}</p>
-                            <p class="text-[13px] text-slate-400">from <span class="font-bold text-pine">{{ \App\Support\Money::ngn($item['price_ngn']) }}</span></p>
+                    <div class="group flex flex-col gap-3 rounded-[var(--radius-card)] bg-white p-3.5 ring-1 ring-slate-200/60 transition hover:-translate-y-0.5 hover:ring-slate-300 sm:flex-row sm:items-center sm:gap-3.5 sm:p-4" style="box-shadow: var(--shadow-card);">
+                        <div class="flex min-w-0 items-center gap-2.5 sm:flex-1 sm:gap-3.5">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/15 text-sm font-semibold text-gold-deep sm:h-11 sm:w-11">
+                                {{ strtoupper(substr($item['name'], 0, 1)) }}
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-[13px] font-medium text-slate-800 sm:text-sm">{{ $item['name'] }}</p>
+                                <p class="text-xs text-slate-400 sm:text-[13px]">from <span class="font-semibold text-pine">{{ \App\Support\Money::ngn($item['price_ngn']) }}</span></p>
+                            </div>
                         </div>
-                        <form method="POST" action="{{ route('storefront.buy') }}">
+                        <form method="POST" action="{{ route('storefront.buy') }}" class="sm:shrink-0">
                             @csrf
                             <input type="hidden" name="canonical_service_id" value="{{ $item['canonical_service_id'] }}">
                             <input type="hidden" name="country" value="{{ $selectedCountry }}">
-                            <button type="submit" class="btn-primary shrink-0 px-4 py-2">Buy</button>
+                            <button type="submit" class="btn-primary w-full py-2 text-sm sm:w-auto sm:px-4">Buy</button>
                         </form>
                     </div>
                 @endforeach

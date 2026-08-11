@@ -32,24 +32,24 @@
             Try a different destination, or check back soon.
         </x-empty-state>
     @else
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             @foreach ($plans as $plan)
                 <a href="{{ route('esim.show', $plan) }}"
-                   class="card group flex flex-col gap-3 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine">
+                   class="card group flex flex-col gap-2.5 p-3.5 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine sm:gap-3 sm:p-5">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="truncate font-semibold text-slate-900">{{ $plan->country_name ?? $plan->region ?? $plan->name }}</p>
+                            <p class="truncate text-sm font-medium text-slate-900">{{ $plan->country_name ?? $plan->region ?? $plan->name }}</p>
                             <p class="truncate text-xs text-slate-400">{{ $plan->name }}</p>
                         </div>
                         <span class="shrink-0 rounded-full bg-pine/10 px-2 py-0.5 text-[11px] font-medium text-pine">{{ $plan->durationLabel() }}</span>
                     </div>
-                    <div class="flex items-end justify-between">
-                        <span class="text-lg font-bold text-slate-900">{{ $plan->dataLabel() }}</span>
-                        <span class="text-base font-semibold text-pine">{{ \App\Support\Money::ngnFromUsd((float) $plan->customer_price) }}</span>
+                    <div class="flex items-end justify-between gap-1">
+                        <span class="text-base font-semibold text-slate-900 sm:text-lg">{{ $plan->dataLabel() }}</span>
+                        <span class="text-sm font-semibold text-pine sm:text-base">{{ \App\Support\Money::ngnFromUsd((float) $plan->customer_price) }}</span>
                     </div>
                     {{-- A clear call-to-action so the card is obviously tappable. The
                          whole card is the link; this is the visible affordance. --}}
-                    <span class="mt-1 inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-black px-3 py-2 text-sm font-semibold text-white transition group-hover:bg-pine group-hover:-translate-y-0.5 group-hover:shadow-md group-active:translate-y-0 group-active:scale-[0.98]">
+                    <span class="mt-0.5 inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-black px-3 py-2 text-[13px] font-medium text-white transition group-hover:bg-pine group-hover:-translate-y-0.5 group-hover:shadow-md group-active:translate-y-0 group-active:scale-[0.98] sm:text-sm sm:font-semibold">
                         View plan
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="h-4 w-4">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />

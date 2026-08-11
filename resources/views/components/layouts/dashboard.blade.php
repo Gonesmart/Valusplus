@@ -82,12 +82,24 @@
                 <x-icon.bolt /> <span>Buy a Number</span>
             </a>
             @if (config('esim.feature_enabled'))
-                <a href="{{ route('esim.index') }}" class="sidebar-link {{ request()->routeIs('esim.index') || request()->routeIs('esim.show') ? 'is-active' : '' }}">
-                    <x-icon.globe /> <span>Buy eSIM</span>
-                </a>
-                <a href="{{ route('esim.orders.index') }}" class="sidebar-link {{ request()->routeIs('esim.orders.*') ? 'is-active' : '' }}">
-                    <x-icon.device-phone /> <span>My eSIMs</span>
-                </a>
+                @php($esimComingSoon = (bool) (int) \App\Models\Setting::get('esim_coming_soon', 0) && ! auth()->user()?->isAdmin())
+                @if ($esimComingSoon)
+                    <span class="sidebar-link cursor-not-allowed opacity-60" aria-disabled="true" title="eSIM is coming soon">
+                        <x-icon.globe /> <span>Buy eSIM</span>
+                        <span class="sidebar-count bg-gold text-pine">Coming</span>
+                    </span>
+                    <span class="sidebar-link cursor-not-allowed opacity-60" aria-disabled="true" title="eSIM is coming soon">
+                        <x-icon.device-phone /> <span>My eSIMs</span>
+                        <span class="sidebar-count bg-gold text-pine">Coming</span>
+                    </span>
+                @else
+                    <a href="{{ route('esim.index') }}" class="sidebar-link {{ request()->routeIs('esim.index') || request()->routeIs('esim.show') ? 'is-active' : '' }}">
+                        <x-icon.globe /> <span>Buy eSIM</span>
+                    </a>
+                    <a href="{{ route('esim.orders.index') }}" class="sidebar-link {{ request()->routeIs('esim.orders.*') ? 'is-active' : '' }}">
+                        <x-icon.device-phone /> <span>My eSIMs</span>
+                    </a>
+                @endif
             @endif
             @if (config('marketplace.feature_enabled'))
                 <a href="{{ route('marketplace.index') }}" class="sidebar-link {{ request()->routeIs('marketplace.index') || request()->routeIs('marketplace.show') ? 'is-active' : '' }}">

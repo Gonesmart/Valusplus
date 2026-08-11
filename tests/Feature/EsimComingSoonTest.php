@@ -61,6 +61,29 @@ class EsimComingSoonTest extends TestCase
             ->assertSee('United States 1GB 7 Days');
     }
 
+    public function test_sidebar_disables_esim_links_with_coming_badge_for_customers(): void
+    {
+        Setting::set('esim_coming_soon', '1');
+
+        $html = $this->actingAs(User::factory()->create())->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Coming')
+            ->getContent();
+
+        // The customer sees no clickable link to the eSIM store while coming soon.
+        $this->assertStringNotContainsString('href="'.route('esim.index').'"', $html);
+    }
+
+    public function test_admin_keeps_clickable_esim_links(): void
+    {
+        Setting::set('esim_coming_soon', '1');
+
+        $html = $this->actingAs(User::factory()->create(['role' => UserRole::Admin, 'email_verified_at' => now()]))
+            ->get(route('dashboard'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('href="'.route('esim.index').'"', $html);
+    }
+
     public function test_storefront_normal_when_toggle_off(): void
     {
         Setting::set('esim_coming_soon', '0');

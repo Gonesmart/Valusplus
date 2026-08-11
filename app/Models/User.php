@@ -128,7 +128,11 @@ class User extends Authenticatable
     public function markSectionSeen(string $section): void
     {
         $seen = $this->section_seen_at ?? [];
-        $seen[$section] = now()->toISOString();
+        // Stamp in the SAME format the created_at column uses ('Y-m-d H:i:s'), so
+        // the sidebar-badge query's lexicographic `created_at > seen` compare is
+        // apples-to-apples. An ISO string (with 'T'/'Z'/microseconds) compares
+        // wrong against the DB datetime and makes the badge non-deterministic.
+        $seen[$section] = now()->format('Y-m-d H:i:s');
         $this->section_seen_at = $seen;
         $this->save();
     }

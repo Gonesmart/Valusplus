@@ -103,7 +103,7 @@ class DepositController extends Controller
 
         $deletedCount = $this->resolveSelection($request, $validated)->delete();
 
-        $summary = "{$deletedCount} pending deposit(s) older than 30 days deleted.";
+        $summary = "{$deletedCount} pending deposit(s) deleted.";
 
         AuditLog::record($request->user(), 'deposit.bulk_deleted', $summary);
 
@@ -135,14 +135,15 @@ class DepositController extends Controller
             : $this->filteredQuery($request);
 
         // Belt and braces, applies unconditionally, regardless of
-        // select_mode or which IDs were explicitly submitted. A Completed
-        // deposit or one younger than 30 days can NEVER be selected for
-        // deletion, even by a crafted request naming its ID directly. This
-        // is the single rule the whole increment exists to enforce, so it
-        // lives here in the query, never only in what the view offers.
-        return $query
-            ->where('status', DepositStatus::Pending)
-            ->where('created_at', '<=', now()->subDays(30));
+        // select_mode or which IDs were explicitly submitted. Only a Pending
+        // deposit may EVER be deleted, a Pending row was never credited so it
+        // has no transactions ledger row and never touched a wallet balance,
+        // making its deletion a true no-op everywhere except the deposits
+        // table. Any credited or terminal status (Completed / Refunded /
+        // PartiallyPaid) or a never-credited-but-closed one (Failed / Expired)
+        // is refused here in the QUERY, never only in what the view offers, so
+        // a crafted request naming such an ID directly still cannot delete it.
+        return $query->where('status', DepositStatus::Pending);
     }
 
     /**

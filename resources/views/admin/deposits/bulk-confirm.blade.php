@@ -20,9 +20,9 @@
             </div>
 
             <p class="mt-3 text-xs text-slate-400">
-                Only deposits that are still Pending AND older than 30 days will actually be deleted, this is
-                enforced again on the next step regardless of what was selected. No wallet balance or transaction
-                ledger row is touched; a never-paid deposit has neither.
+                Only deposits that are still Pending will actually be deleted, this is enforced again on the next
+                step regardless of what was selected. A Completed (or refunded/partially-paid) deposit can never be
+                deleted. No wallet balance or transaction ledger row is touched; a never-paid deposit has neither.
             </p>
 
             <div class="mt-6 flex items-center gap-3">

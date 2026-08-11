@@ -13,13 +13,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Bulk delete of stale pending deposits. The single most important
- * requirement: only DepositStatus::Pending rows older than 30 days may ever
- * be deleted, enforced in the query (DepositController::resolveSelection())
- *, never only by what the UI offers, and never bypassable by a request
- * naming a Completed/recent deposit's ID directly. Never-paid pending
- * deposits have no transactions row and never touched the wallet balance,
- * so a correct delete is a true no-op everywhere except the deposits table.
+ * Bulk delete of pending deposits. The single most important requirement:
+ * only DepositStatus::Pending rows may ever be deleted (at any age), enforced
+ * in the query (DepositController::resolveSelection()), never only by what the
+ * UI offers, and never bypassable by a request naming a Completed deposit's ID
+ * directly. Never-paid pending deposits have no transactions row and never
+ * touched the wallet balance, so a correct delete is a true no-op everywhere
+ * except the deposits table.
  */
 class AdminDepositBulkActionsTest extends TestCase
 {
@@ -104,17 +104,18 @@ class AdminDepositBulkActionsTest extends TestCase
         $this->assertModelExists($deposit);
     }
 
-    public function test_refuses_a_pending_deposit_29_days_old(): void
+    public function test_deletes_a_recent_pending_deposit_regardless_of_age(): void
     {
-        $deposit = $this->makeDeposit($this->customer(), DepositStatus::Pending, 29, 'REF-RECENT');
+        // Pending deposits are deletable at ANY age: a never-credited row has
+        // no ledger/balance impact, and admins need to clear test/abandoned
+        // pending deposits without waiting 30 days. The status guard (Pending
+        // only) is what keeps this safe, not the age.
+        $deposit = $this->makeDeposit($this->customer(), DepositStatus::Pending, 1, 'REF-RECENT');
 
         $this->applyBulkDelete($this->admin(), [$deposit->id])
             ->assertRedirect(route('admin.deposits.index'));
 
-        // Wrong: an off-by-one in the age comparison (e.g. deleting anything
-        // NOT younger than 29 days instead of strictly older than 30) would
-        // delete a deposit that may still legitimately be paid late, // TransactPay and NOWPayments both allow settlement after the fact.
-        $this->assertModelExists($deposit);
+        $this->assertModelMissing($deposit);
     }
 
     public function test_deleting_a_pending_deposit_leaves_balance_and_transaction_count_unchanged(): void

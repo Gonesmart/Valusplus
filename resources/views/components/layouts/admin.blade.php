@@ -179,7 +179,8 @@
 
     <!-- Main light canvas -->
     <div class="pt-16 lg:pl-64">
-        <div class="min-h-[calc(100vh-4rem)] bg-cream lg:rounded-tl-[1.75rem]">
+        <div class="min-h-[calc(100vh-4rem)] lg:rounded-tl-[1.75rem]"
+             style="background-color: #e7e7e3; background-image: radial-gradient(1100px 380px at 50% -140px, rgba(163,136,87,0.10), transparent 70%);">
             <main class="px-4 py-6 lg:px-8 lg:py-8">
                 @if (session('status'))
                     <div class="mb-6 flex items-start gap-2.5 rounded-[var(--radius-control)] bg-emerald-50 px-4 py-3 text-sm text-emerald-700 ring-1 ring-inset ring-emerald-200">

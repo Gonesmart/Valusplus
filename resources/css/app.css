@@ -63,7 +63,22 @@
 :root {
     --radius-card: 1.25rem;
     --radius-control: 0.75rem;
-    --shadow-card: 0 1px 2px rgba(15, 15, 35, 0.03), 0 6px 20px rgba(15, 15, 35, 0.05);
+    /* Glossy surface shadow: a crisp top highlight (inset) reads as light hitting
+       the top rim, over a soft, pine-tinted, layered drop shadow for depth. */
+    --shadow-card:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 1px 2px rgba(18, 47, 41, 0.04),
+        0 10px 28px rgba(18, 47, 41, 0.08);
+    --shadow-card-hover:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 2px 6px rgba(18, 47, 41, 0.06),
+        0 22px 46px rgba(18, 47, 41, 0.14);
+    /* Glossy control (buttons/pills): inner top sheen + tinted lift. */
+    --shadow-btn:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 4px 12px rgba(18, 47, 41, 0.22);
+    /* Reusable top-down sheen for glass surfaces. */
+    --sheen-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0) 55%);
 }
 
 @layer base {
@@ -91,6 +106,8 @@
     .btn-primary {
         @apply text-white;
         background-color: var(--zone-primary);
+        background-image: var(--sheen-strong);
+        box-shadow: var(--shadow-btn);
     }
     .btn-primary:hover {
         background-color: var(--zone-primary-dark);
@@ -100,6 +117,8 @@
        control and matches the brand on interaction. */
     .btn-secondary {
         @apply bg-black text-white;
+        background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%);
+        box-shadow: var(--shadow-btn);
     }
     .btn-secondary:hover {
         background-color: var(--zone-primary);
@@ -107,11 +126,27 @@
     .btn-accent {
         @apply text-white;
         background-color: var(--zone-accent);
+        background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px rgba(163, 136, 87, 0.3);
     }
 
-    /* Cards, identical shape in both zones. Soft rounded, hairline ring. */
+    /* Cards, identical shape in both zones. Soft rounded, hairline ring, with a
+       faint top-to-bottom gloss so the surface catches light like glass. */
     .card {
         @apply rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-200/60;
+        /* Visible glossy sheen: a bright band at the top easing into a soft
+           light-grey base reads as a smooth, convex glass surface. Coloured
+           cards (only the gold wallet hero) override background-image locally. */
+        background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 10%, #f2f3f1 58%, #eaece9 100%);
+        box-shadow: var(--shadow-card);
+    }
+
+    /* Same glossy surface as .card, but WITHOUT the fixed padding, for the many
+       ad-hoc white containers across the app (storefront rows, toolbars, panels)
+       so they get the identical premium finish. Add your own padding/layout. */
+    .surface {
+        @apply rounded-[var(--radius-card)] bg-white ring-1 ring-slate-200/60;
+        background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 10%, #f2f3f1 58%, #eaece9 100%);
         box-shadow: var(--shadow-card);
     }
 
@@ -139,6 +174,7 @@
     /* List page card, header (title/subtitle + filter form) atop a table */
     .list-card {
         @apply overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-slate-200/60;
+        background-image: linear-gradient(180deg, #ffffff 0%, #f7f7f5 100%);
         box-shadow: var(--shadow-card);
     }
     .list-card-header {
@@ -194,6 +230,7 @@
        (the bizthom "Products / In stock / Stock value ..." strip). */
     .kpi-band {
         @apply flex flex-wrap divide-slate-100 overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-slate-200/60 sm:divide-x;
+        background-image: linear-gradient(180deg, #ffffff 0%, #f6f6f4 100%);
         box-shadow: var(--shadow-card);
     }
     .kpi-cell {
@@ -296,6 +333,8 @@
     [data-zone='app'] .balance-pill {
         @apply text-pine;
         background-color: var(--zone-accent);
+        background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 60%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(140, 113, 70, 0.35);
     }
 
     /* Dropdown menu */
@@ -354,8 +393,12 @@
 
     /* Landing, feature / step / testimonial cards */
     .feature-card {
-        @apply rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-100 transition hover:-translate-y-0.5 hover:shadow-lg;
+        @apply rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-100 transition hover:-translate-y-0.5;
+        background-image: linear-gradient(180deg, #ffffff 0%, #f6f6f4 100%);
         box-shadow: var(--shadow-card);
+    }
+    .feature-card:hover {
+        box-shadow: var(--shadow-card-hover);
     }
     .feature-icon {
         @apply mb-4 inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-control)] text-white;
@@ -388,7 +431,16 @@
      */
     .kpi-card {
         @apply relative overflow-hidden rounded-[var(--radius-card)] p-4 text-white sm:p-5;
-        box-shadow: 0 10px 24px rgba(15, 15, 35, 0.12);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 28px rgba(15, 15, 35, 0.16);
+    }
+    /* Glossy top sheen sitting UNDER the content (aria/pointer inert). */
+    .kpi-card::before {
+        content: '';
+        @apply pointer-events-none absolute inset-x-0 top-0 h-1/2;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+    }
+    .kpi-card > * {
+        @apply relative;
     }
     /* Decorative light bloom in the corner */
     .kpi-card::after {
@@ -416,6 +468,7 @@
     /* Clean white card (the old gold top accent bar was removed per request). */
     .accent-card {
         @apply relative overflow-hidden rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-100;
+        background-image: linear-gradient(180deg, #ffffff 0%, #faf8f3 100%);
         box-shadow: var(--shadow-card);
     }
 

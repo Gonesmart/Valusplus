@@ -1,7 +1,7 @@
 <x-layouts.dashboard title="Fund Wallet">
     <div class="mx-auto max-w-xl space-y-6">
         <!-- Balance (the one dark card, front-end blue gradient) -->
-        <div class="card flex items-center justify-between" style="background-color: var(--zone-accent);">
+        <div class="card flex items-center justify-between" style="background-color: var(--zone-accent); background-image: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0) 60%);">
             <div>
                 <p class="text-sm font-medium text-white/70">Current balance</p>
                 <p class="mt-1 text-2xl font-bold text-white">{{ \App\Support\Money::ngnFromUsd((float) auth()->user()->balance) }}</p>

@@ -7,7 +7,7 @@
 
         {{-- Country + service toolbar. GET so the selection is shareable and
              survives a Buy error redirect. --}}
-        <form method="GET" action="{{ route('dashboard') }}" class="mb-6 flex flex-col gap-3 rounded-[var(--radius-card)] bg-white p-3 ring-1 ring-slate-200/60 sm:flex-row sm:items-center" style="box-shadow: var(--shadow-card);">
+        <form method="GET" action="{{ route('dashboard') }}" class="surface mb-6 flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
             <label class="relative sm:w-56">
                 <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><x-icon.globe class="h-4 w-4" /></span>
                 <select name="country" class="field-select w-full pl-10" onchange="this.form.submit()" data-searchable data-search-placeholder="Search country...">
@@ -35,7 +35,7 @@
         @else
             <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
                 @foreach ($items as $item)
-                    <div class="group flex items-center gap-3 rounded-[var(--radius-card)] bg-white p-3 ring-1 ring-slate-200/60 transition hover:-translate-y-0.5 hover:ring-slate-300 sm:gap-3.5 sm:p-4" style="box-shadow: var(--shadow-card);">
+                    <div class="surface group flex items-center gap-3 p-3 transition hover:-translate-y-0.5 hover:ring-slate-300 sm:gap-3.5 sm:p-4">
                         <span class="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold/15 text-xs font-semibold text-gold-deep sm:h-10 sm:w-10 sm:text-sm">
                             {{ strtoupper(substr($item['name'], 0, 1)) }}
                             @if ($logo = \App\Support\ServiceLogo::url($item['name']))

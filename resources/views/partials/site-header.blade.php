@@ -2,7 +2,7 @@
 <header class="sticky top-0 z-40 bg-cream/85 backdrop-blur border-b border-pine/5">
   <nav class="mx-auto max-w-6xl px-5 h-16 flex items-center justify-between">
     <a href="/" class="flex items-center">
-      <x-brand-logo img-class="h-8 w-auto" />
+      <x-brand-logo img-class="h-6 w-auto sm:h-8" />
     </a>
     <div class="hidden md:flex items-center gap-8 text-sm font-500 text-muted">
       <a href="{{ url('/#products') }}" class="hover:text-pine transition-colors">Products</a>

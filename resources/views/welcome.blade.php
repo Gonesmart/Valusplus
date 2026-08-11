@@ -72,7 +72,7 @@
             One Naira wallet.<br><span class="text-gold">Three ways to get more done.</span>
           </h1>
           <p class="mt-3 sm:mt-5 max-w-md text-sm sm:text-base text-cream/70 leading-relaxed">
-            Rent verification numbers, buy travel eSIMs, and shop a vetted digital marketplace, all from one balance in Naira. Codes and eSIMs are refunded automatically if they don't deliver, and every marketplace order is covered by buyer protection.
+            Verification numbers, travel eSIMs, and a vetted digital marketplace, all from one Naira wallet. Auto-refund if a code or eSIM fails, buyer protection on every order.
           </p>
           <div class="mt-5 sm:mt-7 flex flex-wrap items-center gap-3">
             <a href="{{ route('register') }}" class="press inline-flex items-center gap-2 rounded-full bg-gold hover:bg-gold-bright text-pine font-600 pl-5 pr-1.5 py-1.5 transition-colors">
@@ -264,8 +264,8 @@
     <div class="rounded-[1.5rem] bg-sand/70 border border-gold/20 p-10 sm:p-14 text-center">
       <h2 class="font-700 text-2xl sm:text-4xl tracking-tight">Start with one wallet today</h2>
       <p class="mt-3 text-muted max-w-md mx-auto">Create an account in under a minute, fund in Naira, and verify, travel, and shop from a single balance.</p>
-      <a href="{{ route('register') }}" class="press mt-7 inline-flex items-center gap-2 rounded-full bg-pine text-cream font-600 pl-6 pr-1.5 py-1.5 hover:bg-pine-600 transition-colors">
-        Create your free account <span class="grid place-items-center h-8 w-8 rounded-full bg-gold text-pine"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10h9M10 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <a href="{{ route('register') }}" class="press mt-7 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-pine text-cream font-600 text-[15px] sm:text-base pl-5 sm:pl-6 pr-1.5 py-1.5 hover:bg-pine-600 transition-colors">
+        Create free account <span class="grid place-items-center h-8 w-8 shrink-0 rounded-full bg-gold text-pine"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10h9M10 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
     </div>
   </section>

@@ -95,6 +95,7 @@ function closeSidebar() {
     sidebarOverlay?.classList.add('hidden');
 }
 document.querySelector('[data-sidebar-open]')?.addEventListener('click', openSidebar);
+document.querySelectorAll('[data-sidebar-close]').forEach((el) => el.addEventListener('click', closeSidebar));
 sidebarOverlay?.addEventListener('click', closeSidebar);
 
 // Public landing: mobile nav toggle

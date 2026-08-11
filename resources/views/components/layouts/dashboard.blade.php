@@ -71,7 +71,11 @@
     </header>
 
     <!-- Sidebar -->
-    <aside class="fixed bottom-0 left-0 top-16 z-40 flex w-64 -translate-x-full flex-col bg-pine transition-transform lg:translate-x-0" data-sidebar>
+    <aside class="fixed bottom-0 left-0 top-16 z-40 flex w-64 -translate-x-full flex-col bg-[#0c1f19] shadow-2xl transition-transform lg:translate-x-0 lg:bg-pine lg:shadow-none" data-sidebar>
+        <button type="button" data-sidebar-close aria-label="Close menu"
+                class="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-cream/70 transition hover:bg-white/10 hover:text-cream lg:hidden">
+            <x-icon.close />
+        </button>
         <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5">
             <div class="sidebar-heading">Store</div>
             <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">

@@ -31,10 +31,17 @@
     <div>
       <h4 class="font-600 text-cream">Get the latest</h4>
       <p class="mt-4 text-sm text-cream/60">Updates on new services and prices.</p>
-      <form class="mt-3 flex min-w-0 flex-col gap-2 sm:flex-row" onsubmit="return false">
-        <input type="email" placeholder="Your email" class="w-full min-w-0 rounded-full bg-cream/10 border border-cream/15 px-4 py-2.5 text-sm text-cream placeholder-cream/40 focus:outline-none focus:ring-2 focus:ring-gold/40 sm:flex-1">
+      <form method="POST" action="{{ route('newsletter.subscribe') }}" id="newsletter" class="mt-3 flex min-w-0 flex-col gap-2 sm:flex-row">
+        @csrf
+        <input type="email" name="email" required placeholder="Your email" class="w-full min-w-0 rounded-full bg-cream/10 border border-cream/15 px-4 py-2.5 text-sm text-cream placeholder-cream/40 focus:outline-none focus:ring-2 focus:ring-gold/40 sm:flex-1">
         <button class="shrink-0 rounded-full bg-gold text-pine font-600 text-sm px-5 py-2.5 hover:bg-gold-bright transition-colors sm:px-4">Join</button>
       </form>
+      @if (session('newsletter_status'))
+        <p class="mt-2 text-xs text-gold">{{ session('newsletter_status') }}</p>
+      @endif
+      @error('email', 'newsletter')
+        <p class="mt-2 text-xs text-rose-300">{{ $message }}</p>
+      @enderror
     </div>
   </div>
   <div class="border-t border-cream/10">
@@ -44,3 +51,13 @@
     </div>
   </div>
 </footer>
+@if (session('newsletter_scroll'))
+@verbatim
+<script>
+  (function () {
+    const form = document.getElementById('newsletter');
+    if (form) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  })();
+</script>
+@endverbatim
+@endif

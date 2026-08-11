@@ -25,6 +25,7 @@ Route::view('/faq', 'legal.faq')->name('faq');
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/anti-fraud-policy', 'legal.anti-fraud')->name('policy');
 Route::view('/contact', 'legal.contact')->name('contact');
+Route::post('/newsletter', [\App\Http\Controllers\NewsletterController::class, 'store'])->name('newsletter.subscribe');
 
 // Server-to-server payment webhook, no auth, no CSRF (see bootstrap/app.php).
 // Authenticity is enforced by re-verifying every event against TransactPay.
@@ -200,6 +201,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('/announcement', [\App\Http\Controllers\Admin\AnnouncementController::class, 'edit'])->name('announcement.edit');
     Route::put('/announcement', [\App\Http\Controllers\Admin\AnnouncementController::class, 'update'])->name('announcement.update');
+
+    Route::get('/newsletter', [\App\Http\Controllers\Admin\NewsletterController::class, 'index'])->name('newsletter.index');
+    Route::get('/newsletter/export', [\App\Http\Controllers\Admin\NewsletterController::class, 'export'])->name('newsletter.export');
 
     // SMS API reseller accounts / keys (admin oversight of Phase 8).
     Route::get('/api-clients', [\App\Http\Controllers\Admin\ApiKeyController::class, 'index'])->name('api-clients.index');

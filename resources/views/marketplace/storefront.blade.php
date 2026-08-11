@@ -39,7 +39,7 @@
                     {{-- Left rail: small image on top, price beneath it --}}
                     <div class="flex w-20 shrink-0 flex-col gap-2">
                         @if ($product->image_path)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) }}" alt="{{ $product->name }}" class="h-16 w-20 rounded-[var(--radius-control)] bg-slate-50 object-contain p-1 ring-1 ring-slate-200/60">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) }}" alt="{{ $product->name }}" class="h-16 w-20 rounded-[var(--radius-control)] object-cover ring-1 ring-slate-200/60">
                         @else
                             <div class="flex h-16 w-20 items-center justify-center rounded-[var(--radius-control)] bg-slate-50 ring-1 ring-slate-200/60">
                                 <x-icon.grid class="h-5 w-5 text-slate-300" />

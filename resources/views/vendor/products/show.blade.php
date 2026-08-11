@@ -36,7 +36,7 @@
             <p class="mt-1 text-sm text-slate-500">Submitted and in the queue. It goes live once an admin approves it.</p>
         </div>
     @elseif ($product->status === \App\Enums\ProductStatus::Active)
-        <div class="card mb-6 border-l-4 border-l-emerald-500">
+        <div class="card mb-6">
             <p class="font-semibold text-slate-900">Live on the marketplace</p>
             <p class="mt-1 text-sm text-slate-500">Customers can see and buy this product while it has available accounts.</p>
         </div>

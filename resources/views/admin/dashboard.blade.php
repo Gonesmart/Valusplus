@@ -15,18 +15,18 @@
     <!-- Pending deposits alert -->
     @if ($pendingDeposits > 0)
         <a href="{{ route('admin.deposits.index', ['status' => 'pending']) }}"
-           class="fade-in mb-6 flex items-center justify-between gap-3 rounded-[var(--radius-card)] px-5 py-4 ring-1 ring-inset ring-amber-200 transition hover:brightness-95"
+           class="fade-in mb-6 flex items-center justify-between gap-3 rounded-[var(--radius-card)] px-4 py-3 ring-1 ring-inset ring-amber-200 transition hover:brightness-95 sm:px-5 sm:py-4"
            style="background: #fffbeb;">
-            <div class="flex items-center gap-4">
-                <span class="flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] text-white" style="background: #f59e0b;">
-                    <x-icon.money-bill class="h-5 w-5" />
+            <div class="flex min-w-0 items-center gap-3 sm:gap-4">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-white sm:h-11 sm:w-11" style="background: #f59e0b;">
+                    <x-icon.money-bill class="h-4 w-4 sm:h-5 sm:w-5" />
                 </span>
-                <div>
-                    <p class="font-bold text-amber-900">{{ $pendingDeposits }} deposit{{ $pendingDeposits === 1 ? '' : 's' }} awaiting confirmation</p>
-                    <p class="text-sm text-amber-700">Review and verify with the gateway</p>
+                <div class="min-w-0">
+                    <p class="text-sm font-bold text-amber-900 sm:text-base">{{ $pendingDeposits }} deposit{{ $pendingDeposits === 1 ? '' : 's' }} awaiting confirmation</p>
+                    <p class="text-xs text-amber-700 sm:text-sm">Review and verify with the gateway</p>
                 </div>
             </div>
-            <span class="btn-primary" style="background: #f59e0b;">Check &rarr;</span>
+            <span class="shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] sm:px-4 sm:py-2.5 sm:text-sm" style="background: #f59e0b;">Check</span>
         </a>
     @endif
 

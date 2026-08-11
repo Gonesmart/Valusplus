@@ -82,7 +82,11 @@
     .btn-primary,
     .btn-secondary,
     .btn-accent {
-        @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+        /* Interactive feedback that works on desktop (hover) AND mobile (tap):
+           a small lift on hover, and a press-down on :active which fires on
+           touch, so a tap always feels responsive. */
+        @apply hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.97] disabled:transform-none disabled:shadow-none;
     }
     .btn-primary {
         @apply text-white;
@@ -91,8 +95,10 @@
     .btn-primary:hover {
         background-color: var(--zone-primary-dark);
     }
+    /* Secondary is a solid dark button (near-black) with white text, so it is
+       never a weak light-on-white control. */
     .btn-secondary {
-        @apply bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50 hover:ring-slate-300;
+        @apply bg-slate-900 text-white hover:bg-slate-700;
     }
     .btn-accent {
         @apply text-white;

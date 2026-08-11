@@ -157,21 +157,6 @@
             </a>
         </nav>
 
-        <!-- Community link (above the support card) -->
-        @if (config('support.community'))
-            <a href="{{ config('support.community') }}" target="_blank" rel="noopener noreferrer"
-               class="group mx-3 mb-2 flex items-center gap-3 rounded-[var(--radius-control)] bg-white/[0.06] px-3 py-3 ring-1 ring-inset ring-white/10 transition hover:bg-white/10">
-                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-cream">
-                    <x-icon.users class="h-5 w-5" />
-                </span>
-                <span class="min-w-0 flex-1">
-                    <span class="block text-sm font-semibold text-cream">Community</span>
-                    <span class="block text-xs text-cream/50">Join the channel</span>
-                </span>
-                <x-icon.chevron-down class="-rotate-90 text-cream/40" />
-            </a>
-        @endif
-
         <!-- Highlighted support card -->
         <a href="{{ config('support.telegram') ?: '#' }}" @if(config('support.telegram')) target="_blank" rel="noopener noreferrer" @endif
            class="group mx-3 mb-4 flex items-center gap-3 rounded-[var(--radius-control)] bg-gold/15 px-3 py-3 ring-1 ring-inset ring-gold/20 transition hover:bg-gold/20">

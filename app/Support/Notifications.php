@@ -6,8 +6,10 @@ use App\Enums\DepositStatus;
 use App\Enums\OrderStatus;
 use App\Enums\UserRole;
 use App\Models\Deposit;
+use App\Models\MarketplaceProduct;
 use App\Models\Order;
 use App\Models\User;
+use App\Models\VendorApplication;
 
 /**
  * Builds the topbar notification feed live from real account data, no separate
@@ -128,6 +130,38 @@ class Notifications
                 'time' => $newUsers->first()->created_at,
                 'url' => route('admin.users.index'),
             ]);
+        }
+
+        // Vendors awaiting manual approval (MASTER §4, never auto-approved).
+        $applications = VendorApplication::where('status', 'pending')->latest()->get();
+        if ($applications->isNotEmpty()) {
+            $first = $applications->first();
+            $items->push([
+                'key' => 'admin-vendor-apps-'.$first->id,
+                'icon' => 'users',
+                'title' => $applications->count().' vendor application'.($applications->count() === 1 ? '' : 's').' to review',
+                'sub' => trim(($first->display_name ?? 'A user').' wants to sell'),
+                'time' => $first->created_at,
+                'url' => route('admin.vendors.applications'),
+            ]);
+        }
+
+        // Newly listed marketplace products (informational; products go live
+        // immediately). Guarded so the link is never dead when the module is off.
+        if (config('marketplace.feature_enabled')) {
+            $newProducts = MarketplaceProduct::with('vendor')
+                ->where('created_at', '>=', now()->subDays(3))->latest()->get();
+            if ($newProducts->isNotEmpty()) {
+                $first = $newProducts->first();
+                $items->push([
+                    'key' => 'admin-new-products-'.$first->id,
+                    'icon' => 'grid',
+                    'title' => $newProducts->count().' new product'.($newProducts->count() === 1 ? '' : 's').' listed',
+                    'sub' => trim(($first->vendor->display_name ?? 'A vendor').' · '.$first->name),
+                    'time' => $first->created_at,
+                    'url' => route('marketplace.show', $first),
+                ]);
+            }
         }
 
         return $items->sortByDesc('time')->values()->all();

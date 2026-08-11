@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Marketplace;
 
 use App\Http\Controllers\Controller;
+use App\Mail\VendorAppliedAdminMail;
 use App\Models\VendorApplication;
+use App\Support\AdminNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -56,7 +58,7 @@ class VendorApplicationController extends Controller
             'rights_attested' => ['accepted'],
         ]);
 
-        VendorApplication::create([
+        $application = VendorApplication::create([
             'user_id' => $user->id,
             'display_name' => $data['display_name'],
             'product_type' => $data['product_type'],
@@ -66,6 +68,9 @@ class VendorApplicationController extends Controller
             'rights_attested' => true,
             'status' => 'pending',
         ]);
+
+        // Nudge admins by email; the in-app bell picks it up regardless.
+        AdminNotifier::mail(new VendorAppliedAdminMail($application));
 
         return redirect()->route('vendor.apply')
             ->with('status', 'Application submitted. We review vendor applications manually, you will be notified once a decision is made.');

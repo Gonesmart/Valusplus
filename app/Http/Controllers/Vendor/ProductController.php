@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Vendor;
 use App\Enums\InventoryStatus;
 use App\Enums\ProductStatus;
 use App\Http\Controllers\Controller;
+use App\Mail\ProductListedAdminMail;
 use App\Models\MarketplaceCategory;
 use App\Models\MarketplaceProduct;
+use App\Support\AdminNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -61,6 +63,9 @@ class ProductController extends Controller
             'terms' => $data['terms'] ?? null,
             'status' => ProductStatus::Active,
         ]);
+
+        // Nudge admins by email; the in-app bell picks it up regardless.
+        AdminNotifier::mail(new ProductListedAdminMail($product));
 
         return redirect()->route('vendor.products.show', $product)
             ->with('status', 'Product created. Add accounts below to start selling.');

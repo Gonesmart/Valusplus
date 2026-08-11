@@ -3,101 +3,151 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>We'll be right back · {{ config('app.name') }}</title>
+    <title>Launching soon · {{ config('app.name') }}</title>
     @include('partials.favicon')
     @php($community = config('support.community') ?: config('support.telegram'))
     <style>
-        :root { --pine:#122f29; --pine-600:#1e463c; --gold:#a38857; --gold-bright:#b89b68; --cream:#f1f1f0; --muted:rgba(241,241,240,.62); }
+        :root {
+            --pine:#0c1f19; --pine-2:#122f29; --pine-3:#1e463c;
+            --gold:#a38857; --gold-bright:#c4a86a; --cream:#f4f2ec; --muted:rgba(244,242,236,.6);
+        }
         * { box-sizing:border-box; margin:0; padding:0; }
+        html,body { height:100%; }
         body {
             font-family:'Poppins',ui-sans-serif,system-ui,sans-serif;
-            background:radial-gradient(1200px 600px at 50% -10%, #1b4238 0%, var(--pine) 55%), var(--pine);
-            color:var(--cream); min-height:100vh;
-            display:flex; align-items:center; justify-content:center; padding:1.5rem; overflow-x:hidden;
+            background:var(--pine); color:var(--cream);
+            min-height:100vh; display:flex; align-items:center; justify-content:center;
+            padding:2rem 1.5rem; position:relative; overflow:hidden;
         }
-        .card { width:100%; max-width:34rem; text-align:center; }
-        .brand { margin-bottom:2rem; }
-        .brand img { height:2.25rem; width:auto; display:inline-block; }
-        .badge {
-            display:inline-flex; align-items:center; gap:.5rem;
-            background:rgba(163,136,87,.15); color:var(--gold-bright);
-            border:1px solid rgba(163,136,87,.3); border-radius:9999px;
-            padding:.4rem 1rem; font-size:.8rem; font-weight:600; margin-bottom:1.25rem;
-        }
-        .dot { width:.5rem; height:.5rem; border-radius:50%; background:var(--gold); animation:pulse 1.6s ease-in-out infinite; }
-        @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.35;} }
-        h1 { font-size:clamp(1.75rem,6vw,2.6rem); font-weight:700; letter-spacing:-.02em; margin-bottom:.85rem; color:#fff; }
-        .lead { color:var(--muted); font-size:1rem; line-height:1.7; margin-bottom:2rem; }
 
-        .timer { display:flex; align-items:flex-start; justify-content:center; gap:.5rem; margin-bottom:2.25rem; }
-        .unit { display:flex; flex-direction:column; align-items:center; gap:.5rem; }
+        /* Layered background: a warm off-centre glow, concentric "signal" rings
+           (a nod to verification / connectivity), and a fine grain for depth. */
+        .bg { position:fixed; inset:0; z-index:0; pointer-events:none; }
+        .glow {
+            position:absolute; left:50%; top:-8%; width:min(90rem,150vw); aspect-ratio:1;
+            transform:translateX(-50%);
+            background:radial-gradient(circle at 50% 40%, rgba(163,136,87,.22), rgba(18,47,41,0) 55%);
+        }
+        .rings { position:absolute; left:50%; top:52%; transform:translate(-50%,-50%); width:min(150vh,150vw); height:min(150vh,150vw); }
+        .rings circle { fill:none; stroke:rgba(163,136,87,.14); stroke-width:1; }
+        .rings .pulse { transform-origin:center; animation:ripple 6s ease-out infinite; }
+        @keyframes ripple { 0%{transform:scale(.35);opacity:.55;} 70%{opacity:0;} 100%{transform:scale(1);opacity:0;} }
+        .grain {
+            position:absolute; inset:0; opacity:.05; mix-blend-mode:overlay;
+            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .vignette { position:absolute; inset:0; background:radial-gradient(120% 90% at 50% 30%, rgba(12,31,25,0) 40%, rgba(6,17,13,.75) 100%); }
+
+        .card { position:relative; z-index:1; width:100%; max-width:36rem; text-align:center; }
+        .logo { height:2.3rem; width:auto; margin-bottom:2.5rem; }
+
+        .eyebrow {
+            display:inline-flex; align-items:center; gap:.55rem;
+            font-size:.72rem; font-weight:600; letter-spacing:.28em; text-transform:uppercase;
+            color:var(--gold-bright); margin-bottom:1.5rem;
+        }
+        .eyebrow .live { position:relative; width:.5rem; height:.5rem; }
+        .eyebrow .live::before, .eyebrow .live::after { content:''; position:absolute; inset:0; border-radius:50%; background:var(--gold-bright); }
+        .eyebrow .live::after { animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
+        @keyframes ping { 0%{transform:scale(1);opacity:.8;} 80%,100%{transform:scale(2.4);opacity:0;} }
+        .eyebrow .bar { width:2rem; height:1px; background:linear-gradient(90deg,var(--gold-bright),transparent); }
+
+        h1 {
+            font-size:clamp(2.1rem,7.5vw,3.6rem); font-weight:800; line-height:1.02;
+            letter-spacing:-.035em; color:#fff; margin-bottom:1.1rem;
+        }
+        h1 .accent { color:var(--gold-bright); }
+        .lead { color:var(--muted); font-size:1.02rem; line-height:1.7; max-width:30rem; margin:0 auto 2.5rem; }
+
+        /* Countdown: borderless mono numerals on a slim frosted strip with a
+           gold hairline top edge, hairline dividers between units. */
+        .timer {
+            display:inline-flex; align-items:stretch; gap:0;
+            padding:1.1rem .5rem .85rem; margin-bottom:2.5rem;
+            background:rgba(255,255,255,.035); backdrop-filter:blur(6px);
+            border-radius:1.1rem; border:1px solid rgba(244,242,236,.08);
+            box-shadow:0 20px 50px rgba(0,0,0,.35);
+            position:relative;
+        }
+        .timer::before { content:''; position:absolute; left:18%; right:18%; top:0; height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+        .unit { display:flex; flex-direction:column; align-items:center; gap:.55rem; padding:0 clamp(.85rem,4vw,1.6rem); position:relative; }
+        .unit + .unit::before { content:''; position:absolute; left:0; top:12%; bottom:28%; width:1px; background:rgba(244,242,236,.10); }
         .num {
             font-family:'JetBrains Mono',ui-monospace,monospace; font-weight:700;
-            font-size:clamp(1.6rem,7vw,2.4rem); line-height:1; color:#fff;
-            background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
-            border:1px solid rgba(163,136,87,.28); border-radius:.9rem;
-            padding:.7rem .55rem; min-width:clamp(3rem,15vw,4.25rem);
-            box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+            font-size:clamp(1.9rem,8vw,2.9rem); line-height:1; color:#fff; font-variant-numeric:tabular-nums;
         }
-        .lbl { font-size:.62rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
-        .sep { font-family:'JetBrains Mono',monospace; font-weight:700; font-size:clamp(1.3rem,6vw,2rem); color:var(--gold); padding-top:.6rem; }
+        .lbl { font-size:.6rem; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
 
         .cta {
             display:inline-flex; align-items:center; gap:.6rem;
-            background:var(--gold); color:var(--pine); font-weight:600; font-size:.98rem;
-            text-decoration:none; padding:.8rem 1.6rem; border-radius:9999px;
-            transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+            background:linear-gradient(180deg,var(--gold-bright),var(--gold)); color:#241c0e;
+            font-weight:700; font-size:.98rem; text-decoration:none;
+            padding:.85rem 1.7rem; border-radius:9999px;
+            box-shadow:0 10px 30px rgba(163,136,87,.35), inset 0 1px 0 rgba(255,255,255,.35);
+            transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
         }
-        .cta:hover { background:var(--gold-bright); transform:translateY(-2px); box-shadow:0 12px 28px rgba(0,0,0,.28); }
+        .cta:hover { transform:translateY(-2px); filter:brightness(1.05); box-shadow:0 16px 38px rgba(163,136,87,.45), inset 0 1px 0 rgba(255,255,255,.4); }
         .cta:active { transform:translateY(0) scale(.98); }
 
-        /* Live "just joined" toast */
+        /* Live "just joined" toast — frosted glass */
         .toast {
-            position:fixed; left:1rem; bottom:1rem; z-index:50;
+            position:fixed; left:1rem; bottom:1rem; z-index:5;
             display:flex; align-items:center; gap:.7rem; max-width:min(20rem,calc(100vw - 2rem));
-            background:var(--cream); color:var(--pine);
-            border-radius:.85rem; padding:.6rem .85rem;
-            box-shadow:0 16px 40px rgba(0,0,0,.35);
-            transform:translateY(140%); opacity:0; transition:transform .45s cubic-bezier(.22,1,.36,1), opacity .45s ease;
+            background:rgba(244,242,236,.94); color:var(--pine-2); backdrop-filter:blur(8px);
+            border:1px solid rgba(163,136,87,.35); border-radius:.9rem; padding:.6rem .85rem;
+            box-shadow:0 18px 44px rgba(0,0,0,.4);
+            transform:translateY(160%); opacity:0;
+            transition:transform .5s cubic-bezier(.22,1,.36,1), opacity .5s ease;
         }
         .toast.show { transform:translateY(0); opacity:1; }
-        .toast .av {
-            flex:0 0 auto; width:2.1rem; height:2.1rem; border-radius:50%;
-            background:linear-gradient(135deg,var(--pine),var(--pine-600)); color:var(--gold-bright);
-            display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem;
-        }
-        .toast .tx { min-width:0; text-align:left; line-height:1.25; }
-        .toast .tx b { font-weight:600; }
+        .toast .av { flex:0 0 auto; width:2.15rem; height:2.15rem; border-radius:50%;
+            background:linear-gradient(135deg,var(--pine-2),var(--pine-3)); color:var(--gold-bright);
+            display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; }
+        .toast .tx { min-width:0; text-align:left; line-height:1.25; font-size:.9rem; }
+        .toast .tx b { font-weight:700; }
         .toast .tx small { display:block; color:#5b6b65; font-size:.72rem; margin-top:.1rem; }
 
         @media (prefers-reduced-motion:reduce){
-            .dot{animation:none;} .cta{transition:none;}
-            .toast{transition:opacity .2s ease;}
+            .rings .pulse,.eyebrow .live::after{animation:none;}
+            .cta{transition:none;} .toast{transition:opacity .2s ease;}
         }
     </style>
 </head>
 <body>
-    <main class="card">
-        <div class="brand"><img src="{{ asset('Logo/logo-white.png') }}" alt="{{ config('app.name') }}"></div>
-        <div class="badge"><span class="dot"></span> Launching soon</div>
-        <h1>We'll be right back</h1>
-        <p class="lead">We're putting the finishing touches on Valusplus. Verification numbers, travel eSIMs, and a vetted marketplace, all from one Naira wallet. Join the community so you're first in when we open.</p>
+    <div class="bg" aria-hidden="true">
+        <div class="glow"></div>
+        <svg class="rings" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
+            <circle cx="500" cy="500" r="150"/>
+            <circle cx="500" cy="500" r="250"/>
+            <circle cx="500" cy="500" r="350"/>
+            <circle cx="500" cy="500" r="450"/>
+            <circle class="pulse" cx="500" cy="500" r="450" stroke="rgba(163,136,87,.35)"/>
+        </svg>
+        <div class="grain"></div>
+        <div class="vignette"></div>
+    </div>
 
-        <div class="timer" role="timer" aria-label="Countdown">
+    <main class="card">
+        <img class="logo" src="{{ asset('Logo/logo-white.png') }}" alt="{{ config('app.name') }}">
+
+        <div class="eyebrow"><span class="live"></span> Launching soon <span class="bar"></span></div>
+        <h1>Something good is<br><span class="accent">almost ready.</span></h1>
+        <p class="lead">One Naira wallet for verification numbers, travel eSIMs, and a vetted marketplace. We're putting on the finishing touches, join the community and be first in when the doors open.</p>
+
+        <div class="timer" role="timer" aria-label="Countdown to launch">
             <div class="unit"><span class="num" data-t="d">00</span><span class="lbl">Days</span></div>
-            <div class="sep">:</div>
             <div class="unit"><span class="num" data-t="h">00</span><span class="lbl">Hours</span></div>
-            <div class="sep">:</div>
             <div class="unit"><span class="num" data-t="m">00</span><span class="lbl">Minutes</span></div>
-            <div class="sep">:</div>
             <div class="unit"><span class="num" data-t="s">00</span><span class="lbl">Seconds</span></div>
         </div>
 
         @if ($community)
-            <a class="cta" href="{{ $community }}" target="_blank" rel="noopener noreferrer">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.24 1.06-.87 1.32-1.76.82l-4.86-3.58-2.35 2.26c-.26.26-.48.48-.98.48l.35-4.94 9-8.13c.39-.35-.09-.54-.6-.2L6.14 13.1l-4.78-1.5c-1.04-.32-1.06-1.04.22-1.54L20.55 2.8c.86-.32 1.62.2 1.35 1.5Z"/></svg>
-                Join the community
-            </a>
+            <div>
+                <a class="cta" href="{{ $community }}" target="_blank" rel="noopener noreferrer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.24 1.06-.87 1.32-1.76.82l-4.86-3.58-2.35 2.26c-.26.26-.48.48-.98.48l.35-4.94 9-8.13c.39-.35-.09-.54-.6-.2L6.14 13.1l-4.78-1.5c-1.04-.32-1.06-1.04.22-1.54L20.55 2.8c.86-.32 1.62.2 1.35 1.5Z"/></svg>
+                    Join the community
+                </a>
+            </div>
         @endif
     </main>
 
@@ -108,9 +158,7 @@
 
     <script>
     (function () {
-        // Perpetual countdown: loops over a fixed period so it always shows time
-        // remaining and never stops on zero.
-        var PERIOD = 3 * 24 * 3600; // 3 days, in seconds
+        var PERIOD = 3 * 24 * 3600;
         var pad = function (n) { return String(n).padStart(2, '0'); };
         var el = {
             d: document.querySelector('[data-t="d"]'), h: document.querySelector('[data-t="h"]'),
@@ -126,8 +174,6 @@
         }
         tick(); setInterval(tick, 1000);
 
-        // Live "just joined" notifications: shuffled, non-repeating until the
-        // pool empties, then reshuffled.
         var NAMES = ['Chinedu','Amaka','Tunde','Zainab','Emeka','Bisi','Ifeanyi','Ngozi','Kelvin','Fatima',
             'Segun','Adaeze','Musa','Chioma','David','Blessing','Uche','Halima','Femi','Nkechi',
             'Ibrahim','Temi','Obinna','Grace','Yusuf','Sandra','Kunle','Aisha','Victor','Ada',
@@ -153,8 +199,8 @@
             clearTimeout(hideTimer);
             hideTimer = setTimeout(function () { toast.classList.remove('show'); }, 4200);
         }
-        setTimeout(showJoin, 1800);
-        setInterval(showJoin, 6000);
+        setTimeout(showJoin, 2000);
+        setInterval(showJoin, 6500);
     })();
     </script>
 </body>

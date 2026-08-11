@@ -99,7 +99,7 @@
        hover (never an ash/grey hover), so it's never a weak light-on-white
        control and matches the brand on interaction. */
     .btn-secondary {
-        @apply bg-slate-900 text-white;
+        @apply bg-black text-white;
     }
     .btn-secondary:hover {
         background-color: var(--zone-primary);

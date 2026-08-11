@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>{{ config('app.name') }}, Instant phone numbers for SMS verification</title>
+<title>{{ config('app.name') }}, Verification numbers, travel eSIMs & a digital marketplace</title>
 @include('partials.favicon')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,7 +43,14 @@
   .blip { animation: blip 1.4s ease-in-out infinite; }
   @keyframes drop { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
   .drop { animation: drop .5s both; }
-  @media (prefers-reduced-motion: reduce){ .reveal{opacity:1;transform:none;transition:none} .blip,.drop{animation:none} }
+  /* Modern micro-interactions: a soft lift on hover (desktop) and a press on
+     tap (mobile), on a springy easing so nothing feels stiff. */
+  .lift { transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+  .lift:hover { transform: translateY(-4px); }
+  .press { transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+  .press:hover { transform: translateY(-2px); }
+  .press:active { transform: scale(.96); }
+  @media (prefers-reduced-motion: reduce){ .reveal{opacity:1;transform:none;transition:none} .blip,.drop{animation:none} .lift:hover,.press:hover,.press:active{transform:none} }
   .grain-dark { background-image: none; }
 </style>
 </head>
@@ -59,25 +66,25 @@
       <div class="relative z-10 grid lg:grid-cols-[1.1fr_.9fr] gap-5 sm:gap-8 p-5 sm:p-10 lg:p-12 items-center">
         <div>
           <span class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-cream/10 border border-cream/15 px-2.5 py-1 text-[10.5px] sm:text-xs text-cream/80">
-            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-gold blip"></span> Instant numbers · 100+ services · Naira wallet
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-gold blip"></span> Verification · eSIM data · Digital marketplace
           </span>
           <h1 class="mt-4 sm:mt-5 font-800 leading-[1.05] tracking-tight text-[1.9rem] sm:text-5xl lg:text-[3.4rem]">
-            Verification codes,<br><span class="text-gold">delivered in seconds.</span>
+            One Naira wallet.<br><span class="text-gold">Three ways to get more done.</span>
           </h1>
           <p class="mt-3 sm:mt-5 max-w-md text-sm sm:text-base text-cream/70 leading-relaxed">
-            Rent a temporary phone number, receive the SMS code live in your dashboard, and keep your own number private. No code before it expires? You're refunded automatically.
+            Rent verification numbers, buy travel eSIMs, and shop a vetted digital marketplace, all from one balance in Naira. Codes and eSIMs are refunded automatically if they don't deliver, and every marketplace order is covered by buyer protection.
           </p>
           <div class="mt-5 sm:mt-7 flex flex-wrap items-center gap-3">
-            <a href="{{ route('register') }}" class="inline-flex items-center gap-2 rounded-full bg-gold hover:bg-gold-bright text-pine font-600 pl-5 pr-1.5 py-1.5 transition-colors">
-              Get a number
+            <a href="{{ route('register') }}" class="press inline-flex items-center gap-2 rounded-full bg-gold hover:bg-gold-bright text-pine font-600 pl-5 pr-1.5 py-1.5 transition-colors">
+              Get started free
               <span class="grid place-items-center h-8 w-8 rounded-full bg-pine text-gold"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10h9M10 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </a>
-            <a href="#how" class="inline-flex items-center gap-2 rounded-full border border-cream/20 bg-cream/5 px-5 py-3 text-cream/90 font-500 hover:bg-cream/10 transition-colors">See how it works</a>
+            <a href="#products" class="press inline-flex items-center gap-2 rounded-full border border-cream/20 bg-cream/5 px-5 py-3 text-cream/90 font-500 hover:bg-cream/10 transition-colors">Explore the platform</a>
           </div>
           <dl class="mt-6 sm:mt-9 grid grid-cols-3 gap-5 max-w-md border-t border-cream/10 pt-5 sm:pt-6">
-            <div><dt class="font-700 text-xl sm:text-2xl">10s</dt><dd class="text-xs text-cream/55 mt-0.5">avg. delivery</dd></div>
-            <div><dt class="font-700 text-xl sm:text-2xl">100%</dt><dd class="text-xs text-cream/55 mt-0.5">auto-refund</dd></div>
-            <div><dt class="font-700 text-xl sm:text-2xl">3,000+</dt><dd class="text-xs text-cream/55 mt-0.5">services</dd></div>
+            <div><dt class="font-700 text-xl sm:text-2xl">3</dt><dd class="text-xs text-cream/55 mt-0.5">products, one wallet</dd></div>
+            <div><dt class="font-700 text-xl sm:text-2xl">100%</dt><dd class="text-xs text-cream/55 mt-0.5">auto-refund on fails</dd></div>
+            <div><dt class="font-700 text-xl sm:text-2xl">100+</dt><dd class="text-xs text-cream/55 mt-0.5">countries</dd></div>
           </dl>
         </div>
 
@@ -97,11 +104,43 @@
   <!-- TRUST STRIP -->
   <section class="mt-4">
     <div class="rounded-2xl bg-white border border-pine/5 card-soft px-5 py-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm text-muted">
-      <span class="text-xs uppercase tracking-wider text-gold-deep font-600">Numbers for</span>
+      <span class="text-xs uppercase tracking-wider text-gold-deep font-600">Verify for</span>
       <span class="font-600 text-pine">WhatsApp</span><span class="font-600 text-pine">Telegram</span>
       <span class="font-600 text-pine">Google</span><span class="font-600 text-pine">OpenAI</span>
       <span class="font-600 text-pine">Discord</span><span class="font-600 text-pine">Airbnb</span>
       <span class="text-muted">+ 3,000 more</span>
+    </div>
+  </section>
+
+  <!-- THREE PRODUCTS -->
+  <section id="products" class="mt-14 scroll-mt-20">
+    <div class="text-center max-w-xl mx-auto reveal">
+      <span class="inline-flex items-center gap-2 rounded-full bg-sand text-gold-deep px-3 py-1 text-xs font-600 uppercase tracking-wide">One platform</span>
+      <h2 class="mt-3 font-700 text-2xl sm:text-3xl tracking-tight">Everything runs on a single Naira balance</h2>
+      <p class="mt-3 text-muted">Fund once, then verify, travel, and shop, without juggling separate accounts.</p>
+    </div>
+    <div class="mt-8 grid md:grid-cols-3 gap-5">
+      <!-- SMS -->
+      <a href="{{ route('register') }}" class="reveal lift group rounded-2xl bg-white border border-pine/5 card-soft p-6 flex flex-col">
+        <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5l-1 4V4Z" stroke-linejoin="round"/><path d="M8 9h8M8 12h5"/></svg></div>
+        <h3 class="mt-5 font-700 text-lg text-pine">SMS Verification</h3>
+        <p class="mt-1.5 text-sm text-muted leading-relaxed flex-1">Rent a temporary number for any app, receive the code live, and stay private. No code before it expires? Refunded automatically.</p>
+        <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-600 text-gold-deep">Rent a number <span class="transition-transform group-hover:translate-x-1">&rarr;</span></span>
+      </a>
+      <!-- eSIM -->
+      <a href="{{ route('register') }}" class="reveal lift group rounded-2xl bg-white border border-pine/5 card-soft p-6 flex flex-col" style="transition-delay:.08s">
+        <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" stroke-linecap="round"/></svg></div>
+        <h3 class="mt-5 font-700 text-lg text-pine">Travel eSIMs</h3>
+        <p class="mt-1.5 text-sm text-muted leading-relaxed flex-1">Instant data plans for 100+ countries. Install by QR in minutes, no physical SIM, no roaming bills. Refunded if a plan fails to activate.</p>
+        <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-600 text-gold-deep">Browse eSIMs <span class="transition-transform group-hover:translate-x-1">&rarr;</span></span>
+      </a>
+      <!-- Marketplace -->
+      <a href="{{ route('register') }}" class="reveal lift group rounded-2xl bg-white border border-pine/5 card-soft p-6 flex flex-col" style="transition-delay:.16s">
+        <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16l-1 12H5L4 7Z" stroke-linejoin="round"/><path d="M9 7a3 3 0 0 1 6 0" stroke-linecap="round"/></svg></div>
+        <h3 class="mt-5 font-700 text-lg text-pine">Digital Marketplace</h3>
+        <p class="mt-1.5 text-sm text-muted leading-relaxed flex-1">Buy digital products from vetted vendors, delivered instantly. Every order is covered by 48-hour buyer protection.</p>
+        <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-600 text-gold-deep">Visit the marketplace <span class="transition-transform group-hover:translate-x-1">&rarr;</span></span>
+      </a>
     </div>
   </section>
 
@@ -123,24 +162,24 @@
   <section id="how" class="mt-16">
     <div class="rounded-[1.5rem] bg-sand/70 border border-gold/15 p-8 sm:p-10">
       <div class="text-center max-w-xl mx-auto reveal">
-        <h2 class="font-700 text-2xl sm:text-3xl tracking-tight">Streamlined verification with {{ config('app.name') }}</h2>
-        <p class="mt-3 text-muted">Three steps from sign-up to a code in hand.</p>
+        <h2 class="font-700 text-2xl sm:text-3xl tracking-tight">Up and running in three steps</h2>
+        <p class="mt-3 text-muted">From sign-up to a code, an eSIM, or a digital product in hand.</p>
       </div>
       <div class="mt-9 grid md:grid-cols-3 gap-5">
-        <div class="reveal rounded-2xl bg-white p-6 card-soft">
+        <div class="reveal lift rounded-2xl bg-white p-6 card-soft">
           <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div>
           <h3 class="mt-5 font-600 text-lg">1 · Fund your wallet</h3>
           <p class="mt-1.5 text-sm text-muted leading-relaxed">Top up in Naira by card, bank transfer, or crypto. Funds land instantly.</p>
         </div>
-        <div class="reveal rounded-2xl bg-white p-6 card-soft" style="transition-delay:.08s">
+        <div class="reveal lift rounded-2xl bg-white p-6 card-soft" style="transition-delay:.08s">
           <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3" stroke-linecap="round"/></svg></div>
-          <h3 class="mt-5 font-600 text-lg">2 · Pick a service</h3>
-          <p class="mt-1.5 text-sm text-muted leading-relaxed">Search the service you need and rent a number in one click, we pick the best available option for you.</p>
+          <h3 class="mt-5 font-600 text-lg">2 · Pick what you need</h3>
+          <p class="mt-1.5 text-sm text-muted leading-relaxed">A verification number, a travel eSIM, or a marketplace product, chosen in one click at a fair Naira price.</p>
         </div>
-        <div class="reveal rounded-2xl bg-white p-6 card-soft" style="transition-delay:.16s">
+        <div class="reveal lift rounded-2xl bg-white p-6 card-soft" style="transition-delay:.16s">
           <div class="grid place-items-center h-12 w-12 rounded-xl bg-pine text-gold"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H5l-1 4V4Z" stroke-linejoin="round"/><path d="M8 9h8M8 12h5"/></svg></div>
-          <h3 class="mt-5 font-600 text-lg">3 · Receive your code</h3>
-          <p class="mt-1.5 text-sm text-muted leading-relaxed">Watch it arrive live. No code before expiry means an instant refund.</p>
+          <h3 class="mt-5 font-600 text-lg">3 · Get it instantly</h3>
+          <p class="mt-1.5 text-sm text-muted leading-relaxed">Your code streams in live, your eSIM installs by QR, your item is delivered on the spot, all backed by refunds or buyer protection.</p>
         </div>
       </div>
       <div class="mt-8 text-center">
@@ -155,19 +194,19 @@
   <section id="why" class="mt-16 grid lg:grid-cols-2 gap-6 items-center">
     <div class="reveal">
       <h2 class="font-700 text-2xl sm:text-3xl tracking-tight">Why {{ config('app.name') }}?</h2>
-      <p class="mt-3 text-muted max-w-md">Everything you need to verify, nothing you don't. Built for speed, priced fairly, and covered by automatic refunds.</p>
+      <p class="mt-3 text-muted max-w-md">One wallet for verification, data, and digital goods. Built for speed, priced fairly in Naira, and backed by refunds and buyer protection.</p>
       <ul class="mt-7 space-y-5">
         <li class="flex gap-4">
           <span class="grid place-items-center h-10 w-10 shrink-0 rounded-xl bg-sand text-gold-deep"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z" stroke-linejoin="round"/></svg></span>
-          <div><h3 class="font-600">Instant delivery</h3><p class="text-sm text-muted mt-0.5">Codes stream into your dashboard live as they land, usually within seconds.</p></div>
+          <div><h3 class="font-600">Instant delivery</h3><p class="text-sm text-muted mt-0.5">Codes stream in live, eSIMs install by QR in minutes, and marketplace items are delivered the moment you pay.</p></div>
         </li>
         <li class="flex gap-4">
           <span class="grid place-items-center h-10 w-10 shrink-0 rounded-xl bg-sand text-gold-deep"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <div><h3 class="font-600">Automatic refunds</h3><p class="text-sm text-muted mt-0.5">No code before the number expires? Your wallet is refunded in full, automatically.</p></div>
+          <div><h3 class="font-600">Refunds &amp; buyer protection</h3><p class="text-sm text-muted mt-0.5">Numbers and eSIMs that don't deliver are refunded automatically. Marketplace orders are covered for 48 hours.</p></div>
         </li>
         <li class="flex gap-4">
           <span class="grid place-items-center h-10 w-10 shrink-0 rounded-xl bg-sand text-gold-deep"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <div><h3 class="font-600">Private &amp; secure</h3><p class="text-sm text-muted mt-0.5">Verify accounts without ever exposing your personal phone number.</p></div>
+          <div><h3 class="font-600">Private &amp; secure</h3><p class="text-sm text-muted mt-0.5">Verify without exposing your own number, and buy from vendors we vet, with credentials encrypted at rest.</p></div>
         </li>
       </ul>
     </div>
@@ -223,9 +262,9 @@
   <!-- CTA -->
   <section class="mt-14 mb-16">
     <div class="rounded-[1.5rem] bg-sand/70 border border-gold/20 p-10 sm:p-14 text-center">
-      <h2 class="font-700 text-2xl sm:text-4xl tracking-tight">Get your first number today</h2>
-      <p class="mt-3 text-muted max-w-md mx-auto">Create an account in under a minute and start receiving verification codes.</p>
-      <a href="{{ route('register') }}" class="mt-7 inline-flex items-center gap-2 rounded-full bg-pine text-cream font-600 pl-6 pr-1.5 py-1.5 hover:bg-pine-600 transition-colors">
+      <h2 class="font-700 text-2xl sm:text-4xl tracking-tight">Start with one wallet today</h2>
+      <p class="mt-3 text-muted max-w-md mx-auto">Create an account in under a minute, fund in Naira, and verify, travel, and shop from a single balance.</p>
+      <a href="{{ route('register') }}" class="press mt-7 inline-flex items-center gap-2 rounded-full bg-pine text-cream font-600 pl-6 pr-1.5 py-1.5 hover:bg-pine-600 transition-colors">
         Create your free account <span class="grid place-items-center h-8 w-8 rounded-full bg-gold text-pine"><svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 10h9M10 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
     </div>
@@ -246,7 +285,7 @@
   ];
   const naira = n => "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
   document.getElementById("popGrid").innerHTML = pop.map(([name,mono,price,srv]) => `
-    <div class="reveal rounded-2xl bg-white border border-pine/5 card-soft p-5 flex flex-col">
+    <div class="reveal lift rounded-2xl bg-white border border-pine/5 card-soft p-5 flex flex-col">
       <div class="flex items-center justify-between">
         <span class="grid place-items-center h-11 w-11 rounded-xl bg-pine text-cream text-sm font-700">${mono}</span>
         <span class="text-[11px] rounded-full bg-sand text-gold-deep px-2.5 py-1 font-600">In stock</span>
@@ -255,7 +294,7 @@
       <p class="text-xs text-muted mt-0.5">${srv}</p>
       <div class="mt-4 flex items-center justify-between">
         <span class="font-700 text-pine tabnum">${naira(price)}</span>
-        <a href="/register" class="inline-flex items-center gap-1.5 rounded-full bg-gold hover:bg-gold-bright text-pine text-sm font-600 px-3.5 py-2 transition-colors">Rent</a>
+        <a href="/register" class="press inline-flex items-center gap-1.5 rounded-full bg-gold hover:bg-gold-bright text-pine text-sm font-600 px-3.5 py-2 transition-colors">Rent</a>
       </div>
     </div>`).join("");
 

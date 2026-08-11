@@ -5,15 +5,16 @@
       <a href="/" class="inline-flex items-center">
         <x-brand-logo :dark="true" img-class="h-8 w-auto" />
       </a>
-      <p class="mt-4 text-sm text-cream/60 max-w-xs">Instant SMS verification numbers, refunded if they fail. Fast, private, fairly priced in Naira.</p>
+      <p class="mt-4 text-sm text-cream/60 max-w-xs">SMS verification, travel eSIMs, and a vetted digital marketplace, all from one Naira wallet. Fast, private, fairly priced.</p>
     </div>
     <div>
       <h4 class="font-600 text-cream">Product</h4>
       <ul class="mt-4 space-y-2.5 text-sm text-cream/60">
-        <li><a href="{{ url('/#services') }}" class="hover:text-gold transition-colors">Services</a></li>
+        <li><a href="{{ url('/#products') }}" class="hover:text-gold transition-colors">SMS Verification</a></li>
+        <li><a href="{{ url('/#products') }}" class="hover:text-gold transition-colors">Travel eSIMs</a></li>
+        <li><a href="{{ url('/#products') }}" class="hover:text-gold transition-colors">Digital Marketplace</a></li>
         <li><a href="{{ url('/#how') }}" class="hover:text-gold transition-colors">How it works</a></li>
         <li><a href="{{ route('register') }}" class="hover:text-gold transition-colors">Get started</a></li>
-        <li><a href="{{ route('login') }}" class="hover:text-gold transition-colors">Log in</a></li>
       </ul>
     </div>
     <div>
@@ -39,7 +40,7 @@
   <div class="border-t border-cream/10">
     <div class="mx-auto max-w-6xl px-5 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-cream/50">
       <p>&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
-      <p>Instant SMS verification · refunded if it fails</p>
+      <p>Verification · eSIM data · Digital marketplace</p>
     </div>
   </div>
 </footer>

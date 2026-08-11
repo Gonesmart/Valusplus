@@ -169,22 +169,26 @@
                     <a href="{{ route('admin.esim.providers.index') }}" class="font-medium text-pine underline">eSIM Providers</a> page.
                 </p>
 
-                <label class="mt-4 flex items-start gap-3 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
-                    <input type="hidden" name="esim_enabled" value="0">
-                    <input type="checkbox" name="esim_enabled" value="1" @checked($esimEnabled)
-                           class="mt-0.5 rounded border-slate-300 text-pine focus:ring-pine">
-                    <span>
+                <label class="mt-4 flex items-center justify-between gap-4 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                    <span class="min-w-0">
                         <span class="block text-sm font-medium text-slate-800">Show eSIM storefront to customers</span>
                         <span class="block text-xs text-slate-400">Master switch for the "Buy eSIM" / "My eSIMs" pages. Keep off until a provider is enabled and plans are priced.</span>
+                    </span>
+                    <span class="switch">
+                        <input type="hidden" name="esim_enabled" value="0">
+                        <input type="checkbox" name="esim_enabled" value="1" @checked($esimEnabled)>
+                        <span class="track"></span>
                     </span>
                 </label>
 
                 <div class="mt-5 space-y-6">
                     <div>
-                        <label class="flex items-center gap-2">
-                            <input type="hidden" name="esim_access_enabled" value="0">
-                            <input type="checkbox" name="esim_access_enabled" value="1" @checked($esimAccessEnabled)
-                                   class="rounded border-slate-300 text-pine focus:ring-pine">
+                        <label class="flex items-center gap-3">
+                            <span class="switch">
+                                <input type="hidden" name="esim_access_enabled" value="0">
+                                <input type="checkbox" name="esim_access_enabled" value="1" @checked($esimAccessEnabled)>
+                                <span class="track"></span>
+                            </span>
                             <span class="text-sm font-semibold text-slate-700">Enable eSIM Access</span>
                         </label>
                         <div class="mt-3 space-y-4">
@@ -218,10 +222,12 @@
                     <div class="border-t border-slate-100"></div>
 
                     <div>
-                        <label class="flex items-center gap-2">
-                            <input type="hidden" name="esim_go_enabled" value="0">
-                            <input type="checkbox" name="esim_go_enabled" value="1" @checked($esimGoEnabled)
-                                   class="rounded border-slate-300 text-pine focus:ring-pine">
+                        <label class="flex items-center gap-3">
+                            <span class="switch">
+                                <input type="hidden" name="esim_go_enabled" value="0">
+                                <input type="checkbox" name="esim_go_enabled" value="1" @checked($esimGoEnabled)>
+                                <span class="track"></span>
+                            </span>
                             <span class="text-sm font-semibold text-slate-700">Enable eSIM Go</span>
                         </label>
                         <div class="mt-3">
@@ -266,13 +272,15 @@
                     </div>
                 </div>
 
-                <label class="mt-4 flex items-start gap-3 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
-                    <input type="hidden" name="marketplace_enabled" value="0">
-                    <input type="checkbox" name="marketplace_enabled" value="1" @checked($marketplaceEnabled)
-                           class="mt-0.5 rounded border-slate-300 text-pine focus:ring-pine">
-                    <span>
+                <label class="mt-4 flex items-center justify-between gap-4 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                    <span class="min-w-0">
                         <span class="block text-sm font-medium text-slate-800">Show the Marketplace to customers</span>
                         <span class="block text-xs text-slate-400">Turn on once you have approved vendors with priced, in-stock products. Takes effect on save.</span>
+                    </span>
+                    <span class="switch">
+                        <input type="hidden" name="marketplace_enabled" value="0">
+                        <input type="checkbox" name="marketplace_enabled" value="1" @checked($marketplaceEnabled)>
+                        <span class="track"></span>
                     </span>
                 </label>
             </div>

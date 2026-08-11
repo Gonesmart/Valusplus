@@ -1,7 +1,7 @@
 <x-layouts.marketing
     title="FAQ"
     heading="Frequently asked questions"
-    :subtitle="'Everything you need to know about renting numbers, funding your wallet, and refunds on '.config('app.name').'.'">
+    :subtitle="'Everything you need to know about verification numbers, travel eSIMs, the marketplace, and your Naira wallet on '.config('app.name').'.'">
 
     @include('partials.faq')
 

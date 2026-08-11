@@ -115,6 +115,27 @@
         box-shadow: var(--shadow-card);
     }
 
+    /* Modern toggle switch (replaces plain checkboxes for on/off settings). The
+       track turns pine when on and the knob slides on a springy easing. */
+    .switch { position: relative; display: inline-flex; flex-shrink: 0; cursor: pointer; }
+    .switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .switch .track {
+        position: relative; width: 2.75rem; height: 1.5rem; border-radius: 9999px;
+        background: #cbd5e1; transition: background .25s ease;
+    }
+    .switch .track::after {
+        content: ''; position: absolute; top: 2px; left: 2px; width: 1.25rem; height: 1.25rem;
+        border-radius: 9999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.28);
+        transition: transform .25s cubic-bezier(.2,.8,.2,1);
+    }
+    .switch input:checked + .track { background: var(--zone-primary); }
+    .switch input:checked + .track::after { transform: translateX(1.25rem); }
+    .switch input:focus-visible + .track { outline: 2px solid var(--zone-primary); outline-offset: 2px; }
+    .switch input:disabled + .track { opacity: .5; cursor: not-allowed; }
+    @media (prefers-reduced-motion: reduce) {
+        .switch .track, .switch .track::after { transition: none; }
+    }
+
     /* List page card, header (title/subtitle + filter form) atop a table */
     .list-card {
         @apply overflow-hidden rounded-[var(--radius-card)] bg-white ring-1 ring-slate-200/60;
@@ -430,6 +451,22 @@
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+/*
+ * Smooth scrolling + a gentle on-scroll reveal for dashboard & admin content,
+ * so pages feel alive instead of stiff on both mobile and desktop. Progressive
+ * enhancement: JS adds `.js-reveal` at runtime (content is NEVER hidden if JS
+ * fails to run), and the whole effect is switched off under reduced-motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    .js-reveal { opacity: 0; transform: translateY(16px); }
+    .js-reveal.is-visible {
+        opacity: 1;
+        transform: none;
+        transition: opacity .55s cubic-bezier(.2, .8, .2, 1), transform .55s cubic-bezier(.2, .8, .2, 1);
     }
 }
 

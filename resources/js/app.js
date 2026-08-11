@@ -481,3 +481,36 @@ document.addEventListener('click', (event) => {
         body: 'key=' + encodeURIComponent(key),
     }).then(go, go);
 });
+
+/*
+ * On-scroll reveal for dashboard & admin content. Progressive enhancement: we
+ * only add the hiding class from JS (so content is never invisible without JS),
+ * and skip entirely under reduced-motion. Works on mobile and desktop via
+ * IntersectionObserver; anything already on screen reveals immediately.
+ */
+(function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+
+    const targets = document.querySelectorAll('.card, [data-reveal]');
+    if (!targets.length) return;
+
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+
+    targets.forEach((el) => {
+        el.classList.add('js-reveal');
+        io.observe(el);
+    });
+
+    // Safety net: if anything hasn't revealed shortly after load, show it.
+    window.addEventListener('load', () => {
+        setTimeout(() => targets.forEach((el) => el.classList.add('is-visible')), 1400);
+    });
+})();

@@ -56,10 +56,20 @@ class AdminAlertNotificationsTest extends TestCase
         ]);
         $category = MarketplaceCategory::firstOrCreate(['slug' => 'vpn'], ['name' => 'VPN', 'is_active' => true]);
 
+        // Create the draft, add an account, then submit for review, that's what
+        // alerts admins (a bare draft does not).
         $this->actingAs($user)->post(route('vendor.products.store'), [
             'name' => 'Premium VPN', 'category_id' => $category->id,
             'description' => 'A VPN account', 'price_ngn' => 5000, 'rights_attested' => '1',
         ])->assertRedirect();
+
+        $product = \App\Models\MarketplaceProduct::firstWhere('name', 'Premium VPN');
+        Mail::assertNothingSent();
+
+        $this->actingAs($user)->post(route('vendor.products.inventory.store', $product), [
+            'username' => 'buyer@example.com', 'password' => 'hunter2', 'rights_attested' => '1',
+        ]);
+        $this->actingAs($user)->post(route('vendor.products.submit', $product))->assertRedirect();
 
         Mail::assertSent(ProductListedAdminMail::class, fn ($mail) => $mail->hasTo($admin->email));
     }

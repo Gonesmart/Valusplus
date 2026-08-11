@@ -62,7 +62,7 @@ class MarketplaceModerationTest extends TestCase
         ]);
     }
 
-    public function test_new_product_is_pending_not_live(): void
+    public function test_new_product_is_saved_as_draft_not_live(): void
     {
         [$user] = $this->vendorUser();
 
@@ -72,7 +72,26 @@ class MarketplaceModerationTest extends TestCase
         ])->assertRedirect();
 
         $product = MarketplaceProduct::firstWhere('name', 'Premium VPN');
-        $this->assertSame(ProductStatus::Pending, $product->status);
+        $this->assertSame(ProductStatus::Draft, $product->status);
+    }
+
+    public function test_submit_requires_an_account_then_moves_to_pending(): void
+    {
+        [$user, $vendor] = $this->vendorUser();
+        $product = $this->makeProduct($vendor, ProductStatus::Draft);
+
+        // With no accounts, submit is blocked.
+        $this->actingAs($user)->post(route('vendor.products.submit', $product))
+            ->assertRedirect();
+        $this->assertSame(ProductStatus::Draft, $product->fresh()->status);
+
+        // Add an account, then submit succeeds and enters the review queue.
+        $this->actingAs($user)->post(route('vendor.products.inventory.store', $product), [
+            'username' => 'buyer@example.com', 'password' => 'hunter2', 'rights_attested' => '1',
+        ]);
+
+        $this->actingAs($user)->post(route('vendor.products.submit', $product))->assertRedirect();
+        $this->assertSame(ProductStatus::Pending, $product->fresh()->status);
     }
 
     public function test_admin_approval_makes_it_active_and_emails_vendor(): void

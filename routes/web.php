@@ -143,6 +143,7 @@ Route::middleware(['auth', 'vendor'])->prefix('vendor')->name('vendor.')->group(
     Route::get('/products/{product}', [\App\Http\Controllers\Vendor\ProductController::class, 'show'])->name('products.show');
     Route::put('/products/{product}', [\App\Http\Controllers\Vendor\ProductController::class, 'update'])->name('products.update');
     Route::delete('/products/{product}', [\App\Http\Controllers\Vendor\ProductController::class, 'destroy'])->name('products.destroy');
+    Route::post('/products/{product}/submit', [\App\Http\Controllers\Vendor\ProductController::class, 'submit'])->name('products.submit');
     Route::post('/products/{product}/inventory', [\App\Http\Controllers\Vendor\ProductController::class, 'storeInventory'])->name('products.inventory.store');
 
     Route::get('/sales', [\App\Http\Controllers\Vendor\SalesController::class, 'index'])->name('sales');

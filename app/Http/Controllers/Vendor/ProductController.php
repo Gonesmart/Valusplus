@@ -64,15 +64,40 @@ class ProductController extends Controller
             'image_path' => $request->hasFile('image') ? $request->file('image')->store('products', 'public') : null,
             'preview_link' => $data['preview_link'] ?? null,
             'terms' => $data['terms'] ?? null,
-            // Products are NOT live on creation: they wait for admin approval.
-            'status' => ProductStatus::Pending,
+            // Saved as a draft. The vendor adds account credentials next, then
+            // submits it for admin review; only then does it enter the queue.
+            'status' => ProductStatus::Draft,
         ]);
 
-        // Nudge admins by email; the in-app bell picks it up regardless.
+        return redirect()->route('vendor.products.show', $product)
+            ->with('status', 'Product saved. Add at least one account below, then submit it for review.');
+    }
+
+    /**
+     * Submit a draft (or previously rejected) product for admin review. Requires
+     * at least one available account so the queue never holds empty listings.
+     * Admins are alerted by email; the in-app bell picks it up regardless.
+     */
+    public function submit(MarketplaceProduct $product): RedirectResponse
+    {
+        $this->authorizeProduct($product);
+
+        if (! in_array($product->status, [ProductStatus::Draft, ProductStatus::Rejected], true)) {
+            return back()->with('error', 'This product has already been submitted.');
+        }
+
+        if ($product->availableCount() < 1) {
+            return back()->with('error', 'Add at least one account before submitting for review.');
+        }
+
+        $product->update([
+            'status' => ProductStatus::Pending,
+            'rejection_reason' => null,
+        ]);
+
         AdminNotifier::mail(new ProductListedAdminMail($product));
 
-        return redirect()->route('vendor.products.show', $product)
-            ->with('status', 'Product submitted. Add accounts below, then it goes live once an admin approves it.');
+        return back()->with('status', 'Submitted for review. An admin will approve it shortly, then it goes live.');
     }
 
     public function show(MarketplaceProduct $product): View
@@ -102,12 +127,12 @@ class ProductController extends Controller
         ]);
 
         // A vendor can NEVER self-approve. An already-approved product (active or
-        // paused) may toggle between those two; editing anything else (draft,
-        // pending, rejected) resubmits it for admin review.
+        // paused) may toggle between those two; anything else keeps its current
+        // status (a draft stays a draft; the vendor submits it explicitly).
         $approved = in_array($product->status, [ProductStatus::Active, ProductStatus::Paused], true);
         $newStatus = $approved
             ? (($data['status'] ?? 'active') === 'paused' ? ProductStatus::Paused : ProductStatus::Active)
-            : ProductStatus::Pending;
+            : $product->status;
 
         $update = [
             'name' => $data['name'],
@@ -117,10 +142,6 @@ class ProductController extends Controller
             'terms' => $data['terms'] ?? null,
             'status' => $newStatus,
         ];
-
-        if (! $approved) {
-            $update['rejection_reason'] = null;
-        }
 
         if ($request->hasFile('image')) {
             if ($product->image_path) {

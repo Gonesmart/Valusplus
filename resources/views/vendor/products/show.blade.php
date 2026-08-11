@@ -3,6 +3,45 @@
         <x-icon.chevron-down class="h-4 w-4 rotate-90" /> Back to products
     </a>
 
+    @php($isDraftLike = in_array($product->status, [\App\Enums\ProductStatus::Draft, \App\Enums\ProductStatus::Rejected], true))
+
+    {{-- Status + submit-for-review banner --}}
+    @if ($isDraftLike)
+        <div class="card mb-6 border-l-4 border-l-gold">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="min-w-0">
+                    <p class="font-semibold text-slate-900">
+                        @if ($product->status === \App\Enums\ProductStatus::Rejected) Not approved, resubmit when ready @else Step 2: add accounts, then submit for review @endif
+                    </p>
+                    <p class="mt-1 text-sm text-slate-500">
+                        @if ($product->status === \App\Enums\ProductStatus::Rejected && $product->rejection_reason)
+                            Reason: {{ $product->rejection_reason }}.
+                        @endif
+                        Add at least one account below. Your product goes live only after an admin approves it.
+                        <span class="font-medium text-slate-700">{{ $availableCount }} account{{ $availableCount === 1 ? '' : 's' }} added.</span>
+                    </p>
+                </div>
+                <form method="POST" action="{{ route('vendor.products.submit', $product) }}" class="shrink-0">
+                    @csrf
+                    <button type="submit" @disabled($availableCount < 1)
+                        class="btn-primary w-full justify-center whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+                        Submit for review
+                    </button>
+                </form>
+            </div>
+        </div>
+    @elseif ($product->status === \App\Enums\ProductStatus::Pending)
+        <div class="card mb-6 border-l-4 border-l-amber-400">
+            <p class="font-semibold text-slate-900">Awaiting admin review</p>
+            <p class="mt-1 text-sm text-slate-500">Submitted and in the queue. It goes live once an admin approves it.</p>
+        </div>
+    @elseif ($product->status === \App\Enums\ProductStatus::Active)
+        <div class="card mb-6 border-l-4 border-l-emerald-500">
+            <p class="font-semibold text-slate-900">Live on the marketplace</p>
+            <p class="mt-1 text-sm text-slate-500">Customers can see and buy this product while it has available accounts.</p>
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {{-- Edit product --}}
         <div class="card">
@@ -10,14 +49,6 @@
                 <h2 class="text-base font-semibold text-slate-900">Product details</h2>
                 <span class="pill {{ $product->status->pill() }}">{{ $product->status->label() }}</span>
             </div>
-
-            @if ($product->status === \App\Enums\ProductStatus::Pending)
-                <p class="mt-2 rounded-[var(--radius-control)] bg-amber-50 px-3 py-2 text-xs text-amber-700 ring-1 ring-inset ring-amber-200">Awaiting admin review. It goes live once approved.</p>
-            @elseif ($product->status === \App\Enums\ProductStatus::Rejected)
-                <p class="mt-2 rounded-[var(--radius-control)] bg-rose-50 px-3 py-2 text-xs text-rose-700 ring-1 ring-inset ring-rose-200">
-                    Not approved.@if ($product->rejection_reason) Reason: {{ $product->rejection_reason }}@endif Edit and save to resubmit for review.
-                </p>
-            @endif
 
             <form method="POST" action="{{ route('vendor.products.update', $product) }}" enctype="multipart/form-data" class="mt-4 space-y-4">
                 @csrf
@@ -83,7 +114,7 @@
         {{-- Add account to inventory --}}
         <div class="card">
             <h2 class="text-base font-semibold text-slate-900">Add an account</h2>
-            <p class="mt-1 text-sm text-slate-500">Credentials are encrypted and only revealed to the buyer after purchase.</p>
+            <p class="mt-1 text-sm text-slate-500">Enter the login details for one account. Credentials are encrypted and only revealed to the buyer after purchase. Add as many as you have, then submit for review.</p>
             <form method="POST" action="{{ route('vendor.products.inventory.store', $product) }}" class="mt-4 space-y-3">
                 @csrf
                 <div class="grid grid-cols-2 gap-3">
@@ -99,7 +130,7 @@
                     <input type="checkbox" name="rights_attested" value="1" class="mt-0.5 rounded border-slate-300 text-pine focus:ring-pine" required>
                     I own or am authorised to resell this account.
                 </label>
-                <button type="submit" class="btn-primary">Add account</button>
+                <button type="submit" class="btn-primary">Save account</button>
             </form>
         </div>
     </div>

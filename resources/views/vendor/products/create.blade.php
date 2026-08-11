@@ -57,7 +57,10 @@
             </label>
             @error('rights_attested') <p class="field-error">{{ $message }}</p> @enderror
 
-            <button type="submit" class="btn-primary w-full justify-center">Create product</button>
+            <p class="rounded-[var(--radius-control)] bg-slate-50 px-4 py-3 text-xs text-slate-500">
+                Step 1 of 2. Next, you'll add the account credentials, then submit the product for admin review.
+            </p>
+            <button type="submit" class="btn-primary w-full justify-center">Next: add accounts</button>
         </form>
     </div>
 </x-layouts.dashboard>

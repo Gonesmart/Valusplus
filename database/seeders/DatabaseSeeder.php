@@ -34,7 +34,7 @@ class DatabaseSeeder extends Seeder
 
         User::factory()->create([
             'name' => 'Admin',
-            'email' => 'ahamefulagoodness36@gmail.com',
+            'email' => 'valusplus@gmail.com',
             'email_verified_at' => now(),
             'role' => \App\Enums\UserRole::Admin,
             'balance' => 0,

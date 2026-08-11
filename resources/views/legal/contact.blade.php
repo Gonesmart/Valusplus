@@ -2,7 +2,7 @@
     $app = config('app.name');
     $tg = config('support.telegram');
     $community = config('support.community');
-    $email = 'admin@valusplus.online';
+    $email = 'Valusplus@gmail.com';
 @endphp
 
 <x-layouts.marketing

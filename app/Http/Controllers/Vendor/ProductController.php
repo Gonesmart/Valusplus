@@ -12,6 +12,7 @@ use App\Support\AdminNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -47,6 +48,7 @@ class ProductController extends Controller
             'category_id' => ['required', 'exists:marketplace_categories,id'],
             'description' => ['required', 'string', 'max:4000'],
             'price_ngn' => ['required', 'numeric', 'min:1', 'max:100000000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'preview_link' => ['nullable', 'url', 'max:2000', $this->safeUrlRule()],
             'terms' => ['nullable', 'string', 'max:2000'],
             'rights_attested' => ['accepted'],
@@ -59,16 +61,18 @@ class ProductController extends Controller
             'slug' => $this->uniqueSlug($data['name']),
             'description' => $data['description'],
             'price_ngn' => $data['price_ngn'],
+            'image_path' => $request->hasFile('image') ? $request->file('image')->store('products', 'public') : null,
             'preview_link' => $data['preview_link'] ?? null,
             'terms' => $data['terms'] ?? null,
-            'status' => ProductStatus::Active,
+            // Products are NOT live on creation: they wait for admin approval.
+            'status' => ProductStatus::Pending,
         ]);
 
         // Nudge admins by email; the in-app bell picks it up regardless.
         AdminNotifier::mail(new ProductListedAdminMail($product));
 
         return redirect()->route('vendor.products.show', $product)
-            ->with('status', 'Product created. Add accounts below to start selling.');
+            ->with('status', 'Product submitted. Add accounts below, then it goes live once an admin approves it.');
     }
 
     public function show(MarketplaceProduct $product): View
@@ -90,21 +94,73 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'price_ngn' => ['required', 'numeric', 'min:1', 'max:100000000'],
             'description' => ['required', 'string', 'max:4000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'preview_link' => ['nullable', 'url', 'max:2000', $this->safeUrlRule()],
             'terms' => ['nullable', 'string', 'max:2000'],
-            'status' => ['required', 'in:active,paused,draft'],
+            // Only meaningful for an already-approved product (toggle live/paused).
+            'status' => ['nullable', 'in:active,paused'],
         ]);
 
-        $product->update([
+        // A vendor can NEVER self-approve. An already-approved product (active or
+        // paused) may toggle between those two; editing anything else (draft,
+        // pending, rejected) resubmits it for admin review.
+        $approved = in_array($product->status, [ProductStatus::Active, ProductStatus::Paused], true);
+        $newStatus = $approved
+            ? (($data['status'] ?? 'active') === 'paused' ? ProductStatus::Paused : ProductStatus::Active)
+            : ProductStatus::Pending;
+
+        $update = [
             'name' => $data['name'],
             'price_ngn' => $data['price_ngn'],
             'description' => $data['description'],
             'preview_link' => $data['preview_link'] ?? null,
             'terms' => $data['terms'] ?? null,
-            'status' => $data['status'],
-        ]);
+            'status' => $newStatus,
+        ];
 
-        return back()->with('status', 'Product updated.');
+        if (! $approved) {
+            $update['rejection_reason'] = null;
+        }
+
+        if ($request->hasFile('image')) {
+            if ($product->image_path) {
+                Storage::disk('public')->delete($product->image_path);
+            }
+            $update['image_path'] = $request->file('image')->store('products', 'public');
+        }
+
+        $product->update($update);
+
+        return back()->with('status', $approved ? 'Product updated.' : 'Product updated and resubmitted for review.');
+    }
+
+    public function destroy(MarketplaceProduct $product): RedirectResponse
+    {
+        $this->authorizeProduct($product);
+
+        $name = $product->name;
+        $image = $product->image_path;
+
+        // Only unsold stock goes with the product; sold inventory (tied to a
+        // completed order) is kept. Block delete if the product has live orders
+        // still within buyer protection to avoid orphaning an active purchase.
+        $product->inventory()->where('status', InventoryStatus::Available)->delete();
+
+        if ($product->inventory()->exists()) {
+            // Still has sold/held stock, hide instead of hard-deleting.
+            $product->update(['status' => ProductStatus::Paused]);
+
+            return redirect()->route('vendor.products.index')
+                ->with('status', "\"{$name}\" has sold accounts, so it was hidden rather than deleted.");
+        }
+
+        $product->delete();
+
+        if ($image) {
+            Storage::disk('public')->delete($image);
+        }
+
+        return redirect()->route('vendor.products.index')->with('status', "\"{$name}\" deleted.");
     }
 
     /**

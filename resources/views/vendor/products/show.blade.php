@@ -6,8 +6,20 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {{-- Edit product --}}
         <div class="card">
-            <h2 class="text-base font-semibold text-slate-900">Product details</h2>
-            <form method="POST" action="{{ route('vendor.products.update', $product) }}" class="mt-4 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-semibold text-slate-900">Product details</h2>
+                <span class="pill {{ $product->status->pill() }}">{{ $product->status->label() }}</span>
+            </div>
+
+            @if ($product->status === \App\Enums\ProductStatus::Pending)
+                <p class="mt-2 rounded-[var(--radius-control)] bg-amber-50 px-3 py-2 text-xs text-amber-700 ring-1 ring-inset ring-amber-200">Awaiting admin review. It goes live once approved.</p>
+            @elseif ($product->status === \App\Enums\ProductStatus::Rejected)
+                <p class="mt-2 rounded-[var(--radius-control)] bg-rose-50 px-3 py-2 text-xs text-rose-700 ring-1 ring-inset ring-rose-200">
+                    Not approved.@if ($product->rejection_reason) Reason: {{ $product->rejection_reason }}@endif Edit and save to resubmit for review.
+                </p>
+            @endif
+
+            <form method="POST" action="{{ route('vendor.products.update', $product) }}" enctype="multipart/form-data" class="mt-4 space-y-4">
                 @csrf
                 @method('PUT')
                 <div>
@@ -22,12 +34,16 @@
                         @error('price_ngn') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="field-label">Status</label>
-                        <select name="status" class="field-input">
-                            @foreach (['active' => 'Active', 'paused' => 'Paused', 'draft' => 'Draft'] as $v => $l)
-                                <option value="{{ $v }}" @selected($product->status->value === $v)>{{ $l }}</option>
-                            @endforeach
-                        </select>
+                        <label class="field-label">Visibility</label>
+                        @if (in_array($product->status, [\App\Enums\ProductStatus::Active, \App\Enums\ProductStatus::Paused], true))
+                            <select name="status" class="field-input">
+                                <option value="active" @selected($product->status === \App\Enums\ProductStatus::Active)>Active (live)</option>
+                                <option value="paused" @selected($product->status === \App\Enums\ProductStatus::Paused)>Paused (hidden)</option>
+                            </select>
+                        @else
+                            <input type="text" value="{{ $product->status->label() }}" class="field-input" disabled>
+                            <p class="mt-1 text-xs text-slate-400">Set by admin review.</p>
+                        @endif
                     </div>
                 </div>
                 <div>
@@ -44,7 +60,23 @@
                     <label class="field-label">Terms</label>
                     <textarea name="terms" rows="2" class="field-input">{{ old('terms', $product->terms) }}</textarea>
                 </div>
-                <button type="submit" class="btn-secondary">Save changes</button>
+                <div>
+                    <label for="image" class="field-label">Product image</label>
+                    @if ($product->image_path)
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) }}" alt="{{ $product->name }}" class="mb-2 h-24 w-24 rounded-[var(--radius-control)] object-cover ring-1 ring-slate-200">
+                    @endif
+                    <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp" class="field-input">
+                    <p class="mt-1 text-xs text-slate-400">Upload to {{ $product->image_path ? 'replace the current image' : 'add a cover image' }}. JPG, PNG or WebP, up to 2MB.</p>
+                    @error('image') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                    <button type="submit" class="btn-secondary">Save changes</button>
+                </div>
+            </form>
+
+            <form method="POST" action="{{ route('vendor.products.destroy', $product) }}" class="mt-3 border-t border-slate-100 pt-3" onsubmit="return confirm('Delete this product? This cannot be undone.');">
+                @csrf @method('DELETE')
+                <button type="submit" class="text-sm font-semibold text-rose-600 transition hover:text-rose-700">Delete product</button>
             </form>
         </div>
 

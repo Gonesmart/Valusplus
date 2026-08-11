@@ -131,11 +131,20 @@
             </a>
 
             <div class="sidebar-heading">Marketplace</div>
-            <a href="{{ route('admin.vendors.applications') }}" class="sidebar-link {{ request()->routeIs('admin.vendors.*') ? 'is-active' : '' }}">
+            <a href="{{ route('admin.vendors.applications') }}" class="sidebar-link {{ request()->routeIs('admin.vendors.applications') || request()->routeIs('admin.vendors.approve') || request()->routeIs('admin.vendors.reject') ? 'is-active' : '' }}">
                 <x-icon.users /> <span>Vendor Applications</span>
                 @if (($adminSidebarCounts['vendorApplications'] ?? 0) > 0)
                     <span class="sidebar-count bg-gold text-pine">{{ $adminSidebarCounts['vendorApplications'] }}</span>
                 @endif
+            </a>
+            <a href="{{ route('admin.marketplace.products.index') }}" class="sidebar-link {{ request()->routeIs('admin.marketplace.products.*') ? 'is-active' : '' }}">
+                <x-icon.grid /> <span>Products</span>
+                @if (($adminSidebarCounts['pendingProducts'] ?? 0) > 0)
+                    <span class="sidebar-count bg-amber-500 text-white">{{ $adminSidebarCounts['pendingProducts'] }}</span>
+                @endif
+            </a>
+            <a href="{{ route('admin.vendors.index') }}" class="sidebar-link {{ request()->routeIs('admin.vendors.index') || request()->routeIs('admin.vendors.edit') ? 'is-active' : '' }}">
+                <x-icon.users /> <span>Vendors</span>
             </a>
             <a href="{{ route('admin.marketplace.categories.index') }}" class="sidebar-link {{ request()->routeIs('admin.marketplace.categories.*') ? 'is-active' : '' }}">
                 <x-icon.grid /> <span>Categories</span>

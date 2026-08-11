@@ -30,5 +30,26 @@
                 </div>
             </form>
         </div>
+
+        @unless (auth()->user()->isAdmin())
+            <div class="card mt-6 ring-1 ring-rose-100">
+                <h2 class="text-lg font-semibold text-rose-700">Delete account</h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    This permanently removes your access and scrubs your personal details. It cannot be undone.
+                    Spend or withdraw any wallet balance first.
+                </p>
+                <form method="POST" action="{{ route('account.destroy') }}" class="mt-4 space-y-4"
+                      onsubmit="return confirm('Delete your account? This cannot be undone.');">
+                    @csrf
+                    @method('DELETE')
+                    <div>
+                        <label class="field-label" for="delete_password">Confirm your password</label>
+                        <input type="password" name="password" id="delete_password" class="field-input" required autocomplete="current-password">
+                        @error('password') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <button type="submit" class="rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700">Delete my account</button>
+                </form>
+            </div>
+        @endunless
     </div>
 </x-dynamic-component>

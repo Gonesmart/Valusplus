@@ -53,6 +53,7 @@ Route::middleware(['auth'])->group(function () {
     // Change own password, available to both customers and admins.
     Route::get('/account/password', [\App\Http\Controllers\Settings\PasswordController::class, 'edit'])->name('account.password.edit');
     Route::put('/account/password', [\App\Http\Controllers\Settings\PasswordController::class, 'update'])->name('account.password.update');
+    Route::delete('/account', [\App\Http\Controllers\Settings\AccountController::class, 'destroy'])->name('account.destroy');
 
     // Clear the notification badge ("mark all as read").
     Route::post('/account/notifications/read', [\App\Http\Controllers\Settings\NotificationController::class, 'markRead'])->name('account.notifications.read');
@@ -141,6 +142,7 @@ Route::middleware(['auth', 'vendor'])->prefix('vendor')->name('vendor.')->group(
     Route::post('/products', [\App\Http\Controllers\Vendor\ProductController::class, 'store'])->name('products.store');
     Route::get('/products/{product}', [\App\Http\Controllers\Vendor\ProductController::class, 'show'])->name('products.show');
     Route::put('/products/{product}', [\App\Http\Controllers\Vendor\ProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{product}', [\App\Http\Controllers\Vendor\ProductController::class, 'destroy'])->name('products.destroy');
     Route::post('/products/{product}/inventory', [\App\Http\Controllers\Vendor\ProductController::class, 'storeInventory'])->name('products.inventory.store');
 
     Route::get('/sales', [\App\Http\Controllers\Vendor\SalesController::class, 'index'])->name('sales');
@@ -236,6 +238,20 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/marketplace/payouts', [\App\Http\Controllers\Admin\PayoutController::class, 'index'])->name('marketplace.payouts.index');
     Route::post('/marketplace/payouts/{payout}/paid', [\App\Http\Controllers\Admin\PayoutController::class, 'markPaid'])->name('marketplace.payouts.paid');
     Route::post('/marketplace/payouts/{payout}/reject', [\App\Http\Controllers\Admin\PayoutController::class, 'reject'])->name('marketplace.payouts.reject');
+
+    // Product moderation + management: approve/reject before live, edit, delete.
+    Route::get('/marketplace/products', [\App\Http\Controllers\Admin\ProductController::class, 'index'])->name('marketplace.products.index');
+    Route::get('/marketplace/products/{product}/edit', [\App\Http\Controllers\Admin\ProductController::class, 'edit'])->name('marketplace.products.edit');
+    Route::put('/marketplace/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'update'])->name('marketplace.products.update');
+    Route::delete('/marketplace/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'destroy'])->name('marketplace.products.destroy');
+    Route::post('/marketplace/products/{product}/approve', [\App\Http\Controllers\Admin\ProductController::class, 'approve'])->name('marketplace.products.approve');
+    Route::post('/marketplace/products/{product}/reject', [\App\Http\Controllers\Admin\ProductController::class, 'reject'])->name('marketplace.products.reject');
+
+    // Vendor account management: edit + delete (revoke seller access).
+    Route::get('/vendors', [\App\Http\Controllers\Admin\VendorController::class, 'index'])->name('vendors.index');
+    Route::get('/vendors/{vendor}/edit', [\App\Http\Controllers\Admin\VendorController::class, 'edit'])->name('vendors.edit');
+    Route::put('/vendors/{vendor}', [\App\Http\Controllers\Admin\VendorController::class, 'update'])->name('vendors.update');
+    Route::delete('/vendors/{vendor}', [\App\Http\Controllers\Admin\VendorController::class, 'destroy'])->name('vendors.destroy');
 });
 
 require __DIR__.'/auth.php';

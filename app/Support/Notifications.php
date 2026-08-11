@@ -156,10 +156,10 @@ class Notifications
                 $items->push([
                     'key' => 'admin-new-products-'.$first->id,
                     'icon' => 'grid',
-                    'title' => $newProducts->count().' new product'.($newProducts->count() === 1 ? '' : 's').' listed',
+                    'title' => $newProducts->count().' new product'.($newProducts->count() === 1 ? '' : 's').' to review',
                     'sub' => trim(($first->vendor->display_name ?? 'A vendor').' · '.$first->name),
                     'time' => $first->created_at,
-                    'url' => route('marketplace.show', $first),
+                    'url' => route('admin.marketplace.products.index'),
                 ]);
             }
         }

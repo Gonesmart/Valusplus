@@ -137,10 +137,11 @@ class AppServiceProvider extends ServiceProvider
             $view->with('bellItems', $feed['items'])->with('bellCount', $feed['count']);
         });
 
-        // Admin sidebar badges (e.g. vendor applications awaiting review).
+        // Admin sidebar badges (queues awaiting the admin's attention).
         View::composer('components.layouts.admin', function ($view): void {
             $view->with('adminSidebarCounts', [
                 'vendorApplications' => \App\Models\VendorApplication::where('status', 'pending')->count(),
+                'pendingProducts' => \App\Models\MarketplaceProduct::where('status', \App\Enums\ProductStatus::Pending)->count(),
             ]);
         });
     }

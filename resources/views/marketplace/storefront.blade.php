@@ -36,6 +36,9 @@
             @foreach ($products as $product)
                 <a href="{{ route('marketplace.show', $product) }}"
                    class="card group flex flex-col gap-3 transition hover:-translate-y-0.5 hover:shadow-lg">
+                    @if ($product->image_path)
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) }}" alt="{{ $product->name }}" class="-mx-1 -mt-1 mb-1 h-32 w-full rounded-[var(--radius-control)] object-cover ring-1 ring-slate-200/60">
+                    @endif
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
                             <p class="truncate font-semibold text-slate-900">{{ $product->name }}</p>

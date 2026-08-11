@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'vendor_id', 'category_id', 'name', 'slug', 'description', 'price_ngn',
     'image_path', 'preview_link', 'status', 'delivery_type', 'terms',
+    'rejection_reason', 'reviewed_at',
 ])]
 class MarketplaceProduct extends Model
 {
@@ -20,6 +21,7 @@ class MarketplaceProduct extends Model
         return [
             'price_ngn' => 'decimal:2',
             'status' => ProductStatus::class,
+            'reviewed_at' => 'datetime',
         ];
     }
 

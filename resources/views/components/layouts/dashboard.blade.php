@@ -86,11 +86,11 @@
                 @if ($esimComingSoon)
                     <span class="sidebar-link cursor-not-allowed opacity-60" aria-disabled="true" title="eSIM is coming soon">
                         <x-icon.globe /> <span>Buy eSIM</span>
-                        <span class="sidebar-count bg-gold text-pine">Coming</span>
+                        <span class="sidebar-count bg-gold/90 text-pine text-[9px] font-medium uppercase leading-none tracking-wide">Coming soon</span>
                     </span>
                     <span class="sidebar-link cursor-not-allowed opacity-60" aria-disabled="true" title="eSIM is coming soon">
                         <x-icon.device-phone /> <span>My eSIMs</span>
-                        <span class="sidebar-count bg-gold text-pine">Coming</span>
+                        <span class="sidebar-count bg-gold/90 text-pine text-[9px] font-medium uppercase leading-none tracking-wide">Coming soon</span>
                     </span>
                 @else
                     <a href="{{ route('esim.index') }}" class="sidebar-link {{ request()->routeIs('esim.index') || request()->routeIs('esim.show') ? 'is-active' : '' }}">

@@ -63,26 +63,30 @@
     <!-- Sidebar -->
     <aside class="fixed bottom-0 left-0 top-16 z-40 flex w-64 -translate-x-full flex-col bg-pine transition-transform lg:translate-x-0" data-sidebar>
         <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5">
-            <div class="sidebar-heading">Insights</div>
+            <div class="sidebar-heading">SMS · Insights</div>
             <a href="{{ route('admin.dashboard') }}" class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'is-active' : '' }}">
-                <x-icon.grid /> <span>Overview</span>
+                <x-icon.grid /> <span>SMS Overview</span>
             </a>
             <a href="{{ route('admin.reports.index') }}" class="sidebar-link {{ request()->routeIs('admin.reports.*') ? 'is-active' : '' }}">
-                <x-icon.chart /> <span>Profit &amp; Loss</span>
+                <x-icon.chart /> <span>SMS Profit &amp; Loss</span>
             </a>
             <a href="{{ route('admin.analytics.index') }}" class="sidebar-link {{ request()->routeIs('admin.analytics.index') ? 'is-active' : '' }}">
-                <x-icon.chart /> <span>Analytics</span>
+                <x-icon.chart /> <span>SMS Analytics</span>
             </a>
 
-            <div class="sidebar-heading">Manage</div>
+            <div class="sidebar-heading">SMS · Manage</div>
             <a href="{{ route('admin.rentals.index') }}" class="sidebar-link {{ request()->routeIs('admin.rentals.*') ? 'is-active' : '' }}">
-                <x-icon.device-phone /> <span>Rentals</span>
-            </a>
-            <a href="{{ route('admin.users.index') }}" class="sidebar-link {{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">
-                <x-icon.users /> <span>Users</span>
+                <x-icon.device-phone /> <span>SMS Rentals</span>
             </a>
             <a href="{{ route('admin.services.index') }}" class="sidebar-link {{ request()->routeIs('admin.services.*') ? 'is-active' : '' }}">
-                <x-icon.device-phone /> <span>Services &amp; Pricing</span>
+                <x-icon.device-phone /> <span>SMS Services</span>
+            </a>
+
+            {{-- Platform-wide: one shared wallet/ledger + user base across SMS, eSIM
+                 and Marketplace, so these are NOT SMS-prefixed. --}}
+            <div class="sidebar-heading">Platform</div>
+            <a href="{{ route('admin.users.index') }}" class="sidebar-link {{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">
+                <x-icon.users /> <span>Users</span>
             </a>
             <a href="{{ route('admin.deposits.index') }}" class="sidebar-link {{ request()->routeIs('admin.deposits.*') ? 'is-active' : '' }}">
                 <x-icon.money-bill /> <span>Deposits</span>

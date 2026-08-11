@@ -7,8 +7,8 @@
         'adjustment' => ['bg' => '#d97706', 'pill' => 'pill-amber'],
     ];
 @endphp
-<x-layouts.admin title="Overview">
-    <x-admin.page-header title="Overview" subtitle="SMS business at a glance · eSIM and Marketplace have their own Analytics pages">
+<x-layouts.admin title="SMS Overview">
+    <x-admin.page-header title="SMS Overview" subtitle="Your SMS numbers business at a glance · money in NGN">
         <x-slot:icon><x-icon.grid class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 

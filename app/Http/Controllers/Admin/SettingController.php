@@ -59,6 +59,9 @@ class SettingController extends Controller
             // encrypted credentials. Toggle states are read from config (which
             // AppServiceProvider hydrates from these same Settings).
             'esimEnabled' => (bool) config('esim.feature_enabled'),
+            // eSIM "coming soon" holding state (read straight from Settings; the
+            // storefront controller reads the same key live).
+            'esimComingSoon' => (bool) (int) Setting::get('esim_coming_soon', 0),
             'esimAccessEnabled' => (bool) config('esim.esim_access.enabled'),
             'esimGoEnabled' => (bool) config('esim.esim_go.enabled'),
             'esimAccessCodeHint' => Setting::maskedSecret('esim_access_code'),

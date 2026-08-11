@@ -181,6 +181,18 @@
                     </span>
                 </label>
 
+                <label class="mt-3 flex items-center justify-between gap-4 rounded-[var(--radius-control)] px-4 py-3 {{ $esimComingSoon ? 'bg-amber-50' : 'bg-slate-50' }}">
+                    <span class="min-w-0">
+                        <span class="block text-sm font-medium text-slate-800">Show eSIM as "Coming soon"</span>
+                        <span class="block text-xs text-slate-400">Keeps the eSIM menu visible but shows a coming-soon holding page instead of the storefront. Admins still see the live store. (The master switch above must be on.)</span>
+                    </span>
+                    <span class="switch">
+                        <input type="hidden" name="esim_coming_soon" value="0">
+                        <input type="checkbox" name="esim_coming_soon" value="1" @checked($esimComingSoon)>
+                        <span class="track"></span>
+                    </span>
+                </label>
+
                 <div class="mt-5 space-y-6">
                     <div>
                         <label class="flex items-center gap-3">

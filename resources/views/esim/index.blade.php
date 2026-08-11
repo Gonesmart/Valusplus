@@ -19,6 +19,15 @@
                 @endforeach
             </select>
         </div>
+        <div class="min-w-0 sm:w-40">
+            <label for="duration" class="field-label">Duration</label>
+            <select id="duration" name="duration" class="field-input" onchange="this.form.submit()">
+                <option value="">Any duration</option>
+                @foreach ($durations as $d)
+                    <option value="{{ $d }}" @selected((string) $duration === (string) $d)>{{ $d }} {{ $d === 1 ? 'day' : 'days' }}</option>
+                @endforeach
+            </select>
+        </div>
         <div class="min-w-0 flex-1">
             <label for="q" class="field-label">Search</label>
             <input id="q" name="q" type="text" value="{{ $search }}" placeholder="Country or plan name..." class="field-input">
@@ -38,7 +47,7 @@
                    class="card group flex flex-col gap-2.5 p-3.5 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine sm:gap-3 sm:p-5">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="truncate text-sm font-medium text-slate-900">{{ $plan->country_name ?? $plan->region ?? $plan->name }}</p>
+                            <p class="truncate text-sm font-medium text-slate-900">{{ $plan->country_name ? \App\Support\CountryNormalizer::canonical($plan->country_name, $plan->country_code) : ($plan->region ?? $plan->name) }}</p>
                             <p class="truncate text-xs text-slate-400">{{ $plan->name }}</p>
                         </div>
                         <span class="shrink-0 rounded-full bg-pine/10 px-2 py-0.5 text-[11px] font-medium text-pine">{{ $plan->durationLabel() }}</span>

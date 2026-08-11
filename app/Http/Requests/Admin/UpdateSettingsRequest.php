@@ -46,6 +46,7 @@ class UpdateSettingsRequest extends FormRequest
             // eSIM storefront + provider toggles. Hidden 0-field + checkbox, so
             // these always arrive as '0'/'1'.
             'esim_enabled' => ['nullable', 'boolean'],
+            'esim_coming_soon' => ['nullable', 'boolean'],
             'esim_access_enabled' => ['nullable', 'boolean'],
             'esim_go_enabled' => ['nullable', 'boolean'],
             // eSIM provider credentials, encrypted, blank keeps existing.

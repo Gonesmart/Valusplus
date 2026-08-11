@@ -130,6 +130,9 @@ class StorefrontController extends Controller
             ->orderBy('name')
             ->pluck('name')
             ->reject(fn (string $name) => is_numeric(trim($name)))
+            // Fold provider naming variants (US/USA/United States, UK/GB/United
+            // Kingdom) into a single option so the same country never splits.
+            ->map(fn (string $name) => \App\Support\CountryNormalizer::canonical($name))
             ->unique(fn (string $name) => mb_strtolower(trim($name)))
             ->sort(SORT_NATURAL | SORT_FLAG_CASE)
             ->values();

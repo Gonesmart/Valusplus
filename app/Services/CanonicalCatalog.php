@@ -43,7 +43,7 @@ class CanonicalCatalog
             ->where('services.canonical_service_id', $canonical->id)
             ->where('services.is_active', true)
             ->where('countries.is_active', true)
-            ->whereRaw('LOWER(TRIM(countries.name)) = ?', [$this->key($country)])
+            ->whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(TRIM(countries.name))'), \App\Support\CountryNormalizer::aliases($country))
             // Cost is the sort key (cheapest supplier first); id is a
             // deterministic tiebreak so two equal-cost providers order stably.
             ->orderBy('service_pricing.cost')
@@ -79,7 +79,7 @@ class CanonicalCatalog
             ->whereNotNull('services.canonical_service_id')
             ->where('services.is_active', true)
             ->where('countries.is_active', true)
-            ->whereRaw('LOWER(TRIM(countries.name)) = ?', [$this->key($country)])
+            ->whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(TRIM(countries.name))'), \App\Support\CountryNormalizer::aliases($country))
             ->orderBy('service_pricing.cost')
             ->orderBy('service_pricing.id')
             ->get();
@@ -97,12 +97,6 @@ class CanonicalCatalog
             'canonical' => $canonical,
             'offer' => $this->makeOffer($cheapestByCanonical->get($canonical->id), $canonical->id),
         ])->values();
-    }
-
-    /** Normalised cross-provider country key: trimmed, lower-cased name. */
-    private function key(string $country): string
-    {
-        return mb_strtolower(trim($country));
     }
 
     private function makeOffer(ServicePricing $row, int $canonicalServiceId): CanonicalOffer

@@ -7,7 +7,7 @@
 
     {{-- Status + submit-for-review banner --}}
     @if ($isDraftLike)
-        <div class="card mb-6 border-l-4 border-l-gold">
+        <div class="card mb-6">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="min-w-0">
                     <p class="font-semibold text-slate-900">
@@ -31,7 +31,7 @@
             </div>
         </div>
     @elseif ($product->status === \App\Enums\ProductStatus::Pending)
-        <div class="card mb-6 border-l-4 border-l-amber-400">
+        <div class="card mb-6">
             <p class="font-semibold text-slate-900">Awaiting admin review</p>
             <p class="mt-1 text-sm text-slate-500">Submitted and in the queue. It goes live once an admin approves it.</p>
         </div>

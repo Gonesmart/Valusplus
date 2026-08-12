@@ -7,23 +7,32 @@ use PHPUnit\Framework\TestCase;
 
 class CountryFlagTest extends TestCase
 {
-    public function test_derives_iso2_from_codes(): void
+    public function test_resolves_a_flag_from_a_country_name(): void
     {
-        $this->assertSame('VG', CountryFlag::iso2('VG'));
+        $this->assertSame('https://flagcdn.com/w40/af.png', CountryFlag::url(null, 'Afghanistan'));
+        $this->assertSame('https://flagcdn.com/w40/ng.png', CountryFlag::url(null, 'Nigeria'));
+        $this->assertSame('https://flagcdn.com/w40/gb.png', CountryFlag::url(null, 'United Kingdom'));
+    }
+
+    public function test_resolves_common_name_aliases(): void
+    {
+        $this->assertSame('RU', CountryFlag::iso2(null, 'Russian Federation'));
+        $this->assertSame('KR', CountryFlag::iso2(null, 'South Korea'));
+        $this->assertSame('US', CountryFlag::iso2(null, 'USA'));
+        $this->assertSame('CI', CountryFlag::iso2(null, "Cote d'Ivoire"));
+    }
+
+    public function test_prefers_a_clean_two_letter_code(): void
+    {
+        $this->assertSame('AD', CountryFlag::iso2('AD', 'AD'));
         $this->assertSame('ES', CountryFlag::iso2('ES-XCI'));
         $this->assertSame('GB', CountryFlag::iso2('UK'));
     }
 
-    public function test_falls_back_to_country_name_when_code_is_unusable(): void
+    public function test_returns_null_for_a_region_or_unknown(): void
     {
-        $this->assertSame('US', CountryFlag::iso2(null, 'United States'));
-        $this->assertSame('GB', CountryFlag::iso2('', 'United Kingdom'));
-        $this->assertNull(CountryFlag::iso2('USA', 'Nowhere Land'));
-    }
-
-    public function test_builds_a_flag_url(): void
-    {
-        $this->assertSame('https://flagcdn.com/w40/bg.png', CountryFlag::url('BG'));
-        $this->assertNull(CountryFlag::url(null, 'Nowhere Land'));
+        $this->assertNull(CountryFlag::url(null, 'Europe'));
+        $this->assertNull(CountryFlag::url(null, 'All destinations'));
+        $this->assertNull(CountryFlag::iso2(null, ''));
     }
 }

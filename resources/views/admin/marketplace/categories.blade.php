@@ -3,6 +3,13 @@
         <x-slot:icon><x-icon.grid class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
+    @if (session('status'))
+        <div class="fade-in mb-6 rounded-[var(--radius-card)] px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200" style="background:#ecfdf5;">{{ session('status') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="fade-in mb-6 rounded-[var(--radius-card)] px-4 py-3 text-sm font-medium text-rose-800 ring-1 ring-inset ring-rose-200" style="background:#fef2f2;">{{ session('error') }}</div>
+    @endif
+
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="lg:col-span-1">
             <div class="accent-card">
@@ -41,7 +48,7 @@
                                 <th>Name</th>
                                 <th>Order</th>
                                 <th>Active</th>
-                                <th class="text-right">Save</th>
+                                <th class="text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -64,7 +71,15 @@
                                         <input type="checkbox" name="is_active" value="1" form="{{ $cid }}" @checked($category->is_active) class="rounded border-slate-300 text-pine focus:ring-pine">
                                     </td>
                                     <td class="text-right">
-                                        <button type="submit" form="{{ $cid }}" class="btn-secondary py-1 text-xs">Save</button>
+                                        <div class="flex items-center justify-end gap-1.5">
+                                            <button type="submit" form="{{ $cid }}" class="btn-secondary py-1 text-xs">Save</button>
+                                            <form method="POST" action="{{ route('admin.marketplace.categories.destroy', $category) }}"
+                                                  onsubmit="return confirm('Delete &quot;{{ $category->name }}&quot;? This cannot be undone.');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">Delete</button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty

@@ -234,6 +234,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/marketplace/categories', [\App\Http\Controllers\Admin\MarketplaceCategoryController::class, 'index'])->name('marketplace.categories.index');
     Route::post('/marketplace/categories', [\App\Http\Controllers\Admin\MarketplaceCategoryController::class, 'store'])->name('marketplace.categories.store');
     Route::put('/marketplace/categories/{category}', [\App\Http\Controllers\Admin\MarketplaceCategoryController::class, 'update'])->name('marketplace.categories.update');
+    Route::delete('/marketplace/categories/{category}', [\App\Http\Controllers\Admin\MarketplaceCategoryController::class, 'destroy'])->name('marketplace.categories.destroy');
 
     // Marketplace financials (Phase 2): dispute resolution + vendor payouts.
     Route::get('/marketplace/disputes', [\App\Http\Controllers\Admin\DisputeController::class, 'index'])->name('marketplace.disputes.index');

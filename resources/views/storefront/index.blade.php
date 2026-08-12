@@ -17,8 +17,8 @@
                 <h2 class="relative mt-3 text-lg font-extrabold uppercase leading-tight tracking-tight text-white sm:mt-4 sm:text-xl">{{ $advert['heading'] }}</h2>
                 <p class="relative mt-2 max-w-xl text-sm leading-relaxed text-white/70 sm:text-[15px]">{{ $advert['body'] }}</p>
                 <a href="{{ $advert['button_url'] }}" target="_blank" rel="noopener"
-                   class="relative mt-4 inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2.5 text-sm font-semibold text-pine transition hover:-translate-y-0.5 hover:bg-gold-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:translate-y-0">
-                    <x-icon.chat class="h-4 w-4" />
+                   class="relative mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-pine shadow-sm transition hover:-translate-y-0.5 hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:translate-y-0">
+                    <x-icon.whatsapp class="h-4 w-4 text-[#25D366]" />
                     {{ $advert['button_text'] }}
                 </a>
             </div>

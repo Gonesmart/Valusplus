@@ -17,7 +17,9 @@ class ServiceController extends Controller
                     ->orWhere('provider_service_code', 'like', "%{$term}%"));
             })
             ->when($request->filled('status'), function ($q) use ($request) {
-                $q->where('is_active', $request->string('status') === 'active');
+                // input(), not string(): a Stringable === 'active' is always false
+                // (object vs string), which would force every result to inactive.
+                $q->where('is_active', $request->input('status') === 'active');
             })
             ->orderBy('name')
             ->paginate(15)

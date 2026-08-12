@@ -13,7 +13,7 @@
                 <select name="country" class="field-select w-full pl-10" onchange="this.form.submit()" data-searchable data-search-placeholder="Search country...">
 
                     @forelse ($countries as $c)
-                        <option value="{{ $c }}" @selected($selectedCountry === $c)>{{ $c }}</option>
+                        <option value="{{ $c }}" @selected($selectedCountry === $c) @if ($flag = \App\Support\CountryFlag::url(null, $c)) data-flag="{{ $flag }}" @endif>{{ $c }}</option>
                     @empty
                         <option value="">No countries available</option>
                     @endforelse

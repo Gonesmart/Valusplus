@@ -525,10 +525,27 @@ document.addEventListener('click', (event) => {
  * Without JS the plain <select> works unchanged.
  */
 document.querySelectorAll('select[data-searchable]').forEach((select) => {
-    const options = Array.from(select.options).map((o) => ({ value: o.value, label: o.textContent.trim() }));
+    const options = Array.from(select.options).map((o) => ({ value: o.value, label: o.textContent.trim(), flag: o.dataset.flag || '' }));
     if (options.length === 0) return;
 
-    const labelFor = (val) => (options.find((o) => o.value === val) || options[0]).label;
+    const optionFor = (val) => options.find((o) => o.value === val) || options[0];
+
+    // Fill a node with an optional left-hand flag image plus the label text. Built
+    // as DOM nodes (not innerHTML) so a label can never inject markup; a flag that
+    // fails to load quietly removes itself.
+    function fillContent(target, o) {
+        target.textContent = '';
+        if (o.flag) {
+            const img = document.createElement('img');
+            img.className = 'ss-combo-flag';
+            img.src = o.flag;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.addEventListener('error', () => img.remove());
+            target.appendChild(img);
+        }
+        target.appendChild(document.createTextNode(o.label));
+    }
 
     const combo = document.createElement('div');
     combo.className = 'ss-combo';
@@ -541,7 +558,7 @@ document.querySelectorAll('select[data-searchable]').forEach((select) => {
     trigger.innerHTML =
         '<span class="ss-combo-value"></span>' +
         '<svg class="ss-combo-caret" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    trigger.querySelector('.ss-combo-value').textContent = labelFor(select.value);
+    fillContent(trigger.querySelector('.ss-combo-value'), optionFor(select.value));
 
     const panel = document.createElement('div');
     panel.className = 'ss-combo-panel';
@@ -565,7 +582,7 @@ document.querySelectorAll('select[data-searchable]').forEach((select) => {
             const li = document.createElement('li');
             li.className = 'ss-combo-option' + (o.value === select.value ? ' is-selected' : '') + (i === activeIndex ? ' is-active' : '');
             li.setAttribute('role', 'option');
-            li.textContent = o.label;
+            fillContent(li, o);
             li.addEventListener('mousedown', (e) => { e.preventDefault(); choose(o); });
             list.appendChild(li);
         });
@@ -597,7 +614,7 @@ document.querySelectorAll('select[data-searchable]').forEach((select) => {
 
     function choose(o) {
         close();
-        trigger.querySelector('.ss-combo-value').textContent = o.label;
+        fillContent(trigger.querySelector('.ss-combo-value'), o);
         if (select.value !== o.value) {
             select.value = o.value;
             select.dispatchEvent(new Event('change', { bubbles: true }));

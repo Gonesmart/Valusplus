@@ -863,6 +863,17 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+/* Country flag shown on the left of a searchable option / the chosen value. */
+.ss-combo-flag {
+    display: inline-block;
+    width: 1.25rem;
+    height: 0.9rem;
+    margin-right: 0.5rem;
+    border-radius: 2px;
+    object-fit: cover;
+    vertical-align: -2px;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
 .ss-combo-caret {
     height: 1rem;
     width: 1rem;

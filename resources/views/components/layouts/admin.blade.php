@@ -115,6 +115,9 @@
             <a href="{{ route('admin.advert.edit') }}" class="sidebar-link {{ request()->routeIs('admin.advert.*') ? 'is-active' : '' }}">
                 <x-icon.megaphone /> <span>Advert</span>
             </a>
+            <a href="{{ route('admin.wholesale.index') }}" class="sidebar-link {{ request()->routeIs('admin.wholesale.*') ? 'is-active' : '' }}">
+                <x-icon.grid /> <span>Wholesale</span>
+            </a>
             <a href="{{ route('admin.newsletter.index') }}" class="sidebar-link {{ request()->routeIs('admin.newsletter.*') ? 'is-active' : '' }}">
                 <x-icon.users /> <span>Newsletter</span>
             </a>

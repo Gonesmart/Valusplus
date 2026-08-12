@@ -61,7 +61,7 @@
                         <div class="mt-auto flex items-center justify-between gap-2 pt-1">
                             <span class="flex items-center gap-1.5 text-[11px] font-medium text-emerald-600">
                                 <span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                                {{ $product->available_count }} in stock
+                                {{ $product->isWholesale() ? (int) ($product->external_stock_count ?? 0) : $product->available_count }} in stock
                             </span>
                             <span class="rounded-[var(--radius-control)] bg-black px-3 py-1.5 text-xs font-semibold text-white transition group-hover:bg-pine group-hover:-translate-y-0.5 group-hover:shadow-md group-active:translate-y-0 group-active:scale-[0.98]">View</span>
                         </div>

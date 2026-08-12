@@ -212,6 +212,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/advert', [\App\Http\Controllers\Admin\AdvertController::class, 'edit'])->name('advert.edit');
     Route::put('/advert', [\App\Http\Controllers\Admin\AdvertController::class, 'update'])->name('advert.update');
 
+    // Wholesale reselling: connect API, sync catalogue, allowlist + import.
+    Route::get('/wholesale', [\App\Http\Controllers\Admin\WholesaleController::class, 'index'])->name('wholesale.index');
+    Route::post('/wholesale/key', [\App\Http\Controllers\Admin\WholesaleController::class, 'saveKey'])->name('wholesale.key');
+    Route::post('/wholesale/sync', [\App\Http\Controllers\Admin\WholesaleController::class, 'sync'])->name('wholesale.sync');
+    Route::post('/wholesale/balance', [\App\Http\Controllers\Admin\WholesaleController::class, 'balance'])->name('wholesale.balance');
+    Route::put('/wholesale/categories/{category}', [\App\Http\Controllers\Admin\WholesaleController::class, 'toggleCategory'])->name('wholesale.categories.toggle');
+    Route::post('/wholesale/products/{product}/import', [\App\Http\Controllers\Admin\WholesaleController::class, 'import'])->name('wholesale.products.import');
+    Route::delete('/wholesale/products/{product}/exclude', [\App\Http\Controllers\Admin\WholesaleController::class, 'exclude'])->name('wholesale.products.exclude');
+    Route::post('/wholesale/products/{product}/unexclude', [\App\Http\Controllers\Admin\WholesaleController::class, 'unexclude'])->name('wholesale.products.unexclude');
+
     Route::get('/newsletter', [\App\Http\Controllers\Admin\NewsletterController::class, 'index'])->name('newsletter.index');
     Route::get('/newsletter/export', [\App\Http\Controllers\Admin\NewsletterController::class, 'export'])->name('newsletter.export');
 

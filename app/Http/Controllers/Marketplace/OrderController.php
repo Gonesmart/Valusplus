@@ -32,8 +32,8 @@ class OrderController extends Controller
             $order = $this->orders->purchase(Auth::user(), $product);
         } catch (InsufficientBalanceException) {
             return back()->with('error', 'Your wallet balance is too low. Please fund your wallet.');
-        } catch (OutOfStockException) {
-            return back()->with('error', 'Sorry, this product just sold out.');
+        } catch (OutOfStockException $e) {
+            return back()->with('error', $e->getMessage() ?: 'Sorry, this product just sold out.');
         } catch (InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
         }

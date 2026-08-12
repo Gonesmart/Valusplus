@@ -16,8 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[Fillable([
     'product_id', 'status', 'username', 'email', 'account_link',
-    'password', 'email_password', 'auth_key', 'order_id', 'reserved_at',
-    'sold_at', 'rights_attested',
+    'password', 'email_password', 'auth_key', 'credentials_blob', 'order_id',
+    'reserved_at', 'sold_at', 'rights_attested',
 ])]
 class MarketplaceInventory extends Model
 {
@@ -30,7 +30,7 @@ class MarketplaceInventory extends Model
      *
      * @var list<string>
      */
-    protected $hidden = ['password', 'email_password', 'auth_key'];
+    protected $hidden = ['password', 'email_password', 'auth_key', 'credentials_blob'];
 
     protected function casts(): array
     {
@@ -39,6 +39,7 @@ class MarketplaceInventory extends Model
             'password' => 'encrypted',
             'email_password' => 'encrypted',
             'auth_key' => 'encrypted',
+            'credentials_blob' => 'encrypted',
             'reserved_at' => 'datetime',
             'sold_at' => 'datetime',
             'rights_attested' => 'boolean',
@@ -67,6 +68,8 @@ class MarketplaceInventory extends Model
             'Email password' => $this->email_password,
             'Auth key' => $this->auth_key,
             'Account link' => $this->account_link,
+            // Wholesale-delivered credential string, shown verbatim as one block.
+            'Account details' => $this->credentials_blob,
         ], fn ($v) => $v !== null && $v !== '');
     }
 }

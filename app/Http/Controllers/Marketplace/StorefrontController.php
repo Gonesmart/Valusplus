@@ -27,7 +27,12 @@ class StorefrontController extends Controller
 
         $products = MarketplaceProduct::query()
             ->active()
-            ->whereHas('inventory', fn ($q) => $q->where('status', InventoryStatus::Available))
+            // In stock = a manual product with an available account, OR a
+            // wholesale product the upstream reports in stock.
+            ->where(function ($q) {
+                $q->whereHas('inventory', fn ($i) => $i->where('status', InventoryStatus::Available))
+                    ->orWhere(fn ($w) => $w->where('source', 'wholesale')->where('external_in_stock', true));
+            })
             ->with(['vendor', 'category'])
             ->withCount(['inventory as available_count' => fn ($q) => $q->where('status', InventoryStatus::Available)])
             ->when($category !== '', fn ($q) => $q->whereHas('category', fn ($c) => $c->where('slug', $category)))
@@ -57,7 +62,8 @@ class StorefrontController extends Controller
 
         return view('marketplace.product', [
             'product' => $product,
-            'availableCount' => $product->availableCount(),
+            // Wholesale products report upstream stock; manual ones count rows.
+            'availableCount' => $product->stockCount(),
         ]);
     }
 

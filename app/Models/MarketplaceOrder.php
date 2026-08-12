@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'buyer_id', 'vendor_id', 'product_id', 'inventory_id', 'amount_ngn',
     'amount_usd', 'commission_ngn', 'vendor_net_ngn', 'status',
     'protection_until', 'delivered_at', 'released_at', 'refund_processed',
+    'external_provider', 'external_order_id', 'provider_uncertain',
 ])]
 class MarketplaceOrder extends Model
 {
@@ -27,6 +28,7 @@ class MarketplaceOrder extends Model
             'delivered_at' => 'datetime',
             'released_at' => 'datetime',
             'refund_processed' => 'boolean',
+            'provider_uncertain' => 'boolean',
         ];
     }
 

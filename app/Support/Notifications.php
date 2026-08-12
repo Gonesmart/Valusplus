@@ -31,7 +31,15 @@ class Notifications
      */
     public static function for(User $user): array
     {
-        $items = $user->isAdmin() ? self::admin() : self::customer($user);
+        // Building the feed is the single heaviest chunk of the per-page chrome
+        // (a dozen+ queries across orders/deposits/etc). Cache the RAW items
+        // briefly per user; read-state is still applied live below, so marking
+        // read stays instant while rapid navigation avoids the queries.
+        $items = \Illuminate\Support\Facades\Cache::remember(
+            "chrome.notif.{$user->id}",
+            30,
+            fn () => $user->isAdmin() ? self::admin() : self::customer($user),
+        );
 
         $readAt = $user->notifications_read_at;
         $readKeys = $user->read_notifications ?? [];

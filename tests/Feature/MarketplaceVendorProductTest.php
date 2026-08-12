@@ -143,6 +143,29 @@ class MarketplaceVendorProductTest extends TestCase
         ])->assertSessionHasErrors('preview_link');
     }
 
+    public function test_deleting_a_product_with_orders_removes_it_but_keeps_buyer_history(): void
+    {
+        [$user, $vendor] = $this->vendorUser();
+        $product = MarketplaceProduct::create([
+            'vendor_id' => $vendor->id, 'category_id' => $this->category()->id, 'name' => 'Sold VPN',
+            'slug' => 'sold-vpn', 'description' => 'd', 'price_ngn' => 1000, 'status' => 'active',
+            'image_path' => 'products/seed.jpg',
+        ]);
+        $buyer = User::factory()->create();
+        $order = \App\Models\MarketplaceOrder::create([
+            'buyer_id' => $buyer->id, 'vendor_id' => $vendor->id, 'product_id' => $product->id,
+            'amount_ngn' => 1000, 'amount_usd' => 1, 'status' => 'held',
+        ]);
+
+        $this->actingAs($user)->delete(route('vendor.products.destroy', $product))->assertRedirect();
+
+        // Gone from the vendor's list and the storefront, but the row survives so
+        // the buyer's order still resolves the product.
+        $this->assertSoftDeleted($product);
+        $this->assertSame(0, $vendor->products()->count());
+        $this->assertSame('Sold VPN', $order->fresh()->product->name);
+    }
+
     public function test_vendor_can_update_their_own_profile(): void
     {
         [$user, $vendor] = $this->vendorUser();

@@ -101,21 +101,24 @@ class ProductController extends Controller
     {
         $name = $product->name;
 
-        // A product with past orders can't be hard-deleted: the orders table
-        // references it (FK), and its sold inventory holds credentials a buyer
-        // already paid for. Hide it instead (clears only unsold stock), so the
-        // delete never hits a foreign-key violation.
-        if ($product->orders()->exists()) {
-            $product->inventory()->where('status', \App\Enums\InventoryStatus::Available)->delete();
-            $product->update(['status' => ProductStatus::Paused]);
+        // Always clear unsold stock, it's safe to discard.
+        $product->inventory()->where('status', \App\Enums\InventoryStatus::Available)->delete();
+
+        // A product with past orders (or sold/held stock) can't be wiped: the
+        // orders table references it and its buyers paid for those credentials.
+        // Soft-delete it, that pulls it from the storefront and both product
+        // lists while buyer purchase history keeps resolving it.
+        if ($product->orders()->exists() || $product->inventory()->exists()) {
+            $product->delete();
 
             return redirect()->route('admin.marketplace.products.index')
-                ->with('status', "\"{$name}\" has past orders, so it was hidden rather than deleted.");
+                ->with('status', "\"{$name}\" deleted.");
         }
 
+        // Clean product (no orders, no sold stock): remove it for good.
         DB::transaction(function () use ($product) {
             $product->inventory()->delete();
-            $product->delete();
+            $product->forceDelete();
         });
 
         if ($product->image_path) {

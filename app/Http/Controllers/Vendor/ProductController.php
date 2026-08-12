@@ -165,21 +165,21 @@ class ProductController extends Controller
         $name = $product->name;
         $image = $product->image_path;
 
-        // Only unsold stock goes with the product; sold inventory (tied to a
-        // completed order) is kept. A product with past orders can't be
-        // hard-deleted, the orders table references it (FK) and its buyers paid
-        // for those credentials, so it's hidden instead of orphaning a purchase.
+        // Always clear unsold stock, it's safe to discard.
         $product->inventory()->where('status', InventoryStatus::Available)->delete();
 
+        // A product with past orders (or sold/held stock) can't be wiped from the
+        // database: the orders table references it and its buyers paid for those
+        // credentials. Soft-delete it, that removes it from the vendor's list and
+        // the storefront while buyer purchase history keeps resolving it.
         if ($product->orders()->exists() || $product->inventory()->exists()) {
-            // Still has orders or sold/held stock, hide instead of hard-deleting.
-            $product->update(['status' => ProductStatus::Paused]);
+            $product->delete();
 
-            return redirect()->route('vendor.products.index')
-                ->with('status', "\"{$name}\" has past orders, so it was hidden rather than deleted.");
+            return redirect()->route('vendor.products.index')->with('status', "\"{$name}\" deleted.");
         }
 
-        $product->delete();
+        // Clean product (no orders, no sold stock): remove it for good.
+        $product->forceDelete();
 
         if ($image) {
             Storage::disk('public')->delete($image);
@@ -248,7 +248,9 @@ class ProductController extends Controller
         $slug = $base;
         $i = 2;
 
-        while (MarketplaceProduct::where('slug', $slug)->exists()) {
+        // withTrashed: a soft-deleted product keeps its (unique) slug, so a new
+        // product must not reuse it or the DB unique index would reject the insert.
+        while (MarketplaceProduct::withTrashed()->where('slug', $slug)->exists()) {
             $slug = "{$base}-{$i}";
             $i++;
         }

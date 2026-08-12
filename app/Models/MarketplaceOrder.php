@@ -42,10 +42,15 @@ class MarketplaceOrder extends Model
         return $this->belongsTo(Vendor::class);
     }
 
-    /** @return BelongsTo<MarketplaceProduct, $this> */
+    /**
+     * @return BelongsTo<MarketplaceProduct, $this>
+     *
+     * withTrashed: a buyer's purchase history must still resolve the product
+     * name/image even after the vendor deletes (soft-deletes) the product.
+     */
     public function product(): BelongsTo
     {
-        return $this->belongsTo(MarketplaceProduct::class, 'product_id');
+        return $this->belongsTo(MarketplaceProduct::class, 'product_id')->withTrashed();
     }
 
     /** @return BelongsTo<MarketplaceInventory, $this> */

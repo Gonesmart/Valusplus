@@ -55,7 +55,7 @@
                         <p class="truncate text-xs text-slate-400">{{ $user->email }}</p>
                     </div>
                     <a href="{{ route('wallet.index') }}" class="dropdown-item"><x-icon.wallet class="h-4 w-4 text-slate-400" /> Wallet</a>
-                    <a href="{{ route('orders.index') }}" class="dropdown-item"><x-icon.history class="h-4 w-4 text-slate-400" /> Purchase History</a>
+                    <a href="{{ route('orders.index') }}" class="dropdown-item" data-no-prefetch><x-icon.history class="h-4 w-4 text-slate-400" /> Purchase History</a>
                     <a href="{{ route('account.password.edit') }}" class="dropdown-item"><x-icon.lock class="h-4 w-4 text-slate-400" /> Change password</a>
                     <a href="{{ config('support.telegram') ?: '#' }}" @if(config('support.telegram')) target="_blank" rel="noopener noreferrer" @endif class="dropdown-item"><x-icon.telegram class="h-4 w-4 text-slate-400" /> Contact Support</a>
                     @if (config('support.community'))
@@ -116,19 +116,19 @@
                     <x-icon.grid /> <span>My Purchases</span>
                 </a>
             @endif
-            <a href="{{ route('orders.index') }}" class="sidebar-link {{ request()->routeIs('orders.*') ? 'is-active' : '' }}">
+            <a href="{{ route('orders.index') }}" class="sidebar-link {{ request()->routeIs('orders.*') ? 'is-active' : '' }}" data-no-prefetch>
                 <x-icon.history /> <span>Purchase History</span>
                 @if (($sidebarCounts['purchases'] ?? 0) > 0)
                     <span class="sidebar-count bg-gold text-pine">{{ $sidebarCounts['purchases'] }}</span>
                 @endif
             </a>
-            <a href="{{ route('deposits.index') }}" class="sidebar-link {{ request()->routeIs('deposits.*') ? 'is-active' : '' }}">
+            <a href="{{ route('deposits.index') }}" class="sidebar-link {{ request()->routeIs('deposits.*') ? 'is-active' : '' }}" data-no-prefetch>
                 <x-icon.money-bill /> <span>Deposit History</span>
                 @if (($sidebarCounts['deposits'] ?? 0) > 0)
                     <span class="sidebar-count bg-rose-500">{{ $sidebarCounts['deposits'] }}</span>
                 @endif
             </a>
-            <a href="{{ route('transactions.index') }}" class="sidebar-link {{ request()->routeIs('transactions.*') ? 'is-active' : '' }}">
+            <a href="{{ route('transactions.index') }}" class="sidebar-link {{ request()->routeIs('transactions.*') ? 'is-active' : '' }}" data-no-prefetch>
                 <x-icon.calendar /> <span>Transaction History</span>
                 @if (($sidebarCounts['transactions'] ?? 0) > 0)
                     <span class="sidebar-count bg-white/20 text-white">{{ $sidebarCounts['transactions'] }}</span>

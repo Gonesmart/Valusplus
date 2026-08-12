@@ -630,3 +630,52 @@ document.querySelectorAll('select[data-searchable]').forEach((select) => {
     combo.appendChild(trigger);
     combo.appendChild(panel);
 });
+
+// Faster in-app navigation: prefetch same-origin pages on hover intent (and on
+// touchstart for mobile) so clicking a tab or menu item feels near-instant. The
+// browser fetches the next page while the pointer is still moving toward it.
+// Progressive enhancement, fully safe if it never runs. It deliberately skips:
+//  - external / new-tab / download / hash-only links,
+//  - [data-no-prefetch] links (GET routes with side effects, e.g. the history
+//    tabs that stamp their "new since seen" badge as read on visit),
+//  - metered / very slow connections (Save-Data, 2g).
+(function () {
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
+
+    const seen = new Set();
+    let hoverTimer = null;
+
+    function eligible(a) {
+        if (!a || !a.href || a.origin !== location.origin) return false;
+        if (a.hasAttribute('data-no-prefetch') || a.hasAttribute('download')) return false;
+        if (a.target && a.target !== '_self') return false;
+        const rel = (a.getAttribute('rel') || '').toLowerCase();
+        if (rel.includes('external') || rel.includes('nofollow')) return false;
+        if (a.pathname === location.pathname && a.hash) return false; // same-page anchor
+        if (a.href === location.href) return false;
+        return !seen.has(a.href);
+    }
+
+    function prefetch(href) {
+        if (seen.has(href)) return;
+        seen.add(href);
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.as = 'document';
+        link.href = href;
+        document.head.appendChild(link);
+    }
+
+    document.addEventListener('mouseover', function (e) {
+        const a = e.target.closest && e.target.closest('a');
+        if (!eligible(a)) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => prefetch(a.href), 60);
+    });
+    document.addEventListener('mouseout', () => clearTimeout(hoverTimer));
+    document.addEventListener('touchstart', function (e) {
+        const a = e.target.closest && e.target.closest('a');
+        if (eligible(a)) prefetch(a.href);
+    }, { passive: true });
+})();

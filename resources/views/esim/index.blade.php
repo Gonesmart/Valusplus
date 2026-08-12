@@ -41,7 +41,7 @@
             Try a different destination, or check back soon.
         </x-empty-state>
     @else
-        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
             @foreach ($plans as $plan)
                 <a href="{{ route('esim.show', $plan) }}"
                    class="card group flex flex-col gap-2.5 p-3.5 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine sm:gap-3 sm:p-5">

@@ -49,7 +49,14 @@ class EsimStorefrontController extends Controller
             ->get(['country_name', 'country_code'])
             ->map(fn ($r) => CountryNormalizer::canonical($r->country_name, $r->country_code));
         $regions = (clone $base)->whereNotNull('region')->distinct()->pluck('region');
-        $destinations = $countries->merge($regions)->filter()->unique()->sort()->values();
+
+        // Each option keeps its raw value (what the filter matches on) but gets a
+        // readable label + flag: a single country shows its name/flag, a raw code
+        // list ("NO,DE,BE,...") becomes a region label like "Europe 35+ areas".
+        $destinations = $countries->merge($regions)->filter()->unique()
+            ->map(fn ($value) => \App\Support\EsimDestination::describe($value))
+            ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values();
 
         $selected = (string) $request->query('destination', '');
         $search = trim((string) $request->query('q', ''));

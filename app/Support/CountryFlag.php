@@ -51,6 +51,51 @@ class CountryFlag
         return $iso ? 'https://flagcdn.com/w40/'.strtolower($iso).'.png' : null;
     }
 
+    /** Display country name for an ISO alpha-2 code, e.g. "BE" -> "Belgium". */
+    public static function name(?string $iso): ?string
+    {
+        $iso = strtoupper(trim((string) $iso));
+        if (! preg_match('/^[A-Z]{2}$/', $iso)) {
+            return null;
+        }
+
+        if (isset(self::PREFERRED_NAME[$iso])) {
+            return self::PREFERRED_NAME[$iso];
+        }
+
+        static $reverse = null;
+        if ($reverse === null) {
+            $reverse = [];
+            foreach (self::NAME_ISO as $name => $code) {
+                $reverse[$code] ??= self::titleize($name); // first (primary) name wins
+            }
+        }
+
+        return $reverse[$iso] ?? null;
+    }
+
+    /** Title-case a name while keeping small joining words lower ("and"/"of"/"the"). */
+    private static function titleize(string $s): string
+    {
+        $small = ['and', 'of', 'the'];
+        $words = explode(' ', $s);
+
+        return implode(' ', array_map(
+            fn ($w, $i) => $i > 0 && in_array($w, $small, true) ? $w : mb_convert_case($w, MB_CASE_TITLE),
+            $words,
+            array_keys($words),
+        ));
+    }
+
+    /** Nicer display names where the reverse of NAME_ISO would read awkwardly. */
+    private const PREFERRED_NAME = [
+        'MM' => 'Myanmar', 'CI' => "Cote d'Ivoire", 'CD' => 'DR Congo', 'CG' => 'Congo',
+        'US' => 'United States', 'GB' => 'United Kingdom', 'KR' => 'South Korea',
+        'KP' => 'North Korea', 'RU' => 'Russia', 'CZ' => 'Czechia', 'MO' => 'Macau',
+        'VN' => 'Vietnam', 'SZ' => 'Eswatini', 'TL' => 'Timor-Leste', 'MK' => 'North Macedonia',
+        'VA' => 'Vatican City', 'VC' => 'St Vincent & Grenadines', 'KN' => 'St Kitts & Nevis',
+    ];
+
     /** Map a country name (any common variant) to its ISO 3166-1 alpha-2 code. */
     private static function nameToIso2(string $name): ?string
     {
@@ -59,10 +104,14 @@ class CountryFlag
         return self::NAME_ISO[$key] ?? null;
     }
 
-    /** Lower-case, trim, drop a leading "the ", collapse punctuation/whitespace. */
+    /**
+     * Lower-case, trim, drop a leading "the ", strip a parenthetical suffix like
+     * "(Virtual)", fold "&", drop punctuation, collapse whitespace.
+     */
     private static function normalise(string $name): string
     {
         $n = mb_strtolower(trim($name));
+        $n = preg_replace('/\s*\([^)]*\)/', '', $n); // "australia (virtual)" -> "australia"
         $n = preg_replace('/^the\s+/', '', $n);
         $n = str_replace(['&'], ['and'], $n);
         $n = preg_replace('/[.\'`]/', '', $n);
@@ -83,7 +132,7 @@ class CountryFlag
         'australia' => 'AU', 'austria' => 'AT', 'azerbaijan' => 'AZ', 'bahamas' => 'BS',
         'bahrain' => 'BH', 'bangladesh' => 'BD', 'barbados' => 'BB', 'belarus' => 'BY',
         'belgium' => 'BE', 'belize' => 'BZ', 'benin' => 'BJ', 'bermuda' => 'BM', 'bhutan' => 'BT',
-        'bolivia' => 'BO', 'bonaire' => 'BQ', 'bosnia and herzegovina' => 'BA', 'botswana' => 'BW',
+        'bolivia' => 'BO', 'bonaire' => 'BQ', 'bosnia and herzegovina' => 'BA', 'bosnia' => 'BA', 'botswana' => 'BW',
         'brazil' => 'BR', 'british indian ocean territory' => 'IO', 'british virgin islands' => 'VG',
         'brunei' => 'BN', 'brunei darussalam' => 'BN', 'bulgaria' => 'BG', 'burkina faso' => 'BF',
         'burma' => 'MM', 'burundi' => 'BI', 'cabo verde' => 'CV', 'cape verde' => 'CV',
@@ -94,9 +143,9 @@ class CountryFlag
         'democratic republic of the congo' => 'CD', 'dr congo' => 'CD', 'congo dr' => 'CD',
         'cook islands' => 'CK', 'costa rica' => 'CR', 'cote divoire' => 'CI', 'ivory coast' => 'CI',
         'croatia' => 'HR', 'cuba' => 'CU', 'curacao' => 'CW', 'cyprus' => 'CY',
-        'czechia' => 'CZ', 'czech republic' => 'CZ', 'denmark' => 'DK', 'djibouti' => 'DJ',
+        'czechia' => 'CZ', 'czech republic' => 'CZ', 'czech' => 'CZ', 'denmark' => 'DK', 'djibouti' => 'DJ',
         'dominica' => 'DM', 'dominican republic' => 'DO', 'ecuador' => 'EC', 'egypt' => 'EG',
-        'el salvador' => 'SV', 'equatorial guinea' => 'GQ', 'eritrea' => 'ER', 'estonia' => 'EE',
+        'el salvador' => 'SV', 'salvador' => 'SV', 'equatorial guinea' => 'GQ', 'eritrea' => 'ER', 'estonia' => 'EE',
         'eswatini' => 'SZ', 'swaziland' => 'SZ', 'ethiopia' => 'ET', 'falkland islands' => 'FK',
         'faroe islands' => 'FO', 'fiji' => 'FJ', 'finland' => 'FI', 'france' => 'FR',
         'french guiana' => 'GF', 'french polynesia' => 'PF', 'gabon' => 'GA', 'gambia' => 'GM',
@@ -121,7 +170,8 @@ class CountryFlag
         'niger' => 'NE', 'nigeria' => 'NG', 'niue' => 'NU', 'north korea' => 'KP',
         'north macedonia' => 'MK', 'macedonia' => 'MK', 'northern mariana islands' => 'MP',
         'norway' => 'NO', 'oman' => 'OM', 'pakistan' => 'PK', 'palau' => 'PW', 'palestine' => 'PS',
-        'panama' => 'PA', 'papua new guinea' => 'PG', 'paraguay' => 'PY', 'peru' => 'PE',
+        'panama' => 'PA', 'papua new guinea' => 'PG', 'papua' => 'PG', 'paraguay' => 'PY', 'peru' => 'PE',
+        'holland' => 'NL',
         'philippines' => 'PH', 'poland' => 'PL', 'portugal' => 'PT', 'puerto rico' => 'PR',
         'qatar' => 'QA', 'reunion' => 'RE', 'romania' => 'RO', 'russia' => 'RU',
         'russian federation' => 'RU', 'rwanda' => 'RW', 'saint barthelemy' => 'BL',

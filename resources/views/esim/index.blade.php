@@ -15,7 +15,7 @@
             <select id="destination" name="destination" class="field-input" onchange="this.form.submit()" data-searchable data-search-placeholder="Search destination...">
                 <option value="">All destinations</option>
                 @foreach ($destinations as $destination)
-                    <option value="{{ $destination }}" @selected($selected === $destination) @if ($flag = \App\Support\CountryFlag::url($destination, $destination)) data-flag="{{ $flag }}" @endif>{{ $destination }}</option>
+                    <option value="{{ $destination['value'] }}" @selected($selected === $destination['value']) @if ($destination['flag']) data-flag="{{ $destination['flag'] }}" @endif>{{ $destination['label'] }}</option>
                 @endforeach
             </select>
         </div>

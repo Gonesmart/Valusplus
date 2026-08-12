@@ -106,6 +106,13 @@ class EsimPlan extends Model
             return "{$region} {$count}+ areas";
         }
 
+        // Single country. If the name is really a bare ISO code ("TR"), resolve it
+        // to a proper country name ("Turkey"); otherwise normalise the name.
+        $single = $codes[0] ?? $name;
+        if (preg_match('/^[A-Za-z]{2}$/', $single) && ($resolved = \App\Support\CountryFlag::name($single)) !== null) {
+            return $resolved;
+        }
+
         return \App\Support\CountryNormalizer::canonical($this->country_name, $this->country_code);
     }
 

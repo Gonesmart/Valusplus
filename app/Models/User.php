@@ -135,9 +135,5 @@ class User extends Authenticatable
         $seen[$section] = now()->format('Y-m-d H:i:s');
         $this->section_seen_at = $seen;
         $this->save();
-
-        // The sidebar counts are cached per user (AppServiceProvider composer);
-        // clear it so opening a section clears its badge immediately.
-        \Illuminate\Support\Facades\Cache::forget("chrome.sidebar.{$this->id}");
     }
 }

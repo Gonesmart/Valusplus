@@ -119,24 +119,17 @@ class AppServiceProvider extends ServiceProvider
             // opened). Opening the page stamps the timestamp, so the badge
             // clears; later activity brings it back. Services stays a plain
             // catalogue-size indicator, not per-user.
-            // Cached briefly per user, these ~4 count queries run on EVERY
-            // dashboard page; markSectionSeen() busts the key so a badge still
-            // clears the instant its section is opened.
-            $counts = \Illuminate\Support\Facades\Cache::remember("chrome.sidebar.{$user->id}", 30, function () use ($user) {
-                $seen = $user->section_seen_at ?? [];
-                $newSince = fn ($query, ?string $since) => $since
-                    ? $query->where('created_at', '>', $since)->count()
-                    : $query->count();
+            $seen = $user->section_seen_at ?? [];
+            $newSince = fn ($query, ?string $since) => $since
+                ? $query->where('created_at', '>', $since)->count()
+                : $query->count();
 
-                return [
-                    'purchases' => $newSince($user->orders(), $seen['orders'] ?? null),
-                    'deposits' => $newSince($user->deposits(), $seen['deposits'] ?? null),
-                    'transactions' => $newSince($user->transactions(), $seen['transactions'] ?? null),
-                    'services' => Service::where('is_active', true)->count(),
-                ];
-            });
-
-            $view->with('sidebarCounts', $counts);
+            $view->with('sidebarCounts', [
+                'purchases' => $newSince($user->orders(), $seen['orders'] ?? null),
+                'deposits' => $newSince($user->deposits(), $seen['deposits'] ?? null),
+                'transactions' => $newSince($user->transactions(), $seen['transactions'] ?? null),
+                'services' => Service::where('is_active', true)->count(),
+            ]);
         });
 
         // Topbar notification feed, shared with both the customer dashboard and
@@ -150,12 +143,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Admin sidebar badges (queues awaiting the admin's attention).
         View::composer('components.layouts.admin', function ($view): void {
-            $counts = \Illuminate\Support\Facades\Cache::remember('chrome.admin-sidebar', 30, fn () => [
+            $view->with('adminSidebarCounts', [
                 'vendorApplications' => \App\Models\VendorApplication::where('status', 'pending')->count(),
                 'pendingProducts' => \App\Models\MarketplaceProduct::where('status', \App\Enums\ProductStatus::Pending)->count(),
             ]);
-
-            $view->with('adminSidebarCounts', $counts);
         });
     }
 }

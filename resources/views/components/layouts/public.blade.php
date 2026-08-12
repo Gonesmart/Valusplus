@@ -42,6 +42,7 @@
   .btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-radius:9999px; background:#122f29; color:#f1f1f0; padding:.6rem 1rem; font-size:.875rem; font-weight:600; transition:background .15s; border:none; cursor:pointer; }
   .btn-primary:hover { background:#1e463c; }
 </style>
+@include('partials.tiktok-pixel')
 </head>
 <body class="font-sans text-pine antialiased min-h-screen flex flex-col">
 

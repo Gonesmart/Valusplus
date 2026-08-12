@@ -36,6 +36,7 @@ class SettingController extends Controller
     {
         return view('admin.settings.edit', [
             'siteName' => Setting::get('site_name', config('app.name')),
+            'tiktokPixelId' => Setting::get('tiktok_pixel_id', ''),
             'usdNgnRate' => Setting::get('usd_ngn_rate', '0'),
             'buffer' => Setting::get('usd_ngn_buffer_percent', '0'),
             'markup' => Setting::get('default_markup_percentage', '0'),

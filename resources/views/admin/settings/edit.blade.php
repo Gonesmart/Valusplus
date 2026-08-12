@@ -470,6 +470,12 @@
                     <input id="site_name" type="text" name="site_name" value="{{ old('site_name', $siteName) }}" class="field-input">
                     @error('site_name') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
+                <div class="mt-4 max-w-md">
+                    <label for="tiktok_pixel_id" class="field-label">TikTok Pixel ID</label>
+                    <input id="tiktok_pixel_id" type="text" name="tiktok_pixel_id" value="{{ old('tiktok_pixel_id', $tiktokPixelId) }}" placeholder="e.g. D9U4U1BC77U9J4MAMM3G" class="field-input">
+                    <p class="mt-1 text-xs text-slate-400">Paste your TikTok Pixel ID (or the whole pixel snippet, we'll pull the ID out). The pixel then loads on all customer-facing pages. Leave blank to disable.</p>
+                    @error('tiktok_pixel_id') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
             </div>
 
             <div class="flex justify-end">

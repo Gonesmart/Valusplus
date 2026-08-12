@@ -11,6 +11,24 @@ class UpdateSettingsRequest extends FormRequest
         return $this->user()?->isAdmin() === true;
     }
 
+    /**
+     * Accept either a bare TikTok Pixel ID or the whole pixel snippet pasted in:
+     * pull the ID out of a `ttq.load('...')` call when present, else just trim.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (! $this->has('tiktok_pixel_id')) {
+            return;
+        }
+
+        $raw = (string) $this->input('tiktok_pixel_id', '');
+        if (preg_match('/ttq\.load\(\s*[\'"]([A-Za-z0-9]+)[\'"]/', $raw, $m)) {
+            $this->merge(['tiktok_pixel_id' => $m[1]]);
+        } else {
+            $this->merge(['tiktok_pixel_id' => trim($raw)]);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -23,6 +41,9 @@ class UpdateSettingsRequest extends FormRequest
             // submissions that predate this field don't start failing validation.
             'provider_max_price_buffer_percent' => ['nullable', 'numeric', 'min:0', 'max:200'],
             'site_name' => ['required', 'string', 'max:255'],
+            // TikTok Pixel ID for marketing analytics. Alphanumeric only (kept
+            // safe to interpolate into the pixel <script>). Blank clears it.
+            'tiktok_pixel_id' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9]*$/'],
             // Support/community links shown in the footer, sidebar and account
             // menu. Nullable so either can be cleared; must be a valid URL when
             // set (e.g. a https://t.me/... Telegram link).

@@ -45,6 +45,7 @@
   .prose-legal strong { color: #122f29; font-weight: 600; }
   .prose-legal .lead { font-size: 1.05rem; color: #4a5a54; }
 </style>
+@include('partials.tiktok-pixel')
 </head>
 <body class="font-sans text-pine antialiased flex min-h-screen flex-col">
 

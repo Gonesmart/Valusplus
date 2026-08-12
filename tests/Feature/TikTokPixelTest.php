@@ -48,7 +48,9 @@ class TikTokPixelTest extends TestCase
             'email' => 'new-user@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertOk()->assertSee("ttq.track('CompleteRegistration')", false);
+        ])->assertOk()
+            // Fired with a shared event_id so the browser + Events API events dedup.
+            ->assertSee("ttq.track('CompleteRegistration', {}, { event_id:", false);
     }
 
     public function test_admin_can_save_pixel_id_from_a_pasted_snippet(): void

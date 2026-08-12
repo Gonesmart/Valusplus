@@ -28,6 +28,7 @@ class SettingController extends Controller
         'transactpay_public_key', 'transactpay_secret_key', 'transactpay_encryption_key',
         'nowpayments_api_key', 'nowpayments_ipn_secret',
         'esim_access_code', 'esim_access_secret', 'esim_go_api_key',
+        'tiktok_events_api_token',
     ];
 
     public function __construct(private readonly PricingCalculator $pricing) {}
@@ -37,6 +38,7 @@ class SettingController extends Controller
         return view('admin.settings.edit', [
             'siteName' => Setting::get('site_name', config('app.name')),
             'tiktokPixelId' => Setting::get('tiktok_pixel_id', ''),
+            'tiktokEventsTokenHint' => Setting::maskedSecret('tiktok_events_api_token'),
             'usdNgnRate' => Setting::get('usd_ngn_rate', '0'),
             'buffer' => Setting::get('usd_ngn_buffer_percent', '0'),
             'markup' => Setting::get('default_markup_percentage', '0'),

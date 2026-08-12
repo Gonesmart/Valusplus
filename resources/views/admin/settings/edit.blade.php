@@ -470,11 +470,43 @@
                     <input id="site_name" type="text" name="site_name" value="{{ old('site_name', $siteName) }}" class="field-input">
                     @error('site_name') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
+            </div>
+
+            <!-- TikTok / Marketing -->
+            <div class="accent-card fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-base font-semibold text-slate-900">TikTok tracking</h2>
+                    @if (old('tiktok_pixel_id', $tiktokPixelId) && $tiktokEventsTokenHint)
+                        <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">Pixel + Events API active</span>
+                    @elseif (old('tiktok_pixel_id', $tiktokPixelId))
+                        <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">Pixel only</span>
+                    @else
+                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">Off</span>
+                    @endif
+                </div>
+                <p class="mt-1 text-sm text-slate-500">Track conversions two ways for reliability: the browser pixel plus the server-side Events API. Signups fire a deduplicated <span class="font-mono text-xs">CompleteRegistration</span> on both.</p>
+
                 <div class="mt-4 max-w-md">
                     <label for="tiktok_pixel_id" class="field-label">TikTok Pixel ID</label>
                     <input id="tiktok_pixel_id" type="text" name="tiktok_pixel_id" value="{{ old('tiktok_pixel_id', $tiktokPixelId) }}" placeholder="e.g. D9U4U1BC77U9J4MAMM3G" class="field-input">
-                    <p class="mt-1 text-xs text-slate-400">Paste your TikTok Pixel ID (or the whole pixel snippet, we'll pull the ID out). The pixel then loads on all customer-facing pages. Leave blank to disable.</p>
+                    <p class="mt-1 text-xs text-slate-400">Paste your Pixel ID (or the whole pixel snippet, we'll pull the ID out). Loads on all customer-facing pages. Leave blank to disable both.</p>
                     @error('tiktok_pixel_id') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="mt-4 max-w-md">
+                    <label for="tiktok_events_api_token" class="field-label">Events API access token</label>
+                    <input id="tiktok_events_api_token" type="password" name="tiktok_events_api_token" value=""
+                           autocomplete="off" autocorrect="off" spellcheck="false"
+                           placeholder="{{ $tiktokEventsTokenHint ? 'Current: '.$tiktokEventsTokenHint.', paste to replace' : 'Not set, paste token' }}"
+                           class="field-input">
+                    <p class="mt-1 text-xs text-slate-400">
+                        @if ($tiktokEventsTokenHint)
+                            Current token: <span class="font-mono">{{ $tiktokEventsTokenHint }}</span>, stored encrypted. Paste a new one to replace, leave blank to keep.
+                        @else
+                            No token stored. Generate it in TikTok Events Manager → your pixel → Events API → Generate access token. Needs the Pixel ID above to send.
+                        @endif
+                    </p>
+                    @error('tiktok_events_api_token') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
             </div>
 

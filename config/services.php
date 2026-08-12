@@ -22,6 +22,15 @@ return [
         'key' => env('RESEND_API_KEY'),
     ],
 
+    // TikTok marketing. Both values are normally set by an admin on the Settings
+    // page (pixel_id = plain Setting, events_api_token = encrypted secret); these
+    // env entries are only the fallback when no Setting is saved. See
+    // App\Services\TikTokEvents and resources/views/partials/tiktok-pixel.
+    'tiktok' => [
+        'pixel_id' => env('TIKTOK_PIXEL_ID'),
+        'events_api_token' => env('TIKTOK_EVENTS_API_TOKEN'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

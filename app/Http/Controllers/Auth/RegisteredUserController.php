@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
+use App\Services\TikTokEvents;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
@@ -33,10 +35,27 @@ class RegisteredUserController extends Controller
         // nothing here blocks on an email being sent.
         Auth::login($user);
 
-        // Fire the TikTok "CompleteRegistration" event on the page they land on
-        // (the pixel partial reads this flash and calls ttq.track). Only does
-        // anything when a Pixel ID is configured.
+        // Track the "CompleteRegistration" conversion TWO ways for reliability,
+        // both stamped with the SAME event_id so TikTok deduplicates them:
+        //   1. Browser pixel: flashed here, fired by partials/tiktok-pixel on the
+        //      dashboard the user lands on (works when JS runs).
+        //   2. Events API: sent server-side below (works even if the pixel is
+        //      blocked). Runs after the response so signup is never slowed.
+        $eventId = (string) Str::uuid();
         session()->flash('tiktok_track', 'CompleteRegistration');
+        session()->flash('tiktok_event_id', $eventId);
+
+        $context = [
+            'email' => $user->email,
+            'external_id' => (string) $user->id,
+            'ip' => $request->ip(),
+            'user_agent' => (string) $request->userAgent(),
+            'url' => $request->fullUrl(),
+        ];
+
+        dispatch(function () use ($eventId, $context) {
+            app(TikTokEvents::class)->track('CompleteRegistration', $eventId, $context);
+        })->afterResponse();
 
         return redirect()->route('dashboard');
     }

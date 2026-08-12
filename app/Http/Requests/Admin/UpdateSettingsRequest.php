@@ -44,6 +44,9 @@ class UpdateSettingsRequest extends FormRequest
             // TikTok Pixel ID for marketing analytics. Alphanumeric only (kept
             // safe to interpolate into the pixel <script>). Blank clears it.
             'tiktok_pixel_id' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9]*$/'],
+            // TikTok Events API access token, server-side conversion tracking.
+            // Encrypted secret (blank keeps existing); never echoed back.
+            'tiktok_events_api_token' => ['nullable', 'string', 'max:255'],
             // Support/community links shown in the footer, sidebar and account
             // menu. Nullable so either can be cleared; must be a valid URL when
             // set (e.g. a https://t.me/... Telegram link).

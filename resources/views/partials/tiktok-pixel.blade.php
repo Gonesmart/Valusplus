@@ -14,7 +14,9 @@
       ttq.page();
     }(window, document, 'ttq');
     @if (session('tiktok_track'))
-      ttq.track('{{ session('tiktok_track') }}');
+      {{-- event_id is shared with the server-side Events API call so TikTok
+           deduplicates the browser + server events into one conversion. --}}
+      ttq.track('{{ session('tiktok_track') }}'@if (session('tiktok_event_id')), {}, { event_id: '{{ session('tiktok_event_id') }}' }@endif);
     @endif
     </script>
     <!-- TikTok Pixel Code End -->

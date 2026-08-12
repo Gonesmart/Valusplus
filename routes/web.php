@@ -208,6 +208,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/announcement', [\App\Http\Controllers\Admin\AnnouncementController::class, 'edit'])->name('announcement.edit');
     Route::put('/announcement', [\App\Http\Controllers\Admin\AnnouncementController::class, 'update'])->name('announcement.update');
 
+    // Promo banner shown on Buy a Number (heading/body/button + on-off toggle).
+    Route::get('/advert', [\App\Http\Controllers\Admin\AdvertController::class, 'edit'])->name('advert.edit');
+    Route::put('/advert', [\App\Http\Controllers\Admin\AdvertController::class, 'update'])->name('advert.update');
+
     Route::get('/newsletter', [\App\Http\Controllers\Admin\NewsletterController::class, 'index'])->name('newsletter.index');
     Route::get('/newsletter/export', [\App\Http\Controllers\Admin\NewsletterController::class, 'export'])->name('newsletter.export');
 

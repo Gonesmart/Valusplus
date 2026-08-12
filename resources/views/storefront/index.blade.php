@@ -5,6 +5,23 @@
             <p class="text-sm text-slate-500">Pick a country and service, we automatically use the best available option. One price, no guesswork.</p>
         </div>
 
+        {{-- Admin-managed promo banner. Solid brand colour, no gradient. --}}
+        @if ($advert)
+            <div class="relative mb-6 overflow-hidden rounded-[var(--radius-card)] bg-pine px-5 py-5 shadow-[0_10px_30px_-12px_rgba(18,47,41,0.6)] sm:px-7 sm:py-6">
+                <div class="relative z-10 max-w-2xl">
+                    <h2 class="text-lg font-extrabold uppercase leading-tight tracking-tight text-white sm:text-xl">{{ $advert['heading'] }}</h2>
+                    <p class="mt-2 text-sm leading-relaxed text-cream/80 sm:text-[15px]">{{ $advert['body'] }}</p>
+                    <a href="{{ $advert['button_url'] }}" target="_blank" rel="noopener"
+                       class="mt-4 inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2.5 text-sm font-semibold text-pine transition hover:-translate-y-0.5 hover:bg-gold-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:translate-y-0">
+                        <x-icon.chat class="h-4 w-4" />
+                        {{ $advert['button_text'] }}
+                    </a>
+                </div>
+                {{-- Decorative globe, echoes the "build a site" pitch; purely visual. --}}
+                <x-icon.globe class="pointer-events-none absolute -bottom-8 -right-6 hidden h-44 w-44 text-white/[0.06] sm:block" />
+            </div>
+        @endif
+
         {{-- Country + service toolbar. GET so the selection is shareable and
              survives a Buy error redirect. --}}
         <form method="GET" action="{{ route('dashboard') }}" class="surface mb-6 flex flex-col gap-3 p-3 sm:flex-row sm:items-center">

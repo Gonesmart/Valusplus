@@ -112,6 +112,9 @@
             <a href="{{ route('admin.announcement.edit') }}" class="sidebar-link {{ request()->routeIs('admin.announcement.*') ? 'is-active' : '' }}">
                 <x-icon.bell /> <span>Announcement</span>
             </a>
+            <a href="{{ route('admin.advert.edit') }}" class="sidebar-link {{ request()->routeIs('admin.advert.*') ? 'is-active' : '' }}">
+                <x-icon.megaphone /> <span>Advert</span>
+            </a>
             <a href="{{ route('admin.newsletter.index') }}" class="sidebar-link {{ request()->routeIs('admin.newsletter.*') ? 'is-active' : '' }}">
                 <x-icon.users /> <span>Newsletter</span>
             </a>

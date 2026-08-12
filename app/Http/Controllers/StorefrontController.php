@@ -80,6 +80,8 @@ class StorefrontController extends Controller
             'total' => $total,
             // The live "Recent SMS Orders" panel (polls dashboard.recent-orders).
             'recentOrders' => $request->user()->orders()->with(['service', 'country'])->latest()->limit(6)->get(),
+            // Admin-managed promo banner (null when the admin has it toggled off).
+            'advert' => \App\Support\Advert::enabled() ? \App\Support\Advert::data() : null,
         ]);
     }
 

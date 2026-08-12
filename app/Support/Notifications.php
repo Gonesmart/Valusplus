@@ -31,7 +31,16 @@ class Notifications
      */
     public static function for(User $user): array
     {
-        $items = $user->isAdmin() ? self::admin() : self::customer($user);
+        // Rebuilding the feed is the heaviest chunk of the per-page chrome (a
+        // dozen+ queries). It's cached briefly per user, but ONLY as plain
+        // scalars, times are cached as ISO strings and rehydrated to Carbon here.
+        // Never cache the Carbon objects themselves: some cache stores hand them
+        // back as incomplete objects and crash on the first method call.
+        $items = array_map(function (array $i) {
+            $i['time'] = ! empty($i['time']) ? \Illuminate\Support\Carbon::parse($i['time']) : null;
+
+            return $i;
+        }, self::cachedItems($user));
 
         $readAt = $user->notifications_read_at;
         $readKeys = $user->read_notifications ?? [];
@@ -42,6 +51,28 @@ class Notifications
         )->values();
 
         return ['items' => $unread->all(), 'count' => $unread->count()];
+    }
+
+    /**
+     * The feed items with `time` as an ISO string (cache-safe, no objects),
+     * cached 30s per user. If the cache store ever misbehaves it silently falls
+     * back to building live, so this can never take a page down.
+     *
+     * @return array<int, array>
+     */
+    private static function cachedItems(User $user): array
+    {
+        $build = fn () => array_map(function (array $i) {
+            $i['time'] = ! empty($i['time']) ? $i['time']->toIso8601String() : null;
+
+            return $i;
+        }, $user->isAdmin() ? self::admin() : self::customer($user));
+
+        try {
+            return \Illuminate\Support\Facades\Cache::remember("chrome:notif:v2:{$user->id}", 30, $build);
+        } catch (\Throwable) {
+            return $build();
+        }
     }
 
     /** @return array<int, array> */

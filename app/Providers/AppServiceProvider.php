@@ -119,17 +119,23 @@ class AppServiceProvider extends ServiceProvider
             // opened). Opening the page stamps the timestamp, so the badge
             // clears; later activity brings it back. Services stays a plain
             // catalogue-size indicator, not per-user.
-            $seen = $user->section_seen_at ?? [];
-            $newSince = fn ($query, ?string $since) => $since
-                ? $query->where('created_at', '>', $since)->count()
-                : $query->count();
+            // Cached briefly per user (plain integers only). markSectionSeen()
+            // busts the key so a badge still clears the instant its section opens.
+            $counts = self::rememberChrome("chrome:sidebar:v2:{$user->id}", 30, function () use ($user) {
+                $seen = $user->section_seen_at ?? [];
+                $newSince = fn ($query, ?string $since) => $since
+                    ? $query->where('created_at', '>', $since)->count()
+                    : $query->count();
 
-            $view->with('sidebarCounts', [
-                'purchases' => $newSince($user->orders(), $seen['orders'] ?? null),
-                'deposits' => $newSince($user->deposits(), $seen['deposits'] ?? null),
-                'transactions' => $newSince($user->transactions(), $seen['transactions'] ?? null),
-                'services' => Service::where('is_active', true)->count(),
-            ]);
+                return [
+                    'purchases' => $newSince($user->orders(), $seen['orders'] ?? null),
+                    'deposits' => $newSince($user->deposits(), $seen['deposits'] ?? null),
+                    'transactions' => $newSince($user->transactions(), $seen['transactions'] ?? null),
+                    'services' => Service::where('is_active', true)->count(),
+                ];
+            });
+
+            $view->with('sidebarCounts', $counts);
         });
 
         // Topbar notification feed, shared with both the customer dashboard and
@@ -143,10 +149,30 @@ class AppServiceProvider extends ServiceProvider
 
         // Admin sidebar badges (queues awaiting the admin's attention).
         View::composer('components.layouts.admin', function ($view): void {
-            $view->with('adminSidebarCounts', [
+            $counts = self::rememberChrome('chrome:admin-sidebar:v2', 30, fn () => [
                 'vendorApplications' => \App\Models\VendorApplication::where('status', 'pending')->count(),
                 'pendingProducts' => \App\Models\MarketplaceProduct::where('status', \App\Enums\ProductStatus::Pending)->count(),
             ]);
+
+            $view->with('adminSidebarCounts', $counts);
         });
+    }
+
+    /**
+     * Cache a small chrome payload (counts) with a hard safety net: any cache
+     * failure falls back to computing it live, so caching can never take a page
+     * down. Only ever store plain scalars/arrays here, never objects.
+     *
+     * @template T
+     * @param  \Closure(): T  $callback
+     * @return T
+     */
+    private static function rememberChrome(string $key, int $ttl, \Closure $callback)
+    {
+        try {
+            return \Illuminate\Support\Facades\Cache::remember($key, $ttl, $callback);
+        } catch (\Throwable) {
+            return $callback();
+        }
     }
 }

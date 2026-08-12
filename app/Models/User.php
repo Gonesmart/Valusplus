@@ -135,5 +135,13 @@ class User extends Authenticatable
         $seen[$section] = now()->format('Y-m-d H:i:s');
         $this->section_seen_at = $seen;
         $this->save();
+
+        // The sidebar counts are cached per user; clear it so opening a section
+        // clears its badge immediately. Guarded, caching is best-effort.
+        try {
+            \Illuminate\Support\Facades\Cache::forget("chrome:sidebar:v2:{$this->id}");
+        } catch (\Throwable) {
+            // ignore, the 30s TTL will refresh it anyway
+        }
     }
 }

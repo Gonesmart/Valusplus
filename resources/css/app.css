@@ -464,6 +464,27 @@
         background: rgba(255, 255, 255, 0.18);
     }
 
+    /* Glowing badge for the Buy-a-Number promo banner: a gold tile that pulses a
+       soft halo to draw the eye. Same footprint as .kpi-icon. */
+    .advert-glow-badge {
+        @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-pine sm:h-11 sm:w-11;
+        background: #a38857;
+        animation: advert-glow 2.2s ease-in-out infinite;
+    }
+    @keyframes advert-glow {
+        0%, 100% {
+            box-shadow: 0 0 0 0 rgba(163, 136, 87, 0.55), 0 0 12px 2px rgba(163, 136, 87, 0.45);
+        }
+        50% {
+            box-shadow: 0 0 0 9px rgba(163, 136, 87, 0), 0 0 24px 7px rgba(163, 136, 87, 0.85);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .advert-glow-badge {
+            animation: none;
+        }
+    }
+
     /* Admin page header, icon tile + title + subtitle */
     .admin-header-icon {
         @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-white;

@@ -6,8 +6,8 @@
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div class="lg:col-span-2">
             <div class="card">
-                @if ($product->image_path)
-                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) }}" alt="{{ $product->name }}" class="mb-4 h-24 w-32 rounded-[var(--radius-control)] object-cover ring-1 ring-slate-200/60">
+                @if ($src = $product->imageUrl())
+                    <img src="{{ $src }}" alt="{{ $product->name }}" loading="lazy" onerror="this.remove();" class="mb-4 h-24 w-32 rounded-[var(--radius-control)] object-cover ring-1 ring-slate-200/60">
                 @endif
                 <p class="text-xs text-slate-400">{{ $product->category->name }}</p>
                 <h1 class="mt-1 text-xl font-semibold text-slate-900">{{ $product->name }}</h1>

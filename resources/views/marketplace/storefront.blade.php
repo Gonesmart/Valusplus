@@ -38,8 +38,11 @@
                    class="card group flex gap-4 transition hover:-translate-y-0.5 hover:shadow-lg">
                     {{-- Left rail: small image on top, price beneath it --}}
                     <div class="flex w-20 shrink-0 flex-col gap-2">
-                        @if ($product->image_path)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) }}" alt="{{ $product->name }}" class="h-16 w-20 rounded-[var(--radius-control)] object-cover ring-1 ring-slate-200/60">
+                        @if ($src = $product->imageUrl())
+                            <img src="{{ $src }}" alt="{{ $product->name }}" loading="lazy" onerror="var f=this.parentElement.querySelector('[data-img-fallback]'); f.classList.remove('hidden'); f.classList.add('flex'); this.remove();" class="h-16 w-20 rounded-[var(--radius-control)] object-cover ring-1 ring-slate-200/60">
+                            <div data-img-fallback class="hidden h-16 w-20 items-center justify-center rounded-[var(--radius-control)] bg-slate-50 ring-1 ring-slate-200/60">
+                                <x-icon.grid class="h-5 w-5 text-slate-300" />
+                            </div>
                         @else
                             <div class="flex h-16 w-20 items-center justify-center rounded-[var(--radius-control)] bg-slate-50 ring-1 ring-slate-200/60">
                                 <x-icon.grid class="h-5 w-5 text-slate-300" />

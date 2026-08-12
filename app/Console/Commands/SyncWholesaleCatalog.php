@@ -64,6 +64,8 @@ class SyncWholesaleCatalog extends Command
 
             $productCount = 0;
             foreach ($allowedIds as $categoryId) {
+                $categoryIcon = WholesaleCategory::where('provider', $key)->where('external_id', $categoryId)->value('icon_url');
+
                 foreach ($driver->getProducts($categoryId) as $p) {
                     $staged = WholesaleProduct::updateOrCreate(
                         ['provider' => $key, 'external_id' => $p['external_id']],
@@ -79,14 +81,20 @@ class SyncWholesaleCatalog extends Command
                         ],
                     );
 
-                    // Keep the live imported product's stock/cost fresh.
+                    // Keep the live imported product's stock/cost fresh, and
+                    // backfill its image from the category icon when it has none.
                     if ($staged->is_imported && $staged->product_id) {
-                        MarketplaceProduct::withTrashed()->where('id', $staged->product_id)->update([
+                        $update = [
                             'cost_ngn' => $p['cost_ngn'],
                             'external_in_stock' => $p['in_stock'],
                             'external_stock_count' => $p['stock_count'],
                             'external_synced_at' => now(),
-                        ]);
+                        ];
+                        $live = MarketplaceProduct::withTrashed()->find($staged->product_id);
+                        if ($live && ! $live->image_path && ! $live->external_image_url && $categoryIcon) {
+                            $update['external_image_url'] = $categoryIcon;
+                        }
+                        MarketplaceProduct::withTrashed()->where('id', $staged->product_id)->update($update);
                     }
 
                     $productCount++;

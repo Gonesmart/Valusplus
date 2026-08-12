@@ -98,7 +98,7 @@ class WholesaleTest extends TestCase
 
     public function test_admin_imports_a_product_as_a_live_supply_listing(): void
     {
-        WholesaleCategory::create(['provider' => 'classytee', 'external_id' => '1', 'name' => 'Facebook', 'is_allowed' => true]);
+        WholesaleCategory::create(['provider' => 'classytee', 'external_id' => '1', 'name' => 'Facebook', 'icon_url' => 'https://example.com/fb.png', 'is_allowed' => true]);
         $staged = WholesaleProduct::create(['provider' => 'classytee', 'external_id' => '101', 'category_external_id' => '1', 'name' => 'FB USA', 'cost_ngn' => 2000, 'stock_count' => 150, 'in_stock' => true]);
         $category = MarketplaceCategory::create(['name' => 'Social', 'slug' => 'social', 'is_active' => true]);
 
@@ -110,6 +110,8 @@ class WholesaleTest extends TestCase
         $this->assertSame('wholesale', $live->source);
         $this->assertSame(WholesaleSupply::vendorId(), $live->vendor_id);
         $this->assertSame('3500.00', (string) $live->price_ngn);
+        // The supplier's category icon becomes the product image, so it isn't blank.
+        $this->assertSame('https://example.com/fb.png', $live->imageUrl());
         $this->assertTrue($staged->fresh()->is_imported);
         $this->assertSame($live->id, $staged->fresh()->product_id);
     }

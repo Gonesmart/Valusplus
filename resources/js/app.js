@@ -684,15 +684,23 @@ document.querySelectorAll('select[data-searchable]').forEach((select) => {
         document.head.appendChild(link);
     }
 
+    function prefetchFrom(target) {
+        const a = target && target.closest && target.closest('a');
+        if (eligible(a)) prefetch(a.href);
+    }
+
+    // Hover intent: start fetching while the pointer moves toward the link.
     document.addEventListener('mouseover', function (e) {
         const a = e.target.closest && e.target.closest('a');
         if (!eligible(a)) return;
         clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(() => prefetch(a.href), 60);
+        hoverTimer = setTimeout(() => prefetch(a.href), 50);
     });
     document.addEventListener('mouseout', () => clearTimeout(hoverTimer));
-    document.addEventListener('touchstart', function (e) {
-        const a = e.target.closest && e.target.closest('a');
-        if (eligible(a)) prefetch(a.href);
-    }, { passive: true });
+    // Imminent click: mouse/tap down fires ~100-200ms before the click lands, so
+    // the page is usually already fetched by the time navigation happens.
+    document.addEventListener('mousedown', (e) => prefetchFrom(e.target), true);
+    document.addEventListener('touchstart', (e) => prefetchFrom(e.target), { passive: true, capture: true });
+    // Keyboard focus (tabbing to a link) is also an intent signal.
+    document.addEventListener('focusin', (e) => prefetchFrom(e.target));
 })();

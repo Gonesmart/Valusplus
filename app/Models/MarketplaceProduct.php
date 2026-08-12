@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'vendor_id', 'category_id', 'name', 'slug', 'description', 'price_ngn',
-    'image_path', 'preview_link', 'status', 'delivery_type', 'terms',
-    'rejection_reason', 'reviewed_at',
+    'image_path', 'external_image_url', 'preview_link', 'status', 'delivery_type',
+    'terms', 'rejection_reason', 'reviewed_at',
     // Wholesale reselling: API-sourced products keep the wholesaler's cost + stock.
     'source', 'external_provider', 'external_id', 'cost_ngn',
     'external_in_stock', 'external_stock_count', 'external_synced_at',
@@ -39,6 +39,20 @@ class MarketplaceProduct extends Model
     public function isWholesale(): bool
     {
         return $this->source === 'wholesale';
+    }
+
+    /**
+     * Best display image: an uploaded file if present, else a remote URL
+     * (wholesale imports carry the supplier's category icon), else null so the
+     * view falls back to the placeholder icon.
+     */
+    public function imageUrl(): ?string
+    {
+        if ($this->image_path) {
+            return \Illuminate\Support\Facades\Storage::disk('public')->url($this->image_path);
+        }
+
+        return $this->external_image_url ?: null;
     }
 
     /**

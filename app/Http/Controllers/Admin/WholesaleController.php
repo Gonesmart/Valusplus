@@ -121,12 +121,11 @@ class WholesaleController extends Controller
             return back()->with('error', 'This product is excluded. Un-exclude it first.');
         }
 
-        $allowed = WholesaleCategory::where('provider', $product->provider)
+        $category = WholesaleCategory::where('provider', $product->provider)
             ->where('external_id', $product->category_external_id)
-            ->where('is_allowed', true)
-            ->exists();
+            ->first();
 
-        if (! $allowed) {
+        if (! $category || ! $category->is_allowed) {
             return back()->with('error', 'Allow this product\'s category before importing it.');
         }
 
@@ -143,6 +142,9 @@ class WholesaleController extends Controller
             'description' => $product->name,
             'price_ngn' => $data['price_ngn'],
             'cost_ngn' => $product->cost_ngn,
+            // Give the product an image so it isn't blank: the supplier's
+            // category icon (a real uploaded image always wins if set later).
+            'external_image_url' => $category->icon_url,
             'source' => 'wholesale',
             'external_provider' => $product->provider,
             'external_id' => $product->external_id,

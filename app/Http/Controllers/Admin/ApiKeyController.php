@@ -74,4 +74,18 @@ class ApiKeyController extends Controller
 
         return redirect()->route('admin.api-clients.index')->with('status', 'API key revoked.');
     }
+
+    /**
+     * Permanently remove a key (unlike revoke, which keeps the row). The key
+     * stops working either way; delete is for tidying the list.
+     */
+    public function delete(Request $request, ApiKey $apiKey): RedirectResponse
+    {
+        $desc = "#{$apiKey->id} ({$apiKey->name}) for user #{$apiKey->user_id}";
+        $apiKey->delete();
+
+        AuditLog::record($request->user(), 'api_key.deleted', $desc);
+
+        return redirect()->route('admin.api-clients.index')->with('status', 'API key deleted.');
+    }
 }

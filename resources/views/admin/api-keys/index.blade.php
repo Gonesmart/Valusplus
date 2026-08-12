@@ -18,6 +18,13 @@
         </div>
     @endif
 
+    @if (session('status') && ! session('new_api_key'))
+        <div class="fade-in mb-6 rounded-[var(--radius-card)] px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200" style="background:#ecfdf5;">{{ session('status') }}</div>
+    @endif
+    @if (session('error'))
+        <div class="fade-in mb-6 rounded-[var(--radius-card)] px-4 py-3 text-sm font-medium text-rose-800 ring-1 ring-inset ring-rose-200" style="background:#fef2f2;">{{ session('error') }}</div>
+    @endif
+
     <!-- KPI band -->
     <div class="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-3">
         <x-admin.kpi label="Total Keys" :value="number_format($kpiTotal)" chip="all time" gradient="#122f29">
@@ -104,13 +111,20 @@
                                 @endif
                             </td>
                             <td class="text-right">
-                                @if ($key->isActive())
-                                    <form method="POST" action="{{ route('admin.api-clients.revoke', $key) }}" onsubmit="return confirm('Revoke this key? Any app using it stops working immediately.')">
+                                <div class="flex items-center justify-end gap-3">
+                                    @if ($key->isActive())
+                                        <form method="POST" action="{{ route('admin.api-clients.revoke', $key) }}" onsubmit="return confirm('Revoke this key? Any app using it stops working immediately.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-sm font-medium text-rose-600 hover:text-rose-700">Revoke</button>
+                                        </form>
+                                    @endif
+                                    <form method="POST" action="{{ route('admin.api-clients.delete', $key) }}" onsubmit="return confirm('Delete this key permanently? This cannot be undone.')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-sm font-medium text-rose-600 hover:text-rose-700">Revoke</button>
+                                        <button type="submit" class="text-sm font-medium text-slate-500 hover:text-rose-700">Delete</button>
                                     </form>
-                                @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

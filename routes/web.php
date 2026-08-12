@@ -218,6 +218,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/api-clients', [\App\Http\Controllers\Admin\ApiKeyController::class, 'index'])->name('api-clients.index');
     Route::post('/api-clients', [\App\Http\Controllers\Admin\ApiKeyController::class, 'store'])->name('api-clients.store');
     Route::delete('/api-clients/{apiKey}', [\App\Http\Controllers\Admin\ApiKeyController::class, 'destroy'])->name('api-clients.revoke');
+    Route::delete('/api-clients/{apiKey}/delete', [\App\Http\Controllers\Admin\ApiKeyController::class, 'delete'])->name('api-clients.delete');
 
     // eSIM marketplace admin (the only place real eSIM provider names show).
     Route::get('/esim/providers', [\App\Http\Controllers\Admin\EsimProviderController::class, 'index'])->name('esim.providers.index');

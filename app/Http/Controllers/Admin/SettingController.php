@@ -75,6 +75,7 @@ class SettingController extends Controller
             // Site-wide maintenance mode (read straight from Settings; the
             // CheckMaintenanceMode middleware reads the same key live).
             'maintenanceMode' => (bool) (int) Setting::get('maintenance_mode', 0),
+            'maintenanceUnlockUrl' => route('login').'?unlock='.$this->maintenanceBypassToken(),
             'marketplaceVendorCount' => \App\Models\Vendor::where('status', \App\Enums\VendorStatus::Active)->count(),
             'marketplaceProductCount' => \App\Models\MarketplaceProduct::where('status', \App\Enums\ProductStatus::Active)->count(),
             // Webhook URLs are not secret, shown read-only + copyable. Hero has no
@@ -89,6 +90,18 @@ class SettingController extends Controller
                 ['label' => \App\Enums\EsimProvider::EsimGo->adminLabel(), 'url' => route('webhooks.esim-go')],
             ],
         ]);
+    }
+
+    /** The secret token that unlocks login while the site is in maintenance. */
+    private function maintenanceBypassToken(): string
+    {
+        $token = (string) Setting::get('maintenance_bypass_token', '');
+        if ($token === '') {
+            $token = \Illuminate\Support\Str::random(40);
+            Setting::set('maintenance_bypass_token', $token);
+        }
+
+        return $token;
     }
 
     public function update(UpdateSettingsRequest $request): RedirectResponse

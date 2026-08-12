@@ -21,6 +21,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'webhooks/*',
         ]);
 
+        // The maintenance-mode unlock cookie holds a random secret token (a
+        // bearer value), not sensitive data, and is read before the session is
+        // available, so it's exempt from cookie encryption.
+        $middleware->encryptCookies(except: [
+            'maint_bypass',
+        ]);
+
         // App-level maintenance mode (admin-toggleable Setting). Appended so it
         // runs after session/auth start and can read the current user.
         $middleware->web(append: [

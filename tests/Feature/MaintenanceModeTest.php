@@ -37,12 +37,41 @@ class MaintenanceModeTest extends TestCase
             ->assertSee("We'll be right back", false);
     }
 
-    public function test_login_stays_reachable_when_on(): void
+    public function test_login_is_walled_off_for_the_public_when_on(): void
     {
         $this->enableMaintenance();
 
-        // A logged-out admin must be able to reach login to turn it back off.
-        $this->get('/login')->assertOk();
+        // The whole site is walled, including login, for anyone without the
+        // secret unlock link.
+        $this->get('/login')->assertStatus(503);
+    }
+
+    public function test_unlock_link_sets_a_bypass_cookie_and_redirects_to_login(): void
+    {
+        $this->enableMaintenance();
+        Setting::set('maintenance_bypass_token', 'secret-token-123');
+
+        // The unlock link drops the bypass cookie and reloads clean login.
+        $this->get('/login?unlock=secret-token-123')
+            ->assertRedirect(route('login'))
+            ->assertCookie('maint_bypass', 'secret-token-123', encrypted: false);
+    }
+
+    public function test_a_valid_bypass_cookie_lets_login_through(): void
+    {
+        $this->enableMaintenance();
+        Setting::set('maintenance_bypass_token', 'secret-token-123');
+
+        $this->withUnencryptedCookie('maint_bypass', 'secret-token-123')
+            ->get('/login')->assertOk();
+    }
+
+    public function test_a_wrong_unlock_token_stays_walled(): void
+    {
+        $this->enableMaintenance();
+        Setting::set('maintenance_bypass_token', 'secret-token-123');
+
+        $this->get('/login?unlock=wrong')->assertStatus(503);
     }
 
     public function test_admin_bypasses_maintenance(): void

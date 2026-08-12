@@ -308,14 +308,15 @@
                     @endif
                 </div>
                 <p class="mt-1 text-sm text-slate-500">
-                    When on, visitors and customers see a branded "We'll be right back" page. You (admin) can still
-                    browse and log in to turn it back off, and payment webhooks keep processing. Takes effect on save.
+                    When on, <span class="font-medium text-slate-700">every page</span> (including login) shows a branded
+                    "We'll be right back" wall. Already signed-in admins keep full access, and payment webhooks keep
+                    processing. Takes effect on save.
                 </p>
 
                 <label class="mt-4 flex items-center justify-between gap-4 rounded-[var(--radius-control)] px-4 py-3 {{ $maintenanceMode ? 'bg-rose-50' : 'bg-slate-50' }}">
                     <span class="min-w-0">
                         <span class="block text-sm font-medium text-slate-800">Put the site into maintenance</span>
-                        <span class="block text-xs text-slate-400">The customer storefront, eSIM, marketplace and homepage go offline; the admin panel stays open.</span>
+                        <span class="block text-xs text-slate-400">The whole site goes offline for the public; admins signed in here keep working.</span>
                     </span>
                     <span class="switch">
                         <input type="hidden" name="maintenance_mode" value="0">
@@ -323,6 +324,12 @@
                         <span class="track"></span>
                     </span>
                 </label>
+
+                <div class="mt-4 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
+                    <p class="text-sm font-medium text-slate-800">Your admin unlock link</p>
+                    <p class="mt-1 text-xs text-slate-500">If you ever get logged out while the site is down, open this link to reach the login page (it's the only way past the wall). Keep it private.</p>
+                    <x-copyable :value="$maintenanceUnlockUrl" text-class="mt-2 block break-all font-mono text-xs text-pine" label="Copy unlock link" />
+                </div>
             </div>
 
             <!-- Payment Gateway Keys (encrypted, write-only) -->

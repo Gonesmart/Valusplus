@@ -29,7 +29,7 @@
                         <span class="pill {{ $product->status->pill() }} shrink-0">{{ $product->status->label() }}</span>
                     </div>
                     <a href="{{ route('vendor.products.show', $product) }}"
-                       class="mt-auto inline-flex justify-center rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200">Edit</a>
+                       class="btn-secondary mt-auto w-full px-3 py-1.5 text-xs">Edit</a>
                 </div>
             @endforeach
         </div>

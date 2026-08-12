@@ -11,7 +11,7 @@
             <div class="card">
                 <div class="flex items-center justify-between gap-3">
                     <div class="min-w-0">
-                        <h1 class="truncate text-xl font-semibold text-slate-900">{{ $order->plan?->country_name ?? $order->plan?->region ?? $order->plan?->name }}</h1>
+                        <h1 class="truncate text-xl font-semibold text-slate-900">{{ $order->plan?->displayName() ?? $order->plan?->name }}</h1>
                         <p class="text-sm text-slate-500">{{ $order->plan?->name }}</p>
                     </div>
                     <span class="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">{{ $order->status->customerLabel() }}</span>

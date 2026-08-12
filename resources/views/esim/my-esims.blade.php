@@ -21,7 +21,7 @@
                    class="card flex flex-col gap-3 transition hover:-translate-y-0.5 hover:shadow-lg">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0">
-                            <p class="truncate font-semibold text-slate-900">{{ $order->plan?->country_name ?? $order->plan?->region ?? $order->plan?->name }}</p>
+                            <p class="truncate font-semibold text-slate-900">{{ $order->plan?->displayName() ?? $order->plan?->name }}</p>
                             <p class="truncate text-xs text-slate-400">{{ $order->plan?->name }}</p>
                         </div>
                         @php($s = $order->status)

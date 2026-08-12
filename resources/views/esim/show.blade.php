@@ -7,16 +7,16 @@
         <div class="lg:col-span-2">
             <div class="card">
                 <div class="flex items-center gap-3">
-                    <span class="flex h-12 w-12 items-center justify-center rounded-full bg-pine/10 text-pine">
+                    <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pine/10 text-pine">
                         <x-icon.globe class="h-6 w-6" />
                     </span>
-                    <div>
-                        <h1 class="text-xl font-semibold text-slate-900">{{ $plan->country_name ?? $plan->region ?? $plan->name }}</h1>
-                        <p class="text-sm text-slate-500">{{ $plan->name }}</p>
+                    <div class="min-w-0">
+                        <h1 class="text-xl font-semibold text-slate-900 break-words">{{ $plan->displayName() }}</h1>
+                        <p class="text-sm text-slate-500 break-words">{{ $plan->name }}</p>
                     </div>
                 </div>
 
-                <dl class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <dl class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <div class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                         <dt class="text-xs text-slate-400">Data</dt>
                         <dd class="text-base font-semibold text-slate-900">{{ $plan->dataLabel() }}</dd>

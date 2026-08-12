@@ -55,7 +55,7 @@
                                 @endif
                             </span>
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-slate-900">{{ $plan->country_name ? \App\Support\CountryNormalizer::canonical($plan->country_name, $plan->country_code) : ($plan->region ?? $plan->name) }}</p>
+                                <p class="truncate text-sm font-medium text-slate-900">{{ $plan->displayName() }}</p>
                                 <p class="truncate text-xs text-slate-400">{{ $plan->name }}</p>
                             </div>
                         </div>

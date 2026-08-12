@@ -85,6 +85,12 @@
     body {
         @apply bg-[#f1f1f0] text-slate-800 antialiased;
     }
+    /* Long unbroken strings (code lists, URLs, IDs) wrap to a new line instead
+       of overflowing or being clipped out of their container. Elements that opt
+       into `truncate` still truncate; this only governs natural wrapping. */
+    h1, h2, h3, h4, h5, h6, p, span, a, li, dd, dt, td, th, label, button, figcaption {
+        overflow-wrap: break-word;
+    }
 }
 
 @layer components {
@@ -134,10 +140,10 @@
        faint top-to-bottom gloss so the surface catches light like glass. */
     .card {
         @apply rounded-[var(--radius-card)] bg-white p-6 ring-1 ring-slate-200/60;
-        /* Visible glossy sheen: a bright band at the top easing into a soft
-           light-grey base reads as a smooth, convex glass surface. Coloured
-           cards (only the gold wallet hero) override background-image locally. */
-        background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 10%, #f2f3f1 58%, #eaece9 100%);
+        /* Bright, mostly-white surface with just a whisper of sheen at the
+           bottom, so content stays easy to read while the card still reads as
+           glass. Coloured cards (only the gold wallet hero) override this. */
+        background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #f7f8f6 100%);
         box-shadow: var(--shadow-card);
     }
 
@@ -146,7 +152,7 @@
        so they get the identical premium finish. Add your own padding/layout. */
     .surface {
         @apply rounded-[var(--radius-card)] bg-white ring-1 ring-slate-200/60;
-        background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 10%, #f2f3f1 58%, #eaece9 100%);
+        background-image: linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #f7f8f6 100%);
         box-shadow: var(--shadow-card);
     }
 

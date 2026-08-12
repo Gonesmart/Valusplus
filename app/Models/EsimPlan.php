@@ -73,4 +73,49 @@ class EsimPlan extends Model
 
         return $days > 0 ? $days.' '.($days === 1 ? 'day' : 'days') : '—';
     }
+
+    /**
+     * Storefront title. A regional plan's country_name is a raw list of country
+     * codes ("NO,DE,BE,FI,...") which is unreadable and overflows, so it becomes
+     * a clean region label like "Europe 35+ areas". A single-country plan keeps
+     * its normalised country name ("United States").
+     */
+    public function displayName(): string
+    {
+        $name = trim((string) $this->country_name);
+
+        if ($name === '') {
+            return trim((string) ($this->region ?: $this->name)) ?: 'eSIM';
+        }
+
+        $codes = array_values(array_filter(
+            array_map('trim', preg_split('/[,\/|]+/', $name) ?: []),
+            fn ($c) => $c !== ''
+        ));
+
+        // Two or more codes => a regional / multi-country plan.
+        if (count($codes) >= 2) {
+            $region = trim((string) $this->region);
+            if ($region === '') {
+                $region = trim(\Illuminate\Support\Str::before((string) $this->name, '('));
+            }
+            $region = $region !== '' ? $region : 'Multi-country';
+
+            $count = $this->areaCount() ?? count($codes);
+
+            return "{$region} {$count}+ areas";
+        }
+
+        return \App\Support\CountryNormalizer::canonical($this->country_name, $this->country_code);
+    }
+
+    /** Area count parsed from a plan name like "Europe (35 areas) ...", if present. */
+    private function areaCount(): ?int
+    {
+        if (preg_match('/\((\d+)\+?\s*areas?\)/i', (string) $this->name, $m)) {
+            return (int) $m[1];
+        }
+
+        return null;
+    }
 }

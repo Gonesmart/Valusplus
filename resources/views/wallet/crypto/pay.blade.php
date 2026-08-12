@@ -22,7 +22,7 @@
                 </div>
             </div>
 
-            <div class="mt-6 space-y-3 rounded-[var(--radius-control)] bg-slate-50 p-4">
+            <div class="mt-6 space-y-3 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 p-4">
                 <div>
                     <p class="text-sm text-slate-500">Address ({{ $network }})</p>
                     <x-copyable :value="$deposit->pay_address" label="Copy address"

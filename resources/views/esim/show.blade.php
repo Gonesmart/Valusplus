@@ -17,15 +17,15 @@
                 </div>
 
                 <dl class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                    <div class="rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                    <div class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                         <dt class="text-xs text-slate-400">Data</dt>
                         <dd class="text-base font-semibold text-slate-900">{{ $plan->dataLabel() }}</dd>
                     </div>
-                    <div class="rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                    <div class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                         <dt class="text-xs text-slate-400">Validity</dt>
                         <dd class="text-base font-semibold text-slate-900">{{ $plan->durationLabel() }}</dd>
                     </div>
-                    <div class="rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                    <div class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                         <dt class="text-xs text-slate-400">Network</dt>
                         <dd class="text-base font-semibold text-slate-900">{{ $plan->speed ?? '4G/5G' }}</dd>
                     </div>

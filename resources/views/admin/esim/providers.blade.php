@@ -48,17 +48,17 @@
                 </div>
 
                 <dl class="mt-4 grid grid-cols-3 gap-3 text-center">
-                    <div class="rounded-[var(--radius-control)] bg-slate-50 px-2 py-3">
+                    <div class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-2 py-3">
                         <dt class="text-[11px] text-slate-400">Balance</dt>
                         <dd class="text-sm font-semibold text-slate-800">
                             @if ($row['balance'] !== null) ${{ number_format($row['balance'], 2) }} @else , @endif
                         </dd>
                     </div>
-                    <div class="rounded-[var(--radius-control)] bg-slate-50 px-2 py-3">
+                    <div class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-2 py-3">
                         <dt class="text-[11px] text-slate-400">Plans</dt>
                         <dd class="text-sm font-semibold text-slate-800">{{ number_format($row['plans']) }}</dd>
                     </div>
-                    <div class="rounded-[var(--radius-control)] bg-slate-50 px-2 py-3">
+                    <div class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-2 py-3">
                         <dt class="text-[11px] text-slate-400">Active</dt>
                         <dd class="text-sm font-semibold text-slate-800">{{ number_format($row['active_plans']) }}</dd>
                     </div>

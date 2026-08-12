@@ -33,7 +33,7 @@
                 </div>
             </div>
 
-            <div class="rounded-[var(--radius-control)] bg-slate-50 px-4 py-3 text-sm text-slate-500">
+            <div class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3 text-sm text-slate-500">
                 {{ $vendor->products_count }} product(s) listed.
             </div>
 

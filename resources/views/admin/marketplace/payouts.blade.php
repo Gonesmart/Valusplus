@@ -37,7 +37,7 @@
                     <span class="shrink-0 rounded-full px-3 py-1 text-xs font-medium {{ $cls }}">{{ $payout->status->label() }}</span>
                 </div>
 
-                <div class="mt-3 rounded-[var(--radius-control)] bg-slate-50 px-3 py-2">
+                <div class="mt-3 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-3 py-2">
                     <p class="text-[11px] font-medium text-slate-400">Pay to</p>
                     <p class="whitespace-pre-line text-sm text-slate-700">{{ $payout->destination }}</p>
                 </div>

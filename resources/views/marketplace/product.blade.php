@@ -34,7 +34,7 @@
                 @endif
 
                 @if ($product->terms)
-                    <div class="mt-6 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                    <div class="mt-6 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                         <p class="text-xs font-semibold text-slate-500">Terms &amp; instructions</p>
                         <p class="mt-1 text-sm text-slate-600">{{ $product->terms }}</p>
                     </div>

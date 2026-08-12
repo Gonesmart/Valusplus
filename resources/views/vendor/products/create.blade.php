@@ -51,13 +51,13 @@
                 <textarea id="terms" name="terms" rows="2" class="field-input">{{ old('terms') }}</textarea>
             </div>
 
-            <label class="flex items-start gap-3 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+            <label class="flex items-start gap-3 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                 <input type="checkbox" name="rights_attested" value="1" @checked(old('rights_attested')) class="mt-0.5 rounded border-slate-300 text-pine focus:ring-pine" required>
                 <span class="text-sm text-slate-700">I own, or am authorised to resell, the accounts I will list under this product, per the <a href="{{ route('policy') }}" class="font-medium text-pine underline" target="_blank" rel="noopener">Anti-Fraud Policy</a>.</span>
             </label>
             @error('rights_attested') <p class="field-error">{{ $message }}</p> @enderror
 
-            <p class="rounded-[var(--radius-control)] bg-slate-50 px-4 py-3 text-xs text-slate-500">
+            <p class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3 text-xs text-slate-500">
                 Step 1 of 2. Next, you'll add the account credentials, then submit the product for admin review.
             </p>
             <button type="submit" class="btn-primary w-full justify-center">Next: add accounts</button>

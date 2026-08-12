@@ -56,7 +56,7 @@
                     @error('links') <p class="field-error">{{ $message }}</p> @enderror
                 </div>
 
-                <label class="flex items-start gap-3 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                <label class="flex items-start gap-3 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                     <input type="checkbox" name="rights_attested" value="1" @checked(old('rights_attested')) class="mt-0.5 rounded border-slate-300 text-pine focus:ring-pine" required>
                     <span class="text-sm text-slate-700">I confirm I own, or am authorised to resell, every account I list, and I agree to the <a href="{{ route('policy') }}" class="font-medium text-pine underline" target="_blank" rel="noopener">Anti-Fraud Policy</a> and <a href="{{ route('terms') }}" class="font-medium text-pine underline" target="_blank" rel="noopener">Terms</a>.</span>
                 </label>

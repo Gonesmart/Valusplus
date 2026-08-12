@@ -23,7 +23,7 @@
             </div>
 
             @if ($order->status === OrderStatus::Pending)
-                <div class="mt-6 flex items-center justify-between rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                <div class="mt-6 flex items-center justify-between rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                     <div class="flex items-center gap-2 text-sm text-slate-600">
                         <span class="h-2 w-2 animate-pulse rounded-full" style="background-color: var(--zone-primary);"></span>
                         Waiting for your verification code…
@@ -50,7 +50,7 @@
                     @endif
                 </div>
             @else
-                <div class="mt-6 rounded-[var(--radius-control)] bg-slate-50 p-4 ring-1 ring-inset ring-slate-200">
+                <div class="mt-6 rounded-[var(--radius-control)] bg-slate-100 p-4 ring-1 ring-inset ring-slate-200">
                     <p class="text-sm font-medium text-slate-700">
                         @if ($order->status === OrderStatus::Expired)
                             This number expired before a code arrived.

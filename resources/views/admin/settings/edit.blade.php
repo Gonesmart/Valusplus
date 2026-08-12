@@ -169,7 +169,7 @@
                     <a href="{{ route('admin.esim.providers.index') }}" class="font-medium text-pine underline">eSIM Providers</a> page.
                 </p>
 
-                <label class="mt-4 flex items-center justify-between gap-4 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                <label class="mt-4 flex items-center justify-between gap-4 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                     <span class="min-w-0">
                         <span class="block text-sm font-medium text-slate-800">Show eSIM storefront to customers</span>
                         <span class="block text-xs text-slate-400">Master switch for the "Buy eSIM" / "My eSIMs" pages. Keep off until a provider is enabled and plans are priced.</span>
@@ -274,17 +274,17 @@
                 </p>
 
                 <div class="mt-4 grid grid-cols-2 gap-3 sm:max-w-sm">
-                    <div class="rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                    <div class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                         <p class="text-xs text-slate-400">Active vendors</p>
                         <p class="text-lg font-semibold text-slate-900">{{ number_format($marketplaceVendorCount) }}</p>
                     </div>
-                    <div class="rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                    <div class="rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                         <p class="text-xs text-slate-400">Live products</p>
                         <p class="text-lg font-semibold text-slate-900">{{ number_format($marketplaceProductCount) }}</p>
                     </div>
                 </div>
 
-                <label class="mt-4 flex items-center justify-between gap-4 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+                <label class="mt-4 flex items-center justify-between gap-4 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
                     <span class="min-w-0">
                         <span class="block text-sm font-medium text-slate-800">Show the Marketplace to customers</span>
                         <span class="block text-xs text-slate-400">Turn on once you have approved vendors with priced, in-stock products. Takes effect on save.</span>

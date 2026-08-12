@@ -33,7 +33,7 @@
              Filters are carried as hidden fields so "select all matching" can
              re-resolve the exact filtered set on the server. --}}
         <form id="esim-bulk" method="POST" action="{{ route('admin.esim.plans.bulk') }}"
-              class="mb-4 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3">
+              class="mb-4 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
             @csrf
             <input type="hidden" name="search" value="{{ $search }}">
             <input type="hidden" name="provider" value="{{ $provider }}">

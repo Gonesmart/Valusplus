@@ -34,7 +34,7 @@
                     <span class="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">₦{{ number_format((float) ($dispute->order?->amount_ngn ?? 0), 2) }}</span>
                 </div>
 
-                <p class="mt-3 rounded-[var(--radius-control)] bg-slate-50 px-3 py-2 text-sm text-slate-600">{{ $dispute->reason }}</p>
+                <p class="mt-3 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-3 py-2 text-sm text-slate-600">{{ $dispute->reason }}</p>
 
                 @if ($dispute->status->isActive())
                     {{-- Action bar --}}

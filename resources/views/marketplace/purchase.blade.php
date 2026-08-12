@@ -42,7 +42,7 @@
 
             @php($until = $order->protection_until ? ' until '.$order->protection_until->format('M j, g:ia') : '')
             @php($canDispute = $order->status->value === 'held' && $order->protection_until && $order->protection_until->isFuture())
-            <div class="flex items-start gap-2 rounded-[var(--radius-control)] bg-slate-50 px-4 py-3 text-xs text-slate-500">
+            <div class="flex items-start gap-2 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3 text-xs text-slate-500">
                 <x-icon.shield-check class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
                 <span>Covered by 48-hour buyer protection{{ $until }}. If something is wrong with this order, open a dispute below and our team will review it.</span>
             </div>

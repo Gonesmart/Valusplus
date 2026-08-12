@@ -19,7 +19,7 @@
                 </p>
             </div>
 
-            <div class="mt-6 space-y-3 rounded-[var(--radius-control)] bg-slate-50 p-4">
+            <div class="mt-6 space-y-3 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 p-4">
                 <div class="flex items-center justify-between gap-4">
                     <span class="text-sm text-slate-500">Bank</span>
                     <span class="text-sm font-semibold text-slate-800">{{ $meta['bank_name'] ?? ', ' }}</span>

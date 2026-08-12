@@ -75,6 +75,7 @@
             .toast{transition:opacity .2s ease;}
         }
     </style>
+    @include('partials.tiktok-pixel')
 </head>
 <body>
     <main class="card">

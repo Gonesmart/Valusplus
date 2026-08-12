@@ -1,7 +1,7 @@
 {{-- TikTok Pixel. Renders only when an admin has saved a Pixel ID on the
      Settings page (Setting `tiktok_pixel_id`). The ID is validated to be
      alphanumeric, so it is safe to interpolate into the script below. --}}
-@php($ttqPixelId = trim((string) \App\Models\Setting::get('tiktok_pixel_id', '')))
+@php($ttqPixelId = rescue(fn () => trim((string) \App\Models\Setting::get('tiktok_pixel_id', '')), '', false))
 @if ($ttqPixelId !== '')
     <!-- TikTok Pixel Code Start -->
     <script>
@@ -13,6 +13,9 @@
       ttq.load('{{ $ttqPixelId }}');
       ttq.page();
     }(window, document, 'ttq');
+    @if (session('tiktok_track'))
+      ttq.track('{{ session('tiktok_track') }}');
+    @endif
     </script>
     <!-- TikTok Pixel Code End -->
 @endif

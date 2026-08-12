@@ -33,6 +33,11 @@ class RegisteredUserController extends Controller
         // nothing here blocks on an email being sent.
         Auth::login($user);
 
+        // Fire the TikTok "CompleteRegistration" event on the page they land on
+        // (the pixel partial reads this flash and calls ttq.track). Only does
+        // anything when a Pixel ID is configured.
+        session()->flash('tiktok_track', 'CompleteRegistration');
+
         return redirect()->route('dashboard');
     }
 }

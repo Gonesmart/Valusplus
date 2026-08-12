@@ -45,6 +45,7 @@
         .link:hover { border-bottom-color:var(--gold); }
         @media (prefers-reduced-motion:reduce){ .btn{transition:none;} }
     </style>
+    @include('partials.tiktok-pixel')
 </head>
 <body>
     <main class="card">

@@ -32,6 +32,25 @@ class TikTokPixelTest extends TestCase
         $this->get('/faq')->assertOk()->assertDontSee('TikTok Pixel Code Start', false);
     }
 
+    public function test_pixel_is_on_the_homepage(): void
+    {
+        Setting::set('tiktok_pixel_id', 'HOMEPIXEL01');
+
+        $this->get('/')->assertOk()->assertSee("ttq.load('HOMEPIXEL01')", false);
+    }
+
+    public function test_registration_fires_complete_registration_event(): void
+    {
+        Setting::set('tiktok_pixel_id', 'REGPIXEL01');
+
+        $this->followingRedirects()->post(route('register'), [
+            'name' => 'New User',
+            'email' => 'new-user@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertOk()->assertSee("ttq.track('CompleteRegistration')", false);
+    }
+
     public function test_admin_can_save_pixel_id_from_a_pasted_snippet(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin, 'email_verified_at' => now()]);

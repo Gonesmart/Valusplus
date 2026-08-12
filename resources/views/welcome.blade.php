@@ -53,6 +53,7 @@
   @media (prefers-reduced-motion: reduce){ .reveal{opacity:1;transform:none;transition:none} .blip,.drop{animation:none} .lift:hover,.press:hover,.press:active{transform:none} }
   .grain-dark { background-image: none; }
 </style>
+@include('partials.tiktok-pixel')
 </head>
 <body class="font-sans text-pine antialiased selection:bg-gold/30">
 

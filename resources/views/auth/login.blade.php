@@ -18,7 +18,7 @@
                 <label for="password" class="field-label">Password</label>
                 <a href="{{ route('password.request') }}" class="text-sm font-semibold" style="color: var(--zone-accent);">Forgot password?</a>
             </div>
-            <input id="password" type="password" name="password" required autocomplete="current-password" class="field-input">
+            <x-password-input id="password" name="password" autocomplete="current-password" required />
         </div>
 
         <div class="flex items-center justify-between">

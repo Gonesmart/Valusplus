@@ -58,5 +58,21 @@
 
 @include('partials.site-footer')
 
+<script>
+  // Show/hide password toggle (delegated; works for any password-input field).
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-toggle-password]');
+    if (!btn) return;
+    var input = document.getElementById(btn.getAttribute('data-toggle-password'));
+    if (!input) return;
+    var reveal = input.type === 'password';
+    input.type = reveal ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+    btn.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+    var eye = btn.querySelector('.pw-eye'), off = btn.querySelector('.pw-eye-off');
+    if (eye && off) { eye.style.display = reveal ? 'none' : ''; off.style.display = reveal ? '' : 'none'; }
+  });
+</script>
+
 </body>
 </html>

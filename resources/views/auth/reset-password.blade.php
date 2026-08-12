@@ -17,7 +17,7 @@
 
         <div>
             <label for="password" class="field-label">New password</label>
-            <input id="password" type="password" name="password" required autocomplete="new-password" class="field-input">
+            <x-password-input id="password" name="password" autocomplete="new-password" required />
             @error('password')
                 <p class="field-error">{{ $message }}</p>
             @enderror
@@ -25,7 +25,7 @@
 
         <div>
             <label for="password_confirmation" class="field-label">Confirm new password</label>
-            <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" class="field-input">
+            <x-password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" required />
         </div>
 
         <button type="submit" class="btn-primary w-full">Reset password</button>

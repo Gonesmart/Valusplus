@@ -168,6 +168,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
     Route::post('/settings/test-connection/transactpay', [\App\Http\Controllers\Admin\SettingController::class, 'testTransactPay'])->name('settings.test-connection.transactpay');
     Route::post('/settings/test-connection/nowpayments', [\App\Http\Controllers\Admin\SettingController::class, 'testNowPayments'])->name('settings.test-connection.nowpayments');
+    Route::get('/emails', [\App\Http\Controllers\Admin\EmailTemplateController::class, 'index'])->name('emails.index');
+    Route::put('/emails/{key}', [\App\Http\Controllers\Admin\EmailTemplateController::class, 'update'])->name('emails.update');
+    Route::post('/emails/{key}/reset', [\App\Http\Controllers\Admin\EmailTemplateController::class, 'reset'])->name('emails.reset');
 
     Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/{provider}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])->name('reports.show');

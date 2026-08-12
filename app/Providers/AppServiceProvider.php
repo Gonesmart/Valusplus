@@ -78,24 +78,28 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('sms-api-purchase', fn (Request $request) => Limit::perMinute(30)->by($by($request)));
         RateLimiter::for('sms-api-poll', fn (Request $request) => Limit::perMinute(60)->by($by($request)));
 
-        // Brand the built-in ResetPassword notification as DeraAuth, no
-        // provider/supplier names ever enter this flow, so there's nothing
-        // to mask here, just tone. Token generation/expiry stays entirely
-        // Laravel's (Password broker), only the mail's subject/body change.
+        // Password-reset email uses the admin-editable "password_reset" template
+        // (subject + body, branded layout). Token generation/expiry stays
+        // entirely Laravel's (Password broker); only the mail content changes.
         ResetPassword::toMailUsing(function (object $notifiable, string $token): MailMessage {
-            $app = config('app.name');
             $url = route('password.reset', [
                 'token' => $token,
                 'email' => $notifiable->getEmailForPasswordReset(),
             ]);
 
+            $data = [
+                'name' => (string) ($notifiable->name ?? 'there'),
+                'app_name' => (string) config('app.name'),
+                'expires' => (string) config('auth.passwords.users.expire', 60),
+            ];
+
             return (new MailMessage)
-                ->subject('Reset your '.$app.' password')
-                ->greeting('Hello!')
-                ->line('You are receiving this email because we received a password reset request for your '.$app.' account.')
-                ->action('Reset Password', $url)
-                ->line('This password reset link will expire in '.config('auth.passwords.users.expire').' minutes.')
-                ->line('If you did not request a password reset, no further action is required.');
+                ->subject(\App\Support\EmailTemplates::subject('password_reset', $data))
+                ->view('emails.template', [
+                    'body' => \App\Support\EmailTemplates::body('password_reset', $data),
+                    'actionText' => \App\Support\EmailTemplates::actionText('password_reset'),
+                    'actionUrl' => $url,
+                ]);
         });
 
         // Sidebar count badges, computed once per dashboard render so every

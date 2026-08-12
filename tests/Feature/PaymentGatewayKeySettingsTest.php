@@ -105,7 +105,9 @@ class PaymentGatewayKeySettingsTest extends TestCase
     {
         $user = User::factory()->create(['email_verified_at' => now()]);
 
-        $this->actingAs($user)->get(route('admin.settings.edit'))->assertForbidden();
+        // A GET to an admin page redirects a non-admin to their dashboard; write
+        // verbs still hard-fail with 403.
+        $this->actingAs($user)->get(route('admin.settings.edit'))->assertRedirect(route('dashboard'));
         $this->actingAs($user)->put(route('admin.settings.update'), $this->baseSettings())->assertForbidden();
         $this->actingAs($user)->post(route('admin.settings.test-connection.transactpay'))->assertForbidden();
         $this->actingAs($user)->post(route('admin.settings.test-connection.nowpayments'))->assertForbidden();

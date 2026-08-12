@@ -79,7 +79,7 @@ class AdminReportsDrilldownTest extends TestCase
         $this->get(route('admin.reports.show', 'hero'))->assertRedirect(route('login'));
 
         $customer = User::factory()->create(['role' => UserRole::User, 'email_verified_at' => now()]);
-        $this->actingAs($customer)->get(route('admin.reports.show', 'hero'))->assertForbidden();
+        $this->actingAs($customer)->get(route('admin.reports.show', 'hero'))->assertRedirect(route('dashboard'));
     }
 
     public function test_drilldown_404s_on_an_unknown_provider_key(): void

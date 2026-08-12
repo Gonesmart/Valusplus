@@ -63,7 +63,7 @@ class RegistrationTest extends TestCase
     public function test_public_customer_cannot_reach_admin(): void
     {
         $this->register();
-        $this->get('/admin')->assertForbidden();
+        $this->get('/admin')->assertRedirect(route('dashboard'));
     }
 
     public function test_customer_cannot_view_another_users_order(): void

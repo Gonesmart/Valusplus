@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -48,7 +49,7 @@ class ProductController extends Controller
             'category_id' => ['required', 'exists:marketplace_categories,id'],
             'description' => ['required', 'string', 'max:4000'],
             'price_ngn' => ['required', 'numeric', 'min:1', 'max:100000000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'preview_link' => ['nullable', 'url', 'max:2000', $this->safeUrlRule()],
             'terms' => ['nullable', 'string', 'max:2000'],
             'rights_attested' => ['accepted'],
@@ -119,7 +120,9 @@ class ProductController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'price_ngn' => ['required', 'numeric', 'min:1', 'max:100000000'],
             'description' => ['required', 'string', 'max:4000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            // Every product must carry an image. Only demand a new upload when the
+            // product doesn't already have one, editing keeps the existing image.
+            'image' => [Rule::requiredIf(! $product->image_path), 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'preview_link' => ['nullable', 'url', 'max:2000', $this->safeUrlRule()],
             'terms' => ['nullable', 'string', 'max:2000'],
             // Only meaningful for an already-approved product (toggle live/paused).
@@ -163,16 +166,17 @@ class ProductController extends Controller
         $image = $product->image_path;
 
         // Only unsold stock goes with the product; sold inventory (tied to a
-        // completed order) is kept. Block delete if the product has live orders
-        // still within buyer protection to avoid orphaning an active purchase.
+        // completed order) is kept. A product with past orders can't be
+        // hard-deleted, the orders table references it (FK) and its buyers paid
+        // for those credentials, so it's hidden instead of orphaning a purchase.
         $product->inventory()->where('status', InventoryStatus::Available)->delete();
 
-        if ($product->inventory()->exists()) {
-            // Still has sold/held stock, hide instead of hard-deleting.
+        if ($product->orders()->exists() || $product->inventory()->exists()) {
+            // Still has orders or sold/held stock, hide instead of hard-deleting.
             $product->update(['status' => ProductStatus::Paused]);
 
             return redirect()->route('vendor.products.index')
-                ->with('status', "\"{$name}\" has sold accounts, so it was hidden rather than deleted.");
+                ->with('status', "\"{$name}\" has past orders, so it was hidden rather than deleted.");
         }
 
         $product->delete();

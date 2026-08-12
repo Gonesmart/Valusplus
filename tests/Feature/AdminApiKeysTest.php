@@ -67,6 +67,6 @@ class AdminApiKeysTest extends TestCase
     public function test_api_clients_page_is_admin_only(): void
     {
         $this->actingAs(User::factory()->create(['role' => UserRole::User]))
-            ->get(route('admin.api-clients.index'))->assertForbidden();
+            ->get(route('admin.api-clients.index'))->assertRedirect(route('dashboard'));
     }
 }

@@ -101,10 +101,20 @@ class ProductController extends Controller
     {
         $name = $product->name;
 
-        DB::transaction(function () use ($product) {
-            // Only unsold stock is removed with the product; sold inventory is
-            // kept (it's tied to a completed order and its credentials).
+        // A product with past orders can't be hard-deleted: the orders table
+        // references it (FK), and its sold inventory holds credentials a buyer
+        // already paid for. Hide it instead (clears only unsold stock), so the
+        // delete never hits a foreign-key violation.
+        if ($product->orders()->exists()) {
             $product->inventory()->where('status', \App\Enums\InventoryStatus::Available)->delete();
+            $product->update(['status' => ProductStatus::Paused]);
+
+            return redirect()->route('admin.marketplace.products.index')
+                ->with('status', "\"{$name}\" has past orders, so it was hidden rather than deleted.");
+        }
+
+        DB::transaction(function () use ($product) {
+            $product->inventory()->delete();
             $product->delete();
         });
 

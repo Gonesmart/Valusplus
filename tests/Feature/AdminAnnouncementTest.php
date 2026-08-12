@@ -122,7 +122,9 @@ class AdminAnnouncementTest extends TestCase
     {
         $user = User::factory()->create(['email_verified_at' => now()]);
 
-        $this->actingAs($user)->get(route('admin.announcement.edit'))->assertForbidden();
+        // A GET to an admin page redirects a non-admin to their dashboard; a write
+        // verb still hard-fails with 403.
+        $this->actingAs($user)->get(route('admin.announcement.edit'))->assertRedirect(route('dashboard'));
         $this->actingAs($user)->put(route('admin.announcement.update'), ['body' => 'x'])->assertForbidden();
     }
 }

@@ -157,6 +157,6 @@ class EsimAdminTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => UserRole::User]))
             ->get(route('admin.esim.plans.index'))
-            ->assertForbidden();
+            ->assertRedirect(route('dashboard'));
     }
 }

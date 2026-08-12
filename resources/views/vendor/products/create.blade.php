@@ -34,12 +34,7 @@
                 <textarea id="description" name="description" rows="4" class="field-input" required>{{ old('description') }}</textarea>
                 @error('description') <p class="field-error">{{ $message }}</p> @enderror
             </div>
-            <div>
-                <label for="image" class="field-label">Product image <span class="text-slate-400">(optional)</span></label>
-                <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp" class="field-input">
-                <p class="mt-1 text-xs text-slate-400">A cover image for the product. JPG, PNG or WebP, up to 2MB.</p>
-                @error('image') <p class="field-error">{{ $message }}</p> @enderror
-            </div>
+            <x-image-upload name="image" label="Product image" :required="true" />
             <div>
                 <label for="preview_link" class="field-label">Preview link <span class="text-slate-400">(optional)</span></label>
                 <input id="preview_link" name="preview_link" type="url" value="{{ old('preview_link') }}" placeholder="https://..." class="field-input">

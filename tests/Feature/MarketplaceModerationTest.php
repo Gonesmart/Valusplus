@@ -13,7 +13,9 @@ use App\Models\MarketplaceProduct;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -59,16 +61,20 @@ class MarketplaceModerationTest extends TestCase
             'vendor_id' => $vendor->id, 'category_id' => $this->category()->id,
             'name' => 'Premium VPN', 'slug' => 'premium-vpn-'.uniqid(),
             'description' => 'A VPN account', 'price_ngn' => 5000, 'status' => $status,
+            // Every product carries an image; seed one so edits don't require re-upload.
+            'image_path' => 'products/seed.jpg',
         ]);
     }
 
     public function test_new_product_is_saved_as_draft_not_live(): void
     {
+        Storage::fake('public');
         [$user] = $this->vendorUser();
 
         $this->actingAs($user)->post(route('vendor.products.store'), [
             'name' => 'Premium VPN', 'category_id' => $this->category()->id,
             'description' => 'A VPN account', 'price_ngn' => 5000, 'rights_attested' => '1',
+            'image' => UploadedFile::fake()->image('cover.jpg'),
         ])->assertRedirect();
 
         $product = MarketplaceProduct::firstWhere('name', 'Premium VPN');

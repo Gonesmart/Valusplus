@@ -48,6 +48,6 @@ class MarketplaceCategoryTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => UserRole::User]))
             ->get(route('admin.marketplace.categories.index'))
-            ->assertForbidden();
+            ->assertRedirect(route('dashboard'));
     }
 }

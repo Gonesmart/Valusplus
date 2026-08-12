@@ -43,6 +43,12 @@ class MarketplaceProduct extends Model
         return $this->hasMany(MarketplaceInventory::class, 'product_id');
     }
 
+    /** @return HasMany<MarketplaceOrder, $this> */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(MarketplaceOrder::class, 'product_id');
+    }
+
     /** @param  Builder<MarketplaceProduct>  $query */
     public function scopeActive(Builder $query): void
     {

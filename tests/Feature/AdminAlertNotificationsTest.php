@@ -11,7 +11,9 @@ use App\Models\MarketplaceCategory;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -48,6 +50,7 @@ class AdminAlertNotificationsTest extends TestCase
     public function test_product_listing_emails_admins(): void
     {
         Mail::fake();
+        Storage::fake('public');
         $admin = User::factory()->create(['role' => UserRole::Admin, 'email_verified_at' => now()]);
         $user = User::factory()->create();
         Vendor::create([
@@ -61,6 +64,7 @@ class AdminAlertNotificationsTest extends TestCase
         $this->actingAs($user)->post(route('vendor.products.store'), [
             'name' => 'Premium VPN', 'category_id' => $category->id,
             'description' => 'A VPN account', 'price_ngn' => 5000, 'rights_attested' => '1',
+            'image' => UploadedFile::fake()->image('cover.jpg'),
         ])->assertRedirect();
 
         $product = \App\Models\MarketplaceProduct::firstWhere('name', 'Premium VPN');

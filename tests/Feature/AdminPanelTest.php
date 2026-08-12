@@ -26,10 +26,10 @@ class AdminPanelTest extends TestCase
         return User::factory()->create(['role' => UserRole::User, 'email_verified_at' => now()]);
     }
 
-    public function test_non_admin_is_blocked_from_admin_area(): void
+    public function test_non_admin_is_redirected_from_admin_area_to_their_dashboard(): void
     {
-        $this->actingAs($this->customer())->get('/admin')->assertForbidden();
-        $this->actingAs($this->customer())->get(route('admin.settings.edit'))->assertForbidden();
+        $this->actingAs($this->customer())->get('/admin')->assertRedirect(route('dashboard'));
+        $this->actingAs($this->customer())->get(route('admin.settings.edit'))->assertRedirect(route('dashboard'));
     }
 
     public function test_guest_is_redirected_from_admin_area(): void

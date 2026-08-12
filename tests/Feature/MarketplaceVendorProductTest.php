@@ -10,6 +10,8 @@ use App\Models\MarketplaceProduct;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -44,14 +46,30 @@ class MarketplaceVendorProductTest extends TestCase
 
     public function test_vendor_can_create_a_product_with_attestation(): void
     {
+        Storage::fake('public');
         [$user] = $this->vendorUser();
 
         $this->actingAs($user)->post(route('vendor.products.store'), [
             'name' => 'Premium VPN', 'category_id' => $this->category()->id,
             'description' => 'A VPN account', 'price_ngn' => 5000, 'rights_attested' => '1',
+            'image' => UploadedFile::fake()->image('cover.jpg'),
         ])->assertRedirect();
 
-        $this->assertSame(1, MarketplaceProduct::where('name', 'Premium VPN')->count());
+        $product = MarketplaceProduct::where('name', 'Premium VPN')->firstOrFail();
+        $this->assertNotNull($product->image_path);
+        Storage::disk('public')->assertExists($product->image_path);
+    }
+
+    public function test_product_creation_requires_an_image(): void
+    {
+        [$user] = $this->vendorUser();
+
+        $this->actingAs($user)->post(route('vendor.products.store'), [
+            'name' => 'No Image', 'category_id' => $this->category()->id,
+            'description' => 'A VPN account', 'price_ngn' => 5000, 'rights_attested' => '1',
+        ])->assertSessionHasErrors('image');
+
+        $this->assertSame(0, MarketplaceProduct::count());
     }
 
     public function test_product_creation_requires_the_rights_attestation(): void

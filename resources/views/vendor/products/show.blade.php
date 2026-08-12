@@ -91,15 +91,8 @@
                     <label class="field-label">Terms</label>
                     <textarea name="terms" rows="2" class="field-input">{{ old('terms', $product->terms) }}</textarea>
                 </div>
-                <div>
-                    <label for="image" class="field-label">Product image</label>
-                    @if ($product->image_path)
-                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) }}" alt="{{ $product->name }}" class="mb-2 h-24 w-24 rounded-[var(--radius-control)] object-cover ring-1 ring-slate-200">
-                    @endif
-                    <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp" class="field-input">
-                    <p class="mt-1 text-xs text-slate-400">Upload to {{ $product->image_path ? 'replace the current image' : 'add a cover image' }}. JPG, PNG or WebP, up to 2MB.</p>
-                    @error('image') <p class="field-error">{{ $message }}</p> @enderror
-                </div>
+                <x-image-upload name="image" label="Product image" :required="! $product->image_path"
+                    :current="$product->image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($product->image_path) : null" />
                 <div class="flex items-center justify-between gap-3">
                     <button type="submit" class="btn-secondary">Save changes</button>
                 </div>

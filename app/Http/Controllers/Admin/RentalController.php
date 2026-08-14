@@ -56,6 +56,21 @@ class RentalController extends Controller
     }
 
     /**
+     * Full read-only detail of one rental for investigation: the real provider
+     * (admin-only), the provider order id, phone number, the received code, and
+     * the money/refund fields.
+     */
+    public function show(Order $order): View
+    {
+        $order->load(['user', 'service', 'country']);
+
+        return view('admin.rentals.show', [
+            'order' => $order,
+            'toNgn' => fn (float $usd) => $this->metrics->toNgn($usd),
+        ]);
+    }
+
+    /**
      * Admin cancel: no 3-minute wait, no hourly limit (an admin isn't
      * subject to the abuse guard the customer self-cancel path enforces).
      * Audit-logged since it's a real action against a user's order/wallet.

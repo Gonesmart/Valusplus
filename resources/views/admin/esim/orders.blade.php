@@ -46,6 +46,7 @@
                         <th>Profit</th>
                         <th>Status</th>
                         <th>Date</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -65,9 +66,10 @@
                             </td>
                             <td><span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{{ ucfirst($order->status->value) }}</span></td>
                             <td class="text-xs text-slate-500">{{ $order->created_at->format('M j, Y') }}</td>
+                            <td class="text-right"><a href="{{ route('admin.esim.orders.show', $order) }}" class="text-sm font-medium text-pine hover:underline">View</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="py-6 text-center text-sm text-slate-400">No eSIM orders yet.</td></tr>
+                        <tr><td colspan="10" class="py-6 text-center text-sm text-slate-400">No eSIM orders yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>

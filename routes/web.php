@@ -179,6 +179,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/analytics/marketplace', [\App\Http\Controllers\Admin\MarketplaceAnalyticsController::class, 'index'])->name('analytics.marketplace');
 
     Route::get('/rentals', [\App\Http\Controllers\Admin\RentalController::class, 'index'])->name('rentals.index');
+    Route::get('/rentals/{order}', [\App\Http\Controllers\Admin\RentalController::class, 'show'])->name('rentals.show');
     Route::post('/rentals/{order}/cancel', [\App\Http\Controllers\Admin\RentalController::class, 'cancel'])->name('rentals.cancel');
 
     Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
@@ -241,6 +242,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/esim/plans/bulk', [\App\Http\Controllers\Admin\EsimPlanController::class, 'bulk'])->name('esim.plans.bulk');
     Route::put('/esim/plans/{plan}', [\App\Http\Controllers\Admin\EsimPlanController::class, 'update'])->name('esim.plans.update');
     Route::get('/esim/orders', [\App\Http\Controllers\Admin\EsimOrderController::class, 'index'])->name('esim.orders.index');
+    Route::get('/esim/orders/{order}', [\App\Http\Controllers\Admin\EsimOrderController::class, 'show'])->name('esim.orders.show');
 
     // Marketplace admin (Phase 1): vendor vetting + admin-controlled categories.
     Route::get('/vendors/applications', [\App\Http\Controllers\Admin\VendorApplicationController::class, 'index'])->name('vendors.applications');
@@ -260,6 +262,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/marketplace/payouts/{payout}/reject', [\App\Http\Controllers\Admin\PayoutController::class, 'reject'])->name('marketplace.payouts.reject');
 
     // Product moderation + management: approve/reject before live, edit, delete.
+    // Admin order investigation (read-only): buyer, source, delivered credentials.
+    Route::get('/marketplace/orders', [\App\Http\Controllers\Admin\MarketplaceOrderController::class, 'index'])->name('marketplace.orders.index');
+    Route::get('/marketplace/orders/{order}', [\App\Http\Controllers\Admin\MarketplaceOrderController::class, 'show'])->name('marketplace.orders.show');
+
     Route::get('/marketplace/products', [\App\Http\Controllers\Admin\ProductController::class, 'index'])->name('marketplace.products.index');
     Route::get('/marketplace/products/{product}/edit', [\App\Http\Controllers\Admin\ProductController::class, 'edit'])->name('marketplace.products.edit');
     Route::put('/marketplace/products/{product}', [\App\Http\Controllers\Admin\ProductController::class, 'update'])->name('marketplace.products.update');

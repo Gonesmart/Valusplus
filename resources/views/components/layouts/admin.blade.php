@@ -152,6 +152,9 @@
                     <span class="sidebar-count bg-amber-500 text-white">{{ $adminSidebarCounts['pendingProducts'] }}</span>
                 @endif
             </a>
+            <a href="{{ route('admin.marketplace.orders.index') }}" class="sidebar-link {{ request()->routeIs('admin.marketplace.orders.*') ? 'is-active' : '' }}">
+                <x-icon.grid /> <span>Orders</span>
+            </a>
             <a href="{{ route('admin.vendors.index') }}" class="sidebar-link {{ request()->routeIs('admin.vendors.index') || request()->routeIs('admin.vendors.edit') ? 'is-active' : '' }}">
                 <x-icon.users /> <span>Vendors</span>
             </a>

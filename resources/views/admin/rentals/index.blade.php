@@ -43,12 +43,15 @@
                                 <td><x-order-status-badge :status="$o->status" /></td>
                                 <td class="text-slate-500">{{ $o->created_at->format('M j, g:ia') }}</td>
                                 <td>
-                                    @if ($o->status === \App\Enums\OrderStatus::Pending)
-                                        <form method="POST" action="{{ route('admin.rentals.cancel', $o) }}">
-                                            @csrf
-                                            <button type="submit" class="btn-secondary">Cancel</button>
-                                        </form>
-                                    @endif
+                                    <div class="flex items-center gap-2">
+                                        <a href="{{ route('admin.rentals.show', $o) }}" class="text-sm font-medium text-pine hover:underline">View</a>
+                                        @if ($o->status === \App\Enums\OrderStatus::Pending)
+                                            <form method="POST" action="{{ route('admin.rentals.cancel', $o) }}">
+                                                @csrf
+                                                <button type="submit" class="btn-secondary">Cancel</button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

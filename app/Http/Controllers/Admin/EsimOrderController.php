@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\EsimOrderStatus;
 use App\Enums\EsimProvider;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\EsimOrder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -41,6 +42,25 @@ class EsimOrderController extends Controller
             'kpiOrders' => EsimOrder::count(),
             'kpiCompleted' => EsimOrder::where('status', EsimOrderStatus::Completed)->count(),
             'kpiProfit' => (float) EsimOrder::where('profit', '>', 0)->sum('profit'),
+        ]);
+    }
+
+    /**
+     * Full read-only detail of one eSIM order for investigation: the real
+     * provider (admin-only), plan, ICCID + activation data, status and money.
+     * The activation code is a fulfilment credential, so viewing it is audited.
+     */
+    public function show(Request $request, EsimOrder $order): View
+    {
+        $order->load(['user', 'plan', 'profile']);
+
+        if ($order->profile?->activation_code) {
+            AuditLog::record($request->user(), 'esim.activation_viewed', "eSIM order #{$order->id}");
+        }
+
+        return view('admin.esim.show', [
+            'order' => $order,
+            'adminName' => fn (string $key) => EsimProvider::adminName($key),
         ]);
     }
 }

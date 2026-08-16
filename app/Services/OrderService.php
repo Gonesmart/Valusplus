@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\OrderStatus;
 use App\Enums\TransactionType;
 use App\Exceptions\NoProviderAvailableException;
+use App\Exceptions\Providers\ProviderApiException;
 use App\Models\CanonicalService;
 use App\Models\Country;
 use App\Models\Order;
@@ -12,6 +13,7 @@ use App\Models\Service;
 use App\Models\ServicePricing;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\ProviderBalanceAlert;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
@@ -183,8 +185,17 @@ class OrderService
                     'message' => $e->getMessage(),
                 ]);
 
+                // The provider said it can't fund the rental: flag it empty so
+                // the admin bell warns them to top up (cleared on the next sale).
+                if ($e instanceof ProviderApiException && in_array($e->sentinel, ['NO_MONEY', 'NO_BALANCE'], true)) {
+                    ProviderBalanceAlert::flagEmpty($offer->provider);
+                }
+
                 continue;
             }
+
+            // A sale went through: this provider clearly has funds again.
+            ProviderBalanceAlert::clear($offer->provider);
 
             $order = Order::create([
                 'user_id' => $user->id,

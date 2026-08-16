@@ -63,6 +63,14 @@ class ReadinessController extends Controller
         try {
             $balance = $provider->getBalance();
 
+            // Reconcile the out-of-funds alert with the live balance: a positive
+            // balance clears it (e.g. right after a top-up); zero flags it.
+            if ($balance > 0) {
+                \App\Support\ProviderBalanceAlert::clear($key);
+            } else {
+                \App\Support\ProviderBalanceAlert::flagEmpty($key);
+            }
+
             return [
                 'label' => $label,
                 'status' => $balance > 0 ? 'pass' : 'warn',

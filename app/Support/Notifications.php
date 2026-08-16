@@ -10,6 +10,7 @@ use App\Models\MarketplaceProduct;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\VendorApplication;
+use App\Support\ProviderBalanceAlert;
 
 /**
  * Builds the topbar notification feed live from real account data, no separate
@@ -126,6 +127,20 @@ class Notifications
     private static function admin(): array
     {
         $items = collect();
+
+        // Providers that have run out of funds (flagged when they reject a rent
+        // with NO_MONEY/NO_BALANCE, cleared on the next sale). No threshold, this
+        // only fires once a provider actually can't fund a sale.
+        foreach (ProviderBalanceAlert::flagged() as $flag) {
+            $items->push([
+                'key' => 'provider-empty-'.$flag['provider'],
+                'icon' => 'money-bill',
+                'title' => $flag['label'].' balance is empty',
+                'sub' => 'Customers can\'t buy numbers from it, top up the provider',
+                'time' => $flag['since'],
+                'url' => route('admin.readiness.index'),
+            ]);
+        }
 
         $pending = Deposit::where('status', DepositStatus::Pending)->latest()->get();
         if ($pending->isNotEmpty()) {

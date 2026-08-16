@@ -21,6 +21,9 @@ Route::get('/', function () {
 
 // Public info pages (header/footer marketing layout). Static content, so a
 // plain Route::view is enough, no controller needed.
+// Conversion landing page (done-for-you reseller website offer). Standalone,
+// no nav, WhatsApp CTA. Copy/link are in the view.
+Route::view('/reseller', 'reseller')->name('reseller');
 Route::view('/faq', 'legal.faq')->name('faq');
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/anti-fraud-policy', 'legal.anti-fraud')->name('policy');

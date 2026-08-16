@@ -42,7 +42,7 @@
 <div class="w-full bg-amber-400 px-4 py-3 text-center">
   <p class="mx-auto flex max-w-3xl items-center justify-center gap-2 text-[13px] font-bold text-pine sm:text-sm">
     <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd"/></svg>
-    Serious enquiries only — reach out only if you're ready to invest the full ₦300,000.
+    Serious enquiries only. Reach out only if you're ready to invest the full ₦300,000.
   </p>
 </div>
 
@@ -135,7 +135,7 @@
     <p class="mx-auto mt-7 max-w-md text-sm text-white/70">
       Serious enquiries only. Please reach out only if you're ready to invest the full ₦300,000.
     </p>
-    <p class="mt-6 text-xs text-white/55">Also building: boosting · logs · eSIM stores — just DM us.</p>
+    <p class="mt-6 text-xs text-white/55">Also building: boosting, logs and eSIM stores. Just DM us.</p>
   </div>
 </section>
 
@@ -143,7 +143,7 @@
 <div class="fixed inset-x-0 bottom-0 z-50 border-t border-pine/10 bg-white/95 p-3 backdrop-blur sm:hidden">
   <a href="{{ $wa }}" target="_blank" rel="noopener"
      class="flex items-center justify-center gap-2.5 rounded-full bg-grass px-6 py-3.5 text-base font-bold text-white shadow-lg">
-    <x-icon.whatsapp class="h-5 w-5" /> Start on WhatsApp — ₦300k
+    <x-icon.whatsapp class="h-5 w-5" /> Start on WhatsApp · ₦300k
   </a>
 </div>
 <div class="h-20 sm:hidden"></div>

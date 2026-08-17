@@ -8,4 +8,5 @@ enum DepositMethod: string
     case BankTransfer = 'bank_transfer';
     case VirtualAccount = 'virtual_account';
     case Crypto = 'crypto';
+    case ManualTransfer = 'manual_transfer';
 }

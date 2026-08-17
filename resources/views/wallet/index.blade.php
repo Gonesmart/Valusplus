@@ -58,12 +58,28 @@
                 </p>
             </form>
 
-            {{-- Gated on the same config key EnsureCryptoDepositsAreEnabled checks, the flow 404s while it's off, so the link must not render then. --}}
-            @if (config('services.nowpayments.crypto_deposits_enabled') === true)
-                <div class="mt-5 border-t border-slate-100 pt-5">
-                    <a href="{{ route('wallet.crypto.coin') }}" class="btn-accent w-full">
-                        Pay with crypto
-                    </a>
+            @php
+                $cryptoOn = config('services.nowpayments.crypto_deposits_enabled') === true;
+                // Same gate the manual-deposits middleware uses, PLUS an account
+                // number, so we never point a customer at an empty account.
+                $manualOn = (bool) (int) \App\Models\Setting::get('manual_deposit_enabled', 0)
+                    && \App\Models\Setting::get('manual_account_number', '') !== '';
+            @endphp
+
+            @if ($cryptoOn || $manualOn)
+                <div class="mt-5 space-y-3 border-t border-slate-100 pt-5">
+                    <p class="text-center text-xs font-medium uppercase tracking-wide text-slate-400">Or pay another way</p>
+                    @if ($manualOn)
+                        <a href="{{ route('wallet.manual.create') }}" class="btn-secondary w-full">
+                            <x-icon.money-bill class="h-4 w-4" />
+                            Pay by bank transfer
+                        </a>
+                    @endif
+                    @if ($cryptoOn)
+                        <a href="{{ route('wallet.crypto.coin') }}" class="btn-accent w-full">
+                            Pay with crypto
+                        </a>
+                    @endif
                 </div>
             @endif
         </div>

@@ -69,6 +69,53 @@ class DepositController extends Controller
     }
 
     /**
+     * Manual bank-transfer approve, the ONLY place a manual deposit is
+     * credited. Unlike verify() there is no gateway to re-check: the admin has
+     * eyeballed the uploaded receipt and is the trust anchor. Idempotent via
+     * DepositService::approveManual() (lock + re-check), so a double-click
+     * credits once. Refuses any non-manual deposit, those must go through
+     * verify()'s server-side gateway check instead.
+     */
+    public function approve(Request $request, Deposit $deposit, DepositService $deposits): RedirectResponse
+    {
+        abort_unless($deposit->isManual(), 404);
+
+        try {
+            $result = $deposits->approveManual($deposit, $request->user());
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Could not approve this deposit. Please try again.');
+        }
+
+        AuditLog::record($request->user(), 'deposit.manual_approved', "Deposit #{$deposit->id} ({$deposit->gateway_reference})");
+
+        return back()->with('status', "Deposit #{$deposit->id} approved and credited ({$result->status->value}).");
+    }
+
+    /** Reject a still-pending manual bank transfer (no money moves). */
+    public function reject(Request $request, Deposit $deposit, DepositService $deposits): RedirectResponse
+    {
+        abort_unless($deposit->isManual(), 404);
+
+        $validated = $request->validate([
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        try {
+            $deposits->rejectManual($deposit, $request->user(), $validated['reason'] ?? null);
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Could not reject this deposit. Please try again.');
+        }
+
+        AuditLog::record($request->user(), 'deposit.manual_rejected', "Deposit #{$deposit->id} ({$deposit->gateway_reference})");
+
+        return back()->with('status', "Deposit #{$deposit->id} rejected.");
+    }
+
+    /**
      * Preview only, never mutates. Mirrors ServiceController::bulkConfirm():
      * shows the admin exactly what bulkApply() would do, computed by the
      * SAME selection-resolution query apply() will re-run.

@@ -43,6 +43,14 @@ class SettingController extends Controller
             'buffer' => Setting::get('usd_ngn_buffer_percent', '0'),
             'markup' => Setting::get('default_markup_percentage', '0'),
             'minProfitNgn' => Setting::get('min_profit_ngn', '0'),
+            // Manual bank-transfer rail: on/off + the account the customer pays
+            // into (admin-editable). Shown to the customer, so never a gateway
+            // name; these are the reseller's OWN bank details.
+            'manualDepositEnabled' => (bool) (int) Setting::get('manual_deposit_enabled', 0),
+            'manualBankName' => Setting::get('manual_bank_name', ''),
+            'manualAccountNumber' => Setting::get('manual_account_number', ''),
+            'manualAccountName' => Setting::get('manual_account_name', ''),
+            'manualDepositInstructions' => Setting::get('manual_deposit_instructions', ''),
             // Reflect the saved value (config is hydrated from Settings in
             // AppServiceProvider, falling back to .env when unset).
             'supportTelegramUrl' => config('support.telegram'),

@@ -85,6 +85,14 @@ class UpdateSettingsRequest extends FormRequest
             'marketplace_enabled' => ['nullable', 'boolean'],
             // Site-wide maintenance mode. Hidden 0-field + checkbox → '0'/'1'.
             'maintenance_mode' => ['nullable', 'boolean'],
+            // Manual bank-transfer deposit rail. Toggle is a hidden 0-field +
+            // checkbox → '0'/'1'. The account fields are shown to customers, so
+            // they're the reseller's own bank details, not a gateway.
+            'manual_deposit_enabled' => ['nullable', 'boolean'],
+            'manual_bank_name' => ['nullable', 'string', 'max:120'],
+            'manual_account_number' => ['nullable', 'string', 'max:40'],
+            'manual_account_name' => ['nullable', 'string', 'max:160'],
+            'manual_deposit_instructions' => ['nullable', 'string', 'max:1000'],
         ];
     }
 }

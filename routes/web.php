@@ -5,6 +5,7 @@ use App\Http\Controllers\CryptoDepositController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DepositController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\ManualDepositController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\StorefrontController;
@@ -122,6 +123,19 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/wallet/transfer/{deposit}/status', [WalletController::class, 'transferStatus'])->name('wallet.transfer.status');
     Route::get('/wallet/callback', [WalletController::class, 'callback'])->name('wallet.callback');
 
+    // Manual bank transfer: show the admin-set account, take a receipt upload,
+    // then hand off to support. Entry points (amount form + create) are gated
+    // by the manual_deposit_enabled Setting; show/upload/receipt-view stay
+    // ungated so an in-flight deposit still completes if the toggle is flipped
+    // off, and so an admin can always stream a receipt.
+    Route::middleware('manual-deposits-enabled')->group(function () {
+        Route::get('/wallet/manual', [ManualDepositController::class, 'create'])->name('wallet.manual.create');
+        Route::post('/wallet/manual', [ManualDepositController::class, 'store'])->name('wallet.manual.store');
+    });
+    Route::get('/wallet/manual/{deposit}', [ManualDepositController::class, 'show'])->name('wallet.manual.show');
+    Route::post('/wallet/manual/{deposit}/receipt', [ManualDepositController::class, 'uploadReceipt'])->name('wallet.manual.receipt.upload');
+    Route::get('/wallet/manual/{deposit}/receipt/view', [ManualDepositController::class, 'receipt'])->name('wallet.manual.receipt');
+
     // "Pay with crypto", never the gateway name to the customer. Gated by
     // EnsureCryptoDepositsAreEnabled (config('services.nowpayments.
     // crypto_deposits_enabled')) so it can be switched off per environment.
@@ -206,6 +220,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/deposits/bulk/confirm', [\App\Http\Controllers\Admin\DepositController::class, 'bulkConfirm'])->name('deposits.bulk.confirm');
     Route::post('/deposits/bulk/apply', [\App\Http\Controllers\Admin\DepositController::class, 'bulkApply'])->name('deposits.bulk.apply');
     Route::post('/deposits/{deposit}/verify', [\App\Http\Controllers\Admin\DepositController::class, 'verify'])->name('deposits.verify');
+    // Manual bank-transfer review: approve credits the wallet, reject closes it.
+    Route::post('/deposits/{deposit}/approve', [\App\Http\Controllers\Admin\DepositController::class, 'approve'])->name('deposits.approve');
+    Route::post('/deposits/{deposit}/reject', [\App\Http\Controllers\Admin\DepositController::class, 'reject'])->name('deposits.reject');
 
     Route::get('/transactions', [\App\Http\Controllers\Admin\TransactionController::class, 'index'])->name('transactions.index');
 

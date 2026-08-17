@@ -37,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
             'crypto-deposits-enabled' => \App\Http\Middleware\EnsureCryptoDepositsAreEnabled::class,
+            'manual-deposits-enabled' => \App\Http\Middleware\EnsureManualDepositsAreEnabled::class,
             'api.key' => \App\Http\Middleware\AuthenticateApiKey::class,
             'api.scope' => \App\Http\Middleware\EnsureApiScope::class,
             'vendor' => \App\Http\Middleware\EnsureUserIsVendor::class,

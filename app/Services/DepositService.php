@@ -11,8 +11,10 @@ use App\Models\User;
 use App\Models\WebhookLog;
 use App\Services\PaymentGateways\NowPaymentsService;
 use App\Services\PaymentGateways\TransactPayService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -211,6 +213,128 @@ class DepositService
             'expiration_estimate_date' => $payment->expirationEstimateDate,
             'purchase_id' => $payment->purchaseId,
         ]);
+    }
+
+    /**
+     * Start a manual bank-transfer deposit: the customer transfers to an
+     * admin-set account (shown on the instructions page) and uploads a
+     * receipt; an admin reviews it before anything is credited. Nothing is
+     * credited here, and there is no gateway call, this rail's trust anchor
+     * is the admin's manual approve (approveManual()), not a gateway verify.
+     *
+     * The FX rate is locked at creation, exactly like initiate(): the wallet
+     * is credited at the rate the customer saw when they started the transfer,
+     * not whatever it drifts to by the time an admin gets round to approving.
+     */
+    public function initiateManual(User $user, float $amountNgn): Deposit
+    {
+        if ($amountNgn <= 0) {
+            throw new InvalidArgumentException('Deposit amount must be positive.');
+        }
+
+        $reference = 'REF-'.strtoupper(Str::random(16));
+        $rate = $this->pricing->effectiveUsdNgnRate();
+        $amountUsd = $this->pricing->convertNgnToUsd($amountNgn);
+
+        return $user->deposits()->create([
+            'gateway' => 'manual',
+            'gateway_reference' => $reference,
+            'amount_ngn' => $amountNgn,
+            'fee_ngn' => 0,
+            'net_amount_ngn' => $amountNgn,
+            'rate_applied' => $rate,
+            'amount_usd' => $amountUsd,
+            'method' => DepositMethod::ManualTransfer,
+            'status' => DepositStatus::Pending,
+        ]);
+    }
+
+    /**
+     * Store (or replace) the payment-proof screenshot on the PRIVATE disk,
+     * never public, receipts carry the customer's own bank details and are
+     * only ever streamed back to the uploader or an admin. Leaves the deposit
+     * Pending, uploading proof is not payment; an admin still has to approve.
+     */
+    public function attachManualReceipt(Deposit $deposit, UploadedFile $file): Deposit
+    {
+        // Replace any earlier upload so a re-submission never leaves an orphan.
+        if ($deposit->receipt_path) {
+            Storage::disk('local')->delete($deposit->receipt_path);
+        }
+
+        $deposit->update(['receipt_path' => $file->store('receipts', 'local')]);
+
+        return $deposit->refresh();
+    }
+
+    /**
+     * Admin manual approve for the bank-transfer rail: the ONLY place a manual
+     * deposit is credited. Idempotent, a lock + re-check means a double-click
+     * or a concurrent approve credits the wallet at most once. Guards on
+     * isManual() so this can never be pointed at a gateway deposit (which must
+     * go through confirm()/creditCrypto()'s server-side verify instead).
+     */
+    public function approveManual(Deposit $deposit, User $admin): Deposit
+    {
+        if (! $deposit->isManual()) {
+            throw new InvalidArgumentException('approveManual() is only for manual bank-transfer deposits.');
+        }
+
+        return DB::transaction(function () use ($deposit, $admin) {
+            $locked = Deposit::whereKey($deposit->id)->lockForUpdate()->first();
+
+            if ($locked->status === DepositStatus::Completed) {
+                return $locked; // already credited, never double-credit
+            }
+
+            $locked->update([
+                'status' => DepositStatus::Completed,
+                'reviewed_at' => now(),
+                'reviewed_by' => $admin->id,
+            ]);
+
+            $this->wallet->credit(
+                user: $locked->user,
+                amount: (float) $locked->amount_usd,
+                type: TransactionType::Deposit,
+                description: 'Wallet funding via bank transfer',
+                reference: $locked,
+            );
+
+            return $locked;
+        });
+    }
+
+    /**
+     * Admin manual reject for the bank-transfer rail. Only a still-Pending
+     * manual deposit can be rejected (a Completed one was already credited and
+     * must never be silently reversed here). The reason, if given, is stored in
+     * meta for the audit trail.
+     */
+    public function rejectManual(Deposit $deposit, User $admin, ?string $reason = null): Deposit
+    {
+        if (! $deposit->isManual()) {
+            throw new InvalidArgumentException('rejectManual() is only for manual bank-transfer deposits.');
+        }
+
+        return DB::transaction(function () use ($deposit, $admin, $reason) {
+            $locked = Deposit::whereKey($deposit->id)->lockForUpdate()->first();
+
+            if ($locked->status !== DepositStatus::Pending) {
+                return $locked;
+            }
+
+            $reason = $reason !== null ? trim($reason) : null;
+
+            $locked->update([
+                'status' => DepositStatus::Failed,
+                'reviewed_at' => now(),
+                'reviewed_by' => $admin->id,
+                'meta' => array_merge($locked->meta ?? [], array_filter(['rejection_reason' => $reason])),
+            ]);
+
+            return $locked;
+        });
     }
 
     /**

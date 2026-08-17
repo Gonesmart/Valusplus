@@ -84,14 +84,26 @@
                                     <td><x-deposit-status-badge :status="$d->status" /></td>
                                     <td class="text-slate-500">{{ $d->created_at->format('M j, g:ia') }}</td>
                                     <td class="text-right">
-                                        @if ($d->status->value === 'pending' && $d->method !== \App\Enums\DepositMethod::Crypto)
-                                            {{-- formaction, not a nested <form>, this row now sits inside the
-                                                 outer bulk-delete form (for the checkbox column), and HTML forms
-                                                 cannot nest. formaction submits THIS button to the verify route
-                                                 while reusing the outer form's method/CSRF token. --}}
+                                        {{-- formaction, not a nested <form>, this row sits inside the outer
+                                             bulk-delete form (for the checkbox column), and HTML forms cannot
+                                             nest. formaction submits THIS button to its route while reusing the
+                                             outer form's method/CSRF token. --}}
+                                        @if ($d->status->value === 'pending' && $d->method === \App\Enums\DepositMethod::ManualTransfer)
+                                            {{-- Manual bank transfer: no gateway to re-check, the admin reviews
+                                                 the uploaded receipt and approves (credits) or rejects. --}}
+                                            <div class="flex items-center justify-end gap-2 whitespace-nowrap">
+                                                @if ($d->hasReceipt())
+                                                    <a href="{{ route('wallet.manual.receipt', $d) }}" target="_blank" rel="noopener" class="text-xs font-medium underline" style="color: var(--zone-primary);">Receipt</a>
+                                                @else
+                                                    <span class="text-xs font-medium text-amber-600">No receipt</span>
+                                                @endif
+                                                <button type="submit" formaction="{{ route('admin.deposits.approve', $d) }}" class="btn-primary">Approve</button>
+                                                <button type="submit" formaction="{{ route('admin.deposits.reject', $d) }}" class="btn-secondary">Reject</button>
+                                            </div>
+                                        @elseif ($d->status->value === 'pending' && $d->method !== \App\Enums\DepositMethod::Crypto)
                                             <button type="submit" formaction="{{ route('admin.deposits.verify', $d) }}" class="btn-primary">Verify</button>
                                         @else
-                                            <span class="text-xs text-slate-300">, </span>
+                                            <span class="text-xs text-slate-300">—</span>
                                         @endif
                                     </td>
                                 </tr>

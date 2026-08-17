@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'net_amount_ngn', 'rate_applied', 'amount_usd', 'method', 'status', 'meta',
     'provider_payment_id', 'pay_currency', 'pay_address', 'pay_amount',
     'actually_paid', 'parent_payment_id', 'purchase_id', 'expiration_estimate_date',
+    'receipt_path', 'reviewed_at', 'reviewed_by',
 ])]
 class Deposit extends Model
 {
@@ -36,6 +37,7 @@ class Deposit extends Model
             'pay_amount' => 'decimal:8',
             'actually_paid' => 'decimal:8',
             'expiration_estimate_date' => 'datetime',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -43,6 +45,24 @@ class Deposit extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** The admin who approved/rejected a manual transfer (null until reviewed). */
+    /** @return BelongsTo<User, $this> */
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    /** A manual bank-transfer deposit awaiting/holding an uploaded receipt. */
+    public function isManual(): bool
+    {
+        return $this->method === DepositMethod::ManualTransfer;
+    }
+
+    public function hasReceipt(): bool
+    {
+        return $this->receipt_path !== null && $this->receipt_path !== '';
     }
 
     /** @return MorphMany<Transaction, $this> */

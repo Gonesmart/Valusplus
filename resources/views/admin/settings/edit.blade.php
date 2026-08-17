@@ -94,6 +94,63 @@
                 </div>
             </div>
 
+            <!-- Manual bank-transfer deposits -->
+            <div class="accent-card fade-in">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-base font-semibold text-slate-900">Manual Bank Transfer</h2>
+                    @if ($manualDepositEnabled)
+                        <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">On</span>
+                    @else
+                        <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">Off</span>
+                    @endif
+                </div>
+                <p class="mt-1 text-sm text-slate-500">
+                    Lets customers fund by transferring to your own bank account and uploading a receipt.
+                    Deposits stay <span class="font-medium text-slate-700">Pending</span> until you approve them on the
+                    <a href="{{ route('admin.deposits.index') }}" class="font-medium underline" style="color: var(--zone-primary);">Deposits</a> page.
+                </p>
+
+                <label class="mt-4 flex items-center justify-between gap-4 rounded-[var(--radius-control)] bg-slate-100 ring-1 ring-slate-200/70 px-4 py-3">
+                    <span class="min-w-0">
+                        <span class="block text-sm font-medium text-slate-800">Show bank transfer on the Fund Wallet page</span>
+                        <span class="block text-xs text-slate-400">Only shown to customers once an account number is set below.</span>
+                    </span>
+                    <span class="switch">
+                        <input type="hidden" name="manual_deposit_enabled" value="0">
+                        <input type="checkbox" name="manual_deposit_enabled" value="1" @checked($manualDepositEnabled)>
+                        <span class="track"></span>
+                    </span>
+                </label>
+
+                <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="manual_bank_name" class="field-label">Bank name</label>
+                        <input id="manual_bank_name" type="text" name="manual_bank_name" placeholder="e.g. OPay"
+                               value="{{ old('manual_bank_name', $manualBankName) }}" class="field-input">
+                        @error('manual_bank_name') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="manual_account_number" class="field-label">Account number</label>
+                        <input id="manual_account_number" type="text" name="manual_account_number" inputmode="numeric" placeholder="e.g. 8012345678"
+                               value="{{ old('manual_account_number', $manualAccountNumber) }}" class="field-input">
+                        @error('manual_account_number') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="manual_account_name" class="field-label">Account name</label>
+                        <input id="manual_account_name" type="text" name="manual_account_name" placeholder="e.g. Valusplus Ltd"
+                               value="{{ old('manual_account_name', $manualAccountName) }}" class="field-input">
+                        @error('manual_account_name') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="manual_deposit_instructions" class="field-label">Extra instructions <span class="font-normal text-slate-400">(optional)</span></label>
+                        <textarea id="manual_deposit_instructions" name="manual_deposit_instructions" rows="2"
+                                  placeholder="e.g. Use your email as the transfer narration."
+                                  class="field-input">{{ old('manual_deposit_instructions', $manualDepositInstructions) }}</textarea>
+                        @error('manual_deposit_instructions') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
             <!-- Provider API keys (encrypted, write-only) -->
             <div class="accent-card fade-in">
                 <h2 class="text-base font-semibold text-slate-900">Provider API Keys</h2>

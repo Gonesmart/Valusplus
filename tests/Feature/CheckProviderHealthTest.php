@@ -16,7 +16,9 @@ class CheckProviderHealthTest extends TestCase
     private function fakeAllFourHealthy(): void
     {
         Http::fake([
-            'api.smspool.net/request/balance' => Http::response(['balance' => 12.34]),
+            // GET with the key on the query string (SMSPool documents
+            // request/balance as GET), so the fake needs the wildcard.
+            'api.smspool.net/request/balance*' => Http::response(['balance' => 12.34]),
             'api.smspool.net/service/retrieve_all' => Http::response([['ID' => 5, 'name' => 'WhatsApp']]),
             'api.smspool.net/country/retrieve_all' => Http::response([['ID' => 1, 'name' => 'United States']]),
 

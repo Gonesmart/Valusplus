@@ -167,6 +167,38 @@ class SmsPoolProviderTest extends TestCase
         ];
     }
 
+    public function test_get_balance_reads_the_balance_over_a_get_with_the_key_on_the_query(): void
+    {
+        Http::fake([
+            'api.smspool.net/request/balance*' => Http::response(['balance' => 4.45]),
+        ]);
+
+        $this->assertSame(4.45, $this->provider()->getBalance());
+
+        // GET (not POST), with the key on the query string, that's where
+        // SMSPool's request/balance expects it.
+        Http::assertSent(fn ($request) => $request->method() === 'GET'
+            && str_contains((string) $request->url(), 'request/balance')
+            && $request['key'] === 'test-key');
+    }
+
+    /**
+     * A balance response with NO numeric balance field must THROW, never
+     * silently coerce to 0.0. A missing field masquerading as $0.00 is exactly
+     * what made the admin check report an empty wallet for a funded account
+     * (and raise a false out-of-funds alert).
+     */
+    public function test_get_balance_throws_when_the_balance_field_is_missing(): void
+    {
+        Http::fake([
+            'api.smspool.net/request/balance*' => Http::response(['success' => 0, 'message' => 'Nope']),
+        ]);
+
+        $this->expectException(RuntimeException::class);
+
+        $this->provider()->getBalance();
+    }
+
     public function test_cancel_order_returns_true_on_success(): void
     {
         Http::fake([

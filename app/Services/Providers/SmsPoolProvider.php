@@ -137,14 +137,35 @@ class SmsPoolProvider implements SmsProviderInterface, SupportsCatalogSync
     }
 
     /**
-     * NOTE: request/balance's exact response field isn't confirmed in what
-     * we have on file, assumes `balance`. Verify before relying on this.
+     * SMSPool documents request/balance as a GET with the key on the query
+     * string (a GET with a bad key returns 401, proving the endpoint reads it
+     * there). A POST to it returned a body with NO `balance` field in
+     * production, so the old code coerced the missing field to 0.0 and the
+     * admin readiness check read that as an empty wallet, showing $0.00 for a
+     * funded account and raising a false out-of-funds alert.
+     *
+     * So: GET it, and if no numeric balance field is present, THROW rather
+     * than return 0.0. An unreadable balance must surface to the readiness
+     * check as a "couldn't read" failure (which does NOT flag out-of-funds),
+     * never as a silent $0.00. The raw body is logged in get() for diagnosis.
+     * This reading is display/monitoring only, purchasing never consults it
+     * (OrderService acts on real purchase responses), so a throw here can
+     * never block a sale.
      */
     public function getBalance(): float
     {
-        $response = $this->post('request/balance');
+        $response = $this->get('request/balance');
 
-        return (float) ($response['balance'] ?? 0);
+        $balance = $response['balance']
+            ?? $response['data']['balance']
+            ?? $response['current_balance']
+            ?? null;
+
+        if (! is_numeric($balance)) {
+            throw new RuntimeException('SMSPool balance response had no numeric balance field.');
+        }
+
+        return (float) $balance;
     }
 
     /**
@@ -207,7 +228,35 @@ class SmsPoolProvider implements SmsProviderInterface, SupportsCatalogSync
 
         Log::info('smspool.request', [
             'endpoint' => $endpoint,
+            'method' => 'POST',
             'params' => $params,
+            'key_length' => strlen($this->key),
+            'status' => $response->status(),
+            'body_preview' => Str::limit($response->body(), 500),
+        ]);
+
+        return $response->json() ?? [];
+    }
+
+    /**
+     * GET counterpart to post(), for the few SMSPool endpoints documented as
+     * GET (request/balance). The key rides on the query string, where those
+     * endpoints expect it.
+     *
+     * @param  array<string, mixed>  $params
+     * @return array<string, mixed>
+     */
+    private function get(string $endpoint, array $params = []): array
+    {
+        $response = Http::get(
+            $this->baseUrl.$endpoint,
+            array_merge(['key' => $this->key], $params),
+        );
+
+        Log::info('smspool.request', [
+            'endpoint' => $endpoint,
+            'method' => 'GET',
+            'params' => array_keys($params),
             'key_length' => strlen($this->key),
             'status' => $response->status(),
             'body_preview' => Str::limit($response->body(), 500),

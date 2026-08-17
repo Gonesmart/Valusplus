@@ -48,8 +48,6 @@
 
 <!-- ============ HERO ============ -->
 <section class="mx-auto max-w-3xl px-5 pt-8 text-center sm:pt-12">
-  <img src="{{ asset('Logo/logo.png') }}" alt="{{ config('app.name') }}" class="mx-auto h-7 w-auto sm:h-8">
-
   <div class="rise">
     <span class="mt-10 inline-flex items-center gap-2 rounded-full bg-grass/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-grass-dark ring-1 ring-grass/20">
       Done-for-you · 7-day build

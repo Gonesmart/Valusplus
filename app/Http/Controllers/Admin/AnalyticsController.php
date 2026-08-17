@@ -21,25 +21,33 @@ class AnalyticsController extends Controller
     public function index(Request $request): View
     {
         $request->validate([
+            'range' => ['nullable', 'in:today,7d,30d'],
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
-        // Default window: the last 30 days (inclusive of today).
-        $to = $request->filled('to')
-            ? Carbon::parse($request->date('to'))->endOfDay()
-            : Carbon::now()->endOfDay();
-        $from = $request->filled('from')
-            ? Carbon::parse($request->date('from'))->startOfDay()
-            : (clone $to)->subDays(29)->startOfDay();
+        // Quick range toggle (Today / 7 days / 30 days). An explicit from/to
+        // still overrides it (advanced use). Default: last 30 days.
+        $range = $request->input('range', '30d');
+
+        if ($request->filled('from') || $request->filled('to')) {
+            $range = 'custom';
+            $to = $request->filled('to') ? Carbon::parse($request->date('to'))->endOfDay() : Carbon::now()->endOfDay();
+            $from = $request->filled('from') ? Carbon::parse($request->date('from'))->startOfDay() : (clone $to)->subDays(29)->startOfDay();
+        } else {
+            $to = Carbon::now()->endOfDay();
+            $from = match ($range) {
+                'today' => Carbon::now()->startOfDay(),
+                '7d' => Carbon::now()->subDays(6)->startOfDay(),
+                default => Carbon::now()->subDays(29)->startOfDay(),
+            };
+        }
 
         $toNgn = fn (float $usd) => $this->metrics->toNgn($usd);
 
         // Revenue & profit trend (USD → NGN per point). Σ over the whole window
         // equals the range totals below, same user_price / profit columns.
         $trend = $this->metrics->revenueProfitTrendUsd($from, $to);
-        $rangeRevenueUsd = (float) $trend->sum('revenue');
-        $rangeProfitUsd = (float) $trend->sum('profit');
 
         // Rental status donut, ALL-TIME, using the exact bucketing P&L uses,
         // so the donut's "failed" slice equals P&L's failed/refunded count.
@@ -81,9 +89,15 @@ class AnalyticsController extends Controller
         return view('admin.analytics.index', [
             'from' => $from->toDateString(),
             'to' => $to->toDateString(),
+            'range' => $range,
             'kpiTotalUsers' => $this->metrics->totalUsers(),
-            'rangeRevenueNgn' => $toNgn($rangeRevenueUsd),
-            'rangeProfitNgn' => $toNgn($rangeProfitUsd),
+            // Windowed headline KPIs: the actual money in (completed deposits,
+            // native NGN), profit kept, new customers and completed rentals for
+            // the selected range. These are what the daily/7-day view reports.
+            'kpiDepositsNgn' => $this->metrics->completedDepositVolumeNgn($from, $to),
+            'kpiProfitNgn' => $toNgn($this->metrics->profitUsd($from, $to)),
+            'kpiNewUsers' => $this->metrics->newUserCount($from, $to),
+            'kpiCompletedRentals' => $this->metrics->completedRentalCount($from, $to),
             'statusBuckets' => $buckets,
             'chartData' => $chartData,
             // Recent activity, the SAME source Overview uses, so identical

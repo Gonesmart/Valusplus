@@ -21,6 +21,20 @@ class DepositController extends Controller
 
     public function index(Request $request): View
     {
+        $request->validate(['range' => ['nullable', 'in:today,7d,30d,all']]);
+
+        // KPI window (Today / 7 days / 30 days / All time) for an accurate
+        // reading over a period. Default: all time (the historical totals).
+        // The table list below is NOT windowed, it keeps its own search/status
+        // filters; only the KPI band reacts to the range.
+        $range = $request->input('range', 'all');
+        [$from, $to] = match ($range) {
+            'today' => [\Illuminate\Support\Carbon::now()->startOfDay(), \Illuminate\Support\Carbon::now()->endOfDay()],
+            '7d' => [\Illuminate\Support\Carbon::now()->subDays(6)->startOfDay(), \Illuminate\Support\Carbon::now()->endOfDay()],
+            '30d' => [\Illuminate\Support\Carbon::now()->subDays(29)->startOfDay(), \Illuminate\Support\Carbon::now()->endOfDay()],
+            default => [null, null],
+        };
+
         $deposits = $this->filteredQuery($request)
             ->with('user')
             ->latest()
@@ -29,15 +43,16 @@ class DepositController extends Controller
 
         return view('admin.deposits.index', [
             'deposits' => $deposits,
-            // KPI band, all NGN figures are the native amount_ngn/fee_ngn
-            // columns (deposits arrive in NGN); NEVER passed through toNgn().
-            'kpiTotalDeposits' => $this->metrics->depositCount(),
-            'kpiPendingCount' => $this->metrics->depositCountByStatus(DepositStatus::Pending),
-            'kpiPendingNgn' => $this->metrics->depositSumNgnByStatus(DepositStatus::Pending),
-            'kpiCompletedCount' => $this->metrics->depositCountByStatus(DepositStatus::Completed),
-            'kpiCompletedNgn' => $this->metrics->depositSumNgnByStatus(DepositStatus::Completed),
-            'kpiVolumeNgn' => $this->metrics->depositVolumeNgn(),
-            'kpiFeesNgn' => $this->metrics->depositFeesNgn(),
+            'range' => $range,
+            // KPI band, all NGN figures are the native amount_ngn column
+            // (deposits arrive in NGN); NEVER passed through toNgn(). Windowed
+            // by the selected range.
+            'kpiTotalDeposits' => $this->metrics->depositCount($from, $to),
+            'kpiPendingCount' => $this->metrics->depositCountByStatus(DepositStatus::Pending, $from, $to),
+            'kpiPendingNgn' => $this->metrics->depositSumNgnByStatus(DepositStatus::Pending, $from, $to),
+            'kpiCompletedCount' => $this->metrics->depositCountByStatus(DepositStatus::Completed, $from, $to),
+            'kpiCompletedNgn' => $this->metrics->depositSumNgnByStatus(DepositStatus::Completed, $from, $to),
+            'kpiVolumeNgn' => $this->metrics->depositVolumeNgn($from, $to),
         ]);
     }
 

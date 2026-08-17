@@ -3,9 +3,29 @@
         <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
+    @php
+        $ranges = ['today' => 'Today', '7d' => 'Last 7 days', '30d' => 'Last 30 days', 'all' => 'All time'];
+        $activeRange = in_array($range, array_keys($ranges), true) ? $range : 'all';
+    @endphp
+
+    <!-- Quick range toggle (KPI band only; the list below keeps its own filters) -->
+    <div class="mb-6 flex flex-wrap items-center gap-2">
+        @foreach ($ranges as $key => $label)
+            <a href="{{ route('admin.deposits.index', ['range' => $key]) }}"
+               @class([
+                   'rounded-full px-4 py-2 text-sm font-semibold transition',
+                   'text-white shadow-sm' => $activeRange === $key,
+                   'bg-slate-100 text-slate-600 hover:bg-slate-200' => $activeRange !== $key,
+               ])
+               @style(['background-color: var(--zone-primary)' => $activeRange === $key])>
+                {{ $label }}
+            </a>
+        @endforeach
+    </div>
+
     <!-- KPI band · amounts are native NGN (deposits arrive in NGN), shown as-is, never USD-converted -->
-    <div class="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <x-admin.kpi label="Total Deposits" :value="number_format($kpiTotalDeposits)" chip="all" delay="0s"
+    <div class="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <x-admin.kpi label="Total Deposits" :value="number_format($kpiTotalDeposits)" chip="in range" delay="0s"
             gradient="#122f29">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
@@ -20,10 +40,6 @@
         <x-admin.kpi label="Total Volume" :value="\App\Support\Money::ngn((float) $kpiVolumeNgn)" chip="gross in" delay="0.18s"
             gradient="#8c7146">
             <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
-        </x-admin.kpi>
-        <x-admin.kpi label="Fees" :value="\App\Support\Money::ngn((float) $kpiFeesNgn)" chip="gateway" delay="0.24s"
-            gradient="#122f29">
-            <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
     </div>
 

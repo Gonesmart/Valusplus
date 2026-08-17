@@ -305,13 +305,15 @@ class OrderService
      * (e.g. a poll job and a manual admin retry) can never double-refund, * `refund_processed` is checked only after the lock is held.
      *
      * The user is always refunded their user_price in full regardless of
-     * $providerRefunded, the business absorbs provider losses, the user
-     * never does. What $providerRefunded changes is whether this order's
-     * `profit` reflects the originally-anticipated spread (provider gave the
-     * cost back, net effect zero) or a real loss equal to the cost we paid
-     * and never recovered, that loss is what makes total business
-     * profitability visible: `Order::where('profit', '<', 0)->sum('profit')`
-     * (negated) is the total cost eaten on failed orders.
+     * $providerRefunded, the business absorbs provider losses, the user never
+     * does. Profit is ZERO on any refunded rental: profit is only ever
+     * realised on completed sales (see AdminMetrics::profitUsd), so a refunded
+     * order contributes nothing either way. We deliberately no longer record a
+     * negative "cost eaten" here, the site cannot reliably know whether a
+     * provider actually refunded us on an expiry, so guessing a loss produced
+     * misleading P&L. `provider_refunded` / `provider_refund_amount` are still
+     * recorded for the audit trail, they just no longer drive any profit
+     * figure.
      */
     public function refundOrder(
         Order $order,
@@ -333,7 +335,8 @@ class OrderService
                 'refund_pending' => true,
                 'provider_refunded' => $providerRefunded,
                 'provider_refund_amount' => $providerRefunded ? $cost : null,
-                'profit' => $providerRefunded ? 0 : round(-$cost, 4),
+                // A refunded rental keeps no profit and records no loss.
+                'profit' => 0,
                 // Written once, here, only on the Cancelled transition, see
                 // the migration's comment for why this must never be
                 // conflated with updated_at.

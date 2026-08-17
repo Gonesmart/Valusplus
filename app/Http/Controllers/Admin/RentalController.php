@@ -45,12 +45,14 @@ class RentalController extends Controller
             'orders' => $orders,
             'statuses' => collect(OrderStatus::cases())->mapWithKeys(fn ($c) => [$c->value => ucfirst($c->value)])->all(),
             // KPI band, same grouped source as P&L / the donut. "Successful" =
-            // the completed bucket; Cancelled/Refunded are the individual
-            // components that (with expired) make up P&L's "failed" bucket.
+            // the completed bucket. "Refunded" counts every order whose wallet
+            // refund actually completed (customer cancel, admin cancel, expiry
+            // or provider refund all land here) via refund_processed, NOT just
+            // the Refunded status, so a customer cancellation now shows up.
             'kpiTotal' => $this->metrics->totalRentals(),
             'kpiSuccessful' => (int) ($counts[OrderStatus::Completed->value] ?? 0),
-            'kpiCancelled' => (int) ($counts[OrderStatus::Cancelled->value] ?? 0),
-            'kpiRefunded' => (int) ($counts[OrderStatus::Refunded->value] ?? 0),
+            'kpiPending' => (int) ($counts[OrderStatus::Pending->value] ?? 0),
+            'kpiRefunded' => $this->metrics->refundedRentalCount(),
             'toNgn' => fn (float $usd) => $this->metrics->toNgn($usd),
         ]);
     }

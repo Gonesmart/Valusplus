@@ -1,39 +1,44 @@
 <x-layouts.admin title="Analytics">
-    <x-admin.page-header title="Analytics" subtitle="Revenue & profit trends · same figures as Overview and P&L, sliced by date">
+    <x-admin.page-header title="Analytics" subtitle="Deposits, profit, rentals and new users · pick a window below">
         <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
-    <!-- Date range filter -->
-    <form method="GET" action="{{ route('admin.analytics.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
-        <div>
-            <label for="from" class="field-label">From</label>
-            <input id="from" type="date" name="from" value="{{ $from }}" class="field-input">
-        </div>
-        <div>
-            <label for="to" class="field-label">To</label>
-            <input id="to" type="date" name="to" value="{{ $to }}" class="field-input">
-        </div>
-        <button type="submit" class="btn-primary">Apply</button>
-        <a href="{{ route('admin.analytics.index') }}" class="btn-secondary">Last 30 days</a>
-        @error('to') <p class="field-error w-full">{{ $message }}</p> @enderror
-    </form>
+    @php
+        $ranges = ['today' => 'Today', '7d' => 'Last 7 days', '30d' => 'Last 30 days'];
+        $activeRange = in_array($range, ['today', '7d', '30d'], true) ? $range : '30d';
+    @endphp
 
-    <!-- Range KPI band (NGN; underlying revenue/profit are the same user_price/profit columns) -->
+    <!-- Quick range toggle -->
+    <div class="mb-6 flex flex-wrap items-center gap-2">
+        @foreach ($ranges as $key => $label)
+            <a href="{{ route('admin.analytics.index', ['range' => $key]) }}"
+               @class([
+                   'rounded-full px-4 py-2 text-sm font-semibold transition',
+                   'text-white shadow-sm' => $activeRange === $key,
+                   'bg-slate-100 text-slate-600 hover:bg-slate-200' => $activeRange !== $key,
+               ])
+               @style(['background-color: var(--zone-primary)' => $activeRange === $key])>
+                {{ $label }}
+            </a>
+        @endforeach
+        <span class="ml-1 text-xs text-slate-400">{{ $from }} &rarr; {{ $to }}</span>
+    </div>
+
+    <!-- Windowed KPI band: the actual money in, profit kept, rentals and users for the selected window -->
     <div class="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <x-admin.kpi label="Revenue (selected range)" :value="\App\Support\Money::ngn($rangeRevenueNgn)" chip="range" delay="0s"
-            gradient="#8c7146">
+        <x-admin.kpi label="Deposits" :value="\App\Support\Money::ngn($kpiDepositsNgn)" chip="money in" delay="0s"
+            gradient="#122f29">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Profit (selected range)" :value="\App\Support\Money::ngn($rangeProfitNgn)" chip="range" delay="0.06s"
+        <x-admin.kpi label="Profit" :value="\App\Support\Money::ngn($kpiProfitNgn)" chip="kept" delay="0.06s"
             gradient="#2a5a4e">
             <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Completed Rentals" :value="number_format($statusBuckets['completed'])"
-            :sub="number_format($statusBuckets['failed']).' failed · '.number_format($statusBuckets['pending']).' pending'" chip="all-time" delay="0.12s"
-            gradient="#122f29">
+        <x-admin.kpi label="Completed Rentals" :value="number_format($kpiCompletedRentals)" chip="in range" delay="0.12s"
+            gradient="#8c7146">
             <x-slot:icon><x-icon.device-phone class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Total Users" :value="number_format($kpiTotalUsers)" chip="all-time" delay="0.18s"
+        <x-admin.kpi label="New Users" :value="number_format($kpiNewUsers)" :sub="number_format($kpiTotalUsers).' total'" chip="in range" delay="0.18s"
             gradient="#a38857">
             <x-slot:icon><x-icon.users class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>

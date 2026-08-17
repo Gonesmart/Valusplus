@@ -13,11 +13,11 @@
             gradient="#2a5a4e">
             <x-slot:icon><x-icon.check class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Cancelled" :value="number_format($kpiCancelled)" chip="cancelled" delay="0.12s"
+        <x-admin.kpi label="Pending" :value="number_format($kpiPending)" chip="live" delay="0.12s"
             gradient="#a38857">
-            <x-slot:icon><x-icon.history class="h-5 w-5" /></x-slot:icon>
+            <x-slot:icon><x-icon.clock class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Refunded" :value="number_format($kpiRefunded)" chip="refunded" delay="0.18s"
+        <x-admin.kpi label="Refunded" :value="number_format($kpiRefunded)" chip="money returned" delay="0.18s"
             gradient="#8c7146">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
@@ -40,7 +40,7 @@
                                 <td class="font-medium text-slate-800">{{ $o->service->name }}</td>
                                 <td class="font-mono text-xs">{{ $o->phone_number }}</td>
                                 <td class="font-semibold text-slate-800">{{ \App\Support\Money::ngn($toNgn((float) $o->user_price)) }}</td>
-                                <td><x-order-status-badge :status="$o->status" /></td>
+                                <td><x-order-status-badge :status="$o->status" :refunded="(bool) $o->refund_processed" /></td>
                                 <td class="text-slate-500">{{ $o->created_at->format('M j, g:ia') }}</td>
                                 <td>
                                     <div class="flex items-center gap-2">

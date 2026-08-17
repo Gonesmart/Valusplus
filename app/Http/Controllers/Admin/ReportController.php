@@ -20,24 +20,27 @@ class ReportController extends Controller
         // P&L can never diverge from Overview. USD is the accounting currency;
         // NGN equivalents use the admin-set rate via the shared toNgn().
         //
-        // profit is stored per order: completed = user_price - cost (positive);
-        // a failed order where we ate the cost = -cost (negative); a
-        // provider-refunded failure = 0.
-        $grossProfit = $this->metrics->grossProfitUsd();
-        $costEaten = $this->metrics->costEatenUsd();
-        $netProfit = $this->metrics->netProfitUsd();
+        // Profit = completed revenue − provider cost, on completed rentals
+        // only. No "cost eaten" / failed-order accounting: the site cannot
+        // reliably know whether a provider refunded us on an expiry, so we
+        // only ever count money we actually kept on completed sales.
+        $revenue = $this->metrics->completedRevenueUsd();
+        $cost = $this->metrics->providerCostUsd();
+        $profit = $this->metrics->profitUsd();
 
         // Bucketed status counts, the SAME method the Analytics donut reads,
         // so the two "failed/refunded" numbers are guaranteed to agree.
         $buckets = $this->metrics->rentalStatusBuckets();
 
         // Per-provider breakdown, admin sees the REAL supplier names here.
+        // Completed rentals only, matching the headline profit definition.
         $byProvider = Order::query()
-            ->selectRaw("provider,
-                sum(case when profit > 0 then profit else 0 end) as gross,
-                sum(case when profit < 0 then -profit else 0 end) as eaten,
-                sum(profit) as net,
-                count(*) as orders")
+            ->where('status', OrderStatus::Completed->value)
+            ->selectRaw('provider,
+                sum(user_price) as revenue,
+                sum(cost) as cost,
+                sum(user_price - cost) as profit,
+                count(*) as orders')
             ->groupBy('provider')
             ->get()
             ->map(fn ($r) => [
@@ -46,16 +49,16 @@ class ReportController extends Controller
                 // stored provider value, not its admin-facing label.
                 'key' => $r->provider,
                 'provider' => Provider::adminName($r->provider),
-                'gross' => (float) $r->gross,
-                'eaten' => (float) $r->eaten,
-                'net' => (float) $r->net,
+                'revenue' => (float) $r->revenue,
+                'cost' => (float) $r->cost,
+                'profit' => (float) $r->profit,
                 'orders' => (int) $r->orders,
             ]);
 
         return view('admin.reports.index', [
-            'grossProfit' => $grossProfit,
-            'costEaten' => $costEaten,
-            'netProfit' => $netProfit,
+            'revenue' => $revenue,
+            'cost' => $cost,
+            'profit' => $profit,
             'completedCount' => $buckets['completed'],
             'failedCount' => $buckets['failed'],
             'pendingCount' => $buckets['pending'],

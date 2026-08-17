@@ -87,15 +87,19 @@ class AdminMetricsReconciliationTest extends TestCase
         $this->seedBusiness();
         $m = $this->metrics();
 
-        // Revenue/profit == the raw canonical columns, no divergence.
+        // Gross customer spend (all orders) is unchanged.
         $this->assertEqualsWithDelta(3.50, $m->totalRevenueUsd(), 0.0001);
         $this->assertEqualsWithDelta(3.50, Order::sum('user_price'), 0.0001);
-        $this->assertEqualsWithDelta(0.15, $m->totalProfitUsd(), 0.0001);
-        $this->assertEqualsWithDelta(0.75, $m->grossProfitUsd(), 0.0001);
-        $this->assertEqualsWithDelta(0.60, $m->costEatenUsd(), 0.0001);
-        $this->assertEqualsWithDelta(0.15, $m->netProfitUsd(), 0.0001);
-        // gross − eaten == net, by construction.
-        $this->assertEqualsWithDelta($m->netProfitUsd(), $m->grossProfitUsd() - $m->costEatenUsd(), 0.0001);
+
+        // Profit = completed revenue − provider cost, completed rentals only.
+        // Completed: (0.50 − 0.35) + (1.00 − 0.60) = 0.55. Refunded/cancelled/
+        // expired/pending orders contribute nothing.
+        $this->assertEqualsWithDelta(1.50, $m->completedRevenueUsd(), 0.0001);
+        $this->assertEqualsWithDelta(0.95, $m->providerCostUsd(), 0.0001);
+        $this->assertEqualsWithDelta(0.55, $m->profitUsd(), 0.0001);
+        $this->assertEqualsWithDelta(0.55, $m->totalProfitUsd(), 0.0001);
+        // profit == completed revenue − provider cost, by construction.
+        $this->assertEqualsWithDelta($m->profitUsd(), $m->completedRevenueUsd() - $m->providerCostUsd(), 0.0001);
     }
 
     public function test_services_total_revenue_matches_overview_exactly_on_screen(): void
@@ -120,6 +124,9 @@ class AdminMetricsReconciliationTest extends TestCase
         $to = now()->addDay();
 
         $trend = $m->revenueProfitTrendUsd($from, $to);
+        // Trend revenue = gross user_price (reconciles to totalRevenueUsd); the
+        // trend profit column is the completed-only spread (reconciles to
+        // totalProfitUsd / profitUsd).
         $this->assertEqualsWithDelta($m->totalRevenueUsd(), $trend->sum('revenue'), 0.0001);
         $this->assertEqualsWithDelta($m->totalProfitUsd(), $trend->sum('profit'), 0.0001);
 
@@ -183,6 +190,41 @@ class AdminMetricsReconciliationTest extends TestCase
             ->assertOk()
             ->assertSee('Total Rentals')
             ->assertSee('Successful');
+    }
+
+    /**
+     * The Rentals "Refunded" KPI counts refund_processed, not the Refunded
+     * status, so a customer cancel (status Cancelled) and an expiry (status
+     * Expired) both count, alongside a provider refund. Profit still counts
+     * completed sales only, none of these move it.
+     */
+    public function test_refunded_count_tracks_every_money_returned_order(): void
+    {
+        Setting::set('usd_ngn_rate', '1400');
+        $buyer = User::factory()->create(['role' => UserRole::User, 'balance' => 0]);
+        $country = Country::create(['name' => 'US', 'iso_code' => 'US', 'provider' => 'smspool', 'provider_country_code' => '1']);
+        $svc = Service::create(['name' => 'WhatsApp', 'provider' => 'smspool', 'provider_service_code' => 'wa']);
+
+        $mk = fn (string $status, bool $refunded) => Order::create([
+            'user_id' => $buyer->id, 'provider' => 'smspool', 'provider_order_id' => uniqid(),
+            'service_id' => $svc->id, 'country_id' => $country->id, 'phone_number' => '+15550000000',
+            'cost' => 0.30, 'user_price' => 0.50, 'profit' => $refunded ? 0 : 0.20, 'status' => $status,
+            'refund_processed' => $refunded, 'expires_at' => now()->addMinutes(10),
+        ]);
+
+        $mk(OrderStatus::Completed->value, false); // kept
+        $mk(OrderStatus::Cancelled->value, true);  // customer cancel, refunded
+        $mk(OrderStatus::Expired->value, true);    // expiry, refunded
+        $mk(OrderStatus::Refunded->value, true);   // provider refund
+        $mk(OrderStatus::Pending->value, false);   // live
+
+        $m = $this->metrics();
+
+        // 3 orders were refunded to the wallet, regardless of their status label.
+        $this->assertSame(3, $m->refundedRentalCount());
+        // Profit counts only the one completed sale: 0.50 − 0.30 = 0.20.
+        $this->assertEqualsWithDelta(0.20, $m->profitUsd(), 0.0001);
+        $this->assertSame(1, $m->completedRentalCount());
     }
 
     public function test_top_users_spend_matches_users_page_total_spent(): void

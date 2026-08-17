@@ -35,38 +35,76 @@ class AdminMetrics
 {
     public function __construct(private readonly PricingCalculator $pricing) {}
 
+    /**
+     * Apply an optional [from, to] created_at window to a query. Both null =
+     * all time. The ONE place windowing is expressed, so every windowed metric
+     * slices the same way.
+     *
+     * @template TQuery of \Illuminate\Database\Eloquent\Builder
+     *
+     * @param  TQuery  $query
+     * @return TQuery
+     */
+    private function window($query, ?CarbonInterface $from, ?CarbonInterface $to)
+    {
+        if ($from !== null && $to !== null) {
+            $query->whereBetween('created_at', [$from, $to]);
+        }
+
+        return $query;
+    }
+
     // ---------------------------------------------------------------------
     // Orders, revenue & profit (USD)
     // ---------------------------------------------------------------------
 
-    /** Total revenue = what customers paid us across all orders. */
+    /** Total revenue = what customers paid us across all orders (gross spend). */
     public function totalRevenueUsd(): float
     {
         return (float) Order::sum('user_price');
     }
 
-    /** Total profit = stored spread, net of costs eaten on failed orders. */
+    /**
+     * Money actually sold = user_price on COMPLETED rentals only, over an
+     * optional [from, to] window. Refunded/cancelled/expired rentals are
+     * excluded: the customer got their money back, so it was never real
+     * revenue. This is the "we sold 100k" side of profit.
+     */
+    public function completedRevenueUsd(?CarbonInterface $from = null, ?CarbonInterface $to = null): float
+    {
+        return (float) $this->window(
+            Order::where('status', OrderStatus::Completed->value), $from, $to,
+        )->sum('user_price');
+    }
+
+    /**
+     * Provider cost we actually paid on COMPLETED rentals only, over an
+     * optional window. This is the "costing 67k" side of profit. Refunded
+     * rentals are excluded, we no longer guess whether the provider gave the
+     * cost back on failures; profit is only ever realised on completed sales.
+     */
+    public function providerCostUsd(?CarbonInterface $from = null, ?CarbonInterface $to = null): float
+    {
+        return (float) $this->window(
+            Order::where('status', OrderStatus::Completed->value), $from, $to,
+        )->sum('cost');
+    }
+
+    /**
+     * Profit = completed revenue − provider cost, over an optional window. THE
+     * single definition of profit: sold minus what those sales cost us, on
+     * completed rentals only. No failed/refunded accounting, the business only
+     * counts money it actually kept.
+     */
+    public function profitUsd(?CarbonInterface $from = null, ?CarbonInterface $to = null): float
+    {
+        return $this->completedRevenueUsd($from, $to) - $this->providerCostUsd($from, $to);
+    }
+
+    /** All-time profit, the headline figure. Alias of profitUsd() over all time. */
     public function totalProfitUsd(): float
     {
-        return (float) Order::sum('profit');
-    }
-
-    /** Gross profit = sum of positive per-order profit only. */
-    public function grossProfitUsd(): float
-    {
-        return (float) Order::where('profit', '>', 0)->sum('profit');
-    }
-
-    /** Cost eaten = -sum(profit) where profit < 0 (provider cost we never recovered). */
-    public function costEatenUsd(): float
-    {
-        return (float) -Order::where('profit', '<', 0)->sum('profit');
-    }
-
-    /** Net profit = gross − eaten. Identical to totalProfitUsd() by construction. */
-    public function netProfitUsd(): float
-    {
-        return (float) Order::sum('profit');
+        return $this->profitUsd();
     }
 
     public function activeRentals(): int
@@ -113,6 +151,28 @@ class AdminMetrics
         return Order::count();
     }
 
+    /** Completed (successful) rentals over an optional window. */
+    public function completedRentalCount(?CarbonInterface $from = null, ?CarbonInterface $to = null): int
+    {
+        return $this->window(
+            Order::where('status', OrderStatus::Completed->value), $from, $to,
+        )->count();
+    }
+
+    /**
+     * Rentals whose wallet refund actually completed, over an optional window.
+     * Keyed on refund_processed, not the status label, so it counts EVERY
+     * money-returned order, a customer cancel, an admin cancel, an expiry, and
+     * a provider refund all refund the wallet and all count here. This is why
+     * the Rentals "Refunded" figure now moves when a user cancels.
+     */
+    public function refundedRentalCount(?CarbonInterface $from = null, ?CarbonInterface $to = null): int
+    {
+        return $this->window(
+            Order::where('refund_processed', true), $from, $to,
+        )->count();
+    }
+
     /** One status's count, read from the same grouped source as everything else. */
     public function orderStatusCount(OrderStatus $status): int
     {
@@ -139,6 +199,14 @@ class AdminMetrics
     public function customerCount(): int
     {
         return User::where('role', UserRole::User->value)->count();
+    }
+
+    /** New customers (role=user) registered in an optional window. */
+    public function newUserCount(?CarbonInterface $from = null, ?CarbonInterface $to = null): int
+    {
+        return $this->window(
+            User::where('role', UserRole::User->value), $from, $to,
+        )->count();
     }
 
     public function activeUsers(): int
@@ -195,26 +263,47 @@ class AdminMetrics
     // Deposits, amount_ngn / fee_ngn are NATIVE NGN (never converted)
     // ---------------------------------------------------------------------
 
-    public function depositCount(): int
+    public function depositCount(?CarbonInterface $from = null, ?CarbonInterface $to = null): int
     {
-        return Deposit::count();
+        return $this->window(Deposit::query(), $from, $to)->count();
     }
 
-    public function depositCountByStatus(DepositStatus $status): int
+    public function depositCountByStatus(DepositStatus $status, ?CarbonInterface $from = null, ?CarbonInterface $to = null): int
     {
-        return Deposit::where('status', $status->value)->count();
+        return $this->window(Deposit::where('status', $status->value), $from, $to)->count();
     }
 
     /** Sum of amount_ngn for a status, already NGN, do NOT toNgn() this. */
-    public function depositSumNgnByStatus(DepositStatus $status): float
+    public function depositSumNgnByStatus(DepositStatus $status, ?CarbonInterface $from = null, ?CarbonInterface $to = null): float
     {
-        return (float) Deposit::where('status', $status->value)->sum('amount_ngn');
+        return (float) $this->window(Deposit::where('status', $status->value), $from, $to)->sum('amount_ngn');
     }
 
     /** Total deposit volume in NGN (native column), never USD-converted. */
-    public function depositVolumeNgn(): float
+    public function depositVolumeNgn(?CarbonInterface $from = null, ?CarbonInterface $to = null): float
     {
-        return (float) Deposit::sum('amount_ngn');
+        return (float) $this->window(Deposit::query(), $from, $to)->sum('amount_ngn');
+    }
+
+    /**
+     * Money that actually landed = amount_ngn on COMPLETED deposits only, over
+     * an optional window. Native NGN, never toNgn'd. This is "the actual money
+     * being deposited in the website", pending/failed deposits are excluded
+     * because nothing was credited.
+     */
+    public function completedDepositVolumeNgn(?CarbonInterface $from = null, ?CarbonInterface $to = null): float
+    {
+        return (float) $this->window(
+            Deposit::where('status', DepositStatus::Completed->value), $from, $to,
+        )->sum('amount_ngn');
+    }
+
+    /** Count of completed deposits over an optional window. */
+    public function completedDepositCount(?CarbonInterface $from = null, ?CarbonInterface $to = null): int
+    {
+        return $this->window(
+            Deposit::where('status', DepositStatus::Completed->value), $from, $to,
+        )->count();
     }
 
     public function depositFeesNgn(): float
@@ -267,8 +356,13 @@ class AdminMetrics
      */
     public function revenueProfitTrendUsd(CarbonInterface $from, CarbonInterface $to): Collection
     {
+        // Profit is the completed-only spread (user_price − cost on completed
+        // rentals), matching profitUsd(). Revenue stays gross user_price so it
+        // still reconciles to totalRevenueUsd()/top services.
         return Order::query()
-            ->selectRaw('date(created_at) as d, sum(user_price) as revenue, sum(profit) as profit')
+            ->selectRaw("date(created_at) as d,
+                sum(user_price) as revenue,
+                sum(case when status = 'completed' then user_price - cost else 0 end) as profit")
             ->whereBetween('created_at', [$from, $to])
             ->groupBy('d')
             ->orderBy('d')

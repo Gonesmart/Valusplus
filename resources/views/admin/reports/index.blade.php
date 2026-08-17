@@ -1,19 +1,19 @@
 <x-layouts.admin title="Profit & Loss">
-    <x-admin.page-header title="Profit & Loss" subtitle='USD accounting · "cost eaten" is the provider cost never recovered on failed orders'>
+    <x-admin.page-header title="Profit &amp; Loss" subtitle="Profit = what we sold minus provider cost, on completed rentals only">
         <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
     </x-admin.page-header>
 
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
-        <x-admin.kpi label="Gross Profit" :value="\App\Support\Money::ngn($toNgn($grossProfit))" sub="from completed orders" chip="earned" delay="0s"
+        <x-admin.kpi label="Revenue (completed)" :value="\App\Support\Money::ngn($toNgn($revenue))" sub="what we sold" chip="sold" delay="0s"
             gradient="#2a5a4e">
-            <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
+            <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Cost Eaten (failed orders)" :value="'-'.\App\Support\Money::ngn($toNgn($costEaten))" sub="provider cost not recovered" chip="loss" delay="0.06s"
+        <x-admin.kpi label="Provider Cost" :value="\App\Support\Money::ngn($toNgn($cost))" sub="what those sales cost us" chip="cost" delay="0.06s"
             gradient="#8c7146">
             <x-slot:icon><x-icon.money-bill class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
-        <x-admin.kpi label="Net Profit" :value="($netProfit < 0 ? '-' : '').\App\Support\Money::ngn($toNgn(abs($netProfit)))" sub="gross − eaten" chip="net" delay="0.12s"
-            gradient="#8c7146">
+        <x-admin.kpi label="Profit" :value="\App\Support\Money::ngn($toNgn($profit))" sub="revenue − cost" chip="kept" delay="0.12s"
+            gradient="#122f29">
             <x-slot:icon><x-icon.chart class="h-5 w-5" /></x-slot:icon>
         </x-admin.kpi>
     </div>
@@ -43,7 +43,7 @@
         <div class="overflow-x-auto">
             <table class="data-table">
                 <thead>
-                    <tr><th>Provider</th><th>Orders</th><th>Gross Profit</th><th>Cost Eaten</th><th>Net</th></tr>
+                    <tr><th>Provider</th><th>Completed</th><th>Revenue</th><th>Cost</th><th>Profit</th></tr>
                 </thead>
                 <tbody>
                     @forelse ($byProvider as $row)
@@ -54,14 +54,12 @@
                                 </a>
                             </td>
                             <td class="text-slate-600">{{ number_format($row['orders']) }}</td>
-                            <td class="font-medium text-emerald-600">{{ \App\Support\Money::ngn($toNgn($row['gross'])) }}</td>
-                            <td class="font-medium text-rose-600">-{{ \App\Support\Money::ngn($toNgn($row['eaten'])) }}</td>
-                            <td class="font-bold {{ $row['net'] < 0 ? 'text-rose-600' : 'text-slate-900' }}">
-                                {{ $row['net'] < 0 ? '-' : '' }}{{ \App\Support\Money::ngn($toNgn(abs($row['net']))) }}
-                            </td>
+                            <td class="font-medium text-slate-700">{{ \App\Support\Money::ngn($toNgn($row['revenue'])) }}</td>
+                            <td class="font-medium text-amber-700">{{ \App\Support\Money::ngn($toNgn($row['cost'])) }}</td>
+                            <td class="font-bold text-emerald-600">{{ \App\Support\Money::ngn($toNgn($row['profit'])) }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="px-6 py-6 text-center text-slate-400">No orders yet.</td></tr>
+                        <tr><td colspan="5" class="px-6 py-6 text-center text-slate-400">No completed orders yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -192,11 +192,13 @@ class OrderServiceTest extends TestCase
         $this->assertSame('10.0000', $order->user->fresh()->balance);
 
         // Get A Text's cancellation response doesn't confirm a provider-side
-        // refund, so we assume the cost was NOT recovered, this order is a
-        // real loss of the cost we paid, not a wash.
+        // refund, so provider_refunded stays false (audit trail only).
         $this->assertFalse($updated->provider_refunded);
         $this->assertNull($updated->provider_refund_amount);
-        $this->assertSame('-1.0000', (string) $updated->profit);
+        // Refunded rentals keep no profit and record no loss (profit is only
+        // ever realised on completed sales); provider_refunded is still tracked
+        // for the audit trail but no longer drives any profit figure.
+        $this->assertSame('0.0000', (string) $updated->profit);
     }
 
     public function test_check_order_status_refunds_on_expiry_when_still_pending(): void
@@ -216,7 +218,10 @@ class OrderServiceTest extends TestCase
         // Expiry (no code, no explicit provider action) never confirms a
         // provider refund either, same "we ate the cost" default as cancel.
         $this->assertFalse($updated->provider_refunded);
-        $this->assertSame('-1.0000', (string) $updated->profit);
+        // Refunded rentals keep no profit and record no loss (profit is only
+        // ever realised on completed sales); provider_refunded is still tracked
+        // for the audit trail but no longer drives any profit figure.
+        $this->assertSame('0.0000', (string) $updated->profit);
     }
 
     public function test_check_order_status_is_noop_when_pending_and_not_expired(): void
@@ -287,10 +292,13 @@ class OrderServiceTest extends TestCase
         $this->assertTrue($updated->refund_processed);
         $this->assertSame('10.0000', $order->user->fresh()->balance);
         $this->assertFalse($updated->provider_cancelled);
-        // The cancel call itself failed, no evidence the provider took the
-        // cost back, so this is a real, recorded loss.
+        // The cancel call itself failed, so provider_refunded stays false
+        // (audit trail only, no longer a P&L figure).
         $this->assertFalse($updated->provider_refunded);
-        $this->assertSame('-1.0000', (string) $updated->profit);
+        // Refunded rentals keep no profit and record no loss (profit is only
+        // ever realised on completed sales); provider_refunded is still tracked
+        // for the audit trail but no longer drives any profit figure.
+        $this->assertSame('0.0000', (string) $updated->profit);
     }
 
     public function test_cancel_order_is_a_noop_on_an_already_completed_order(): void
@@ -349,7 +357,10 @@ class OrderServiceTest extends TestCase
         // expiry has no evidence a successful cancel returns the cost, // that evidence exists only for an explicit cancel (Hero's
         // dashboard). providerRefunded must stay false here regardless.
         $this->assertFalse($updated->provider_refunded);
-        $this->assertSame('-1.0000', (string) $updated->profit);
+        // Refunded rentals keep no profit and record no loss (profit is only
+        // ever realised on completed sales); provider_refunded is still tracked
+        // for the audit trail but no longer drives any profit figure.
+        $this->assertSame('0.0000', (string) $updated->profit);
 
         Http::assertSent(fn ($request) => str_contains($request->url(), 'cancel/sms')
             && $request['orderid'] === '555');

@@ -167,34 +167,38 @@ class SmsPoolProviderTest extends TestCase
         ];
     }
 
-    public function test_get_balance_reads_the_balance_over_a_get_with_the_key_on_the_query(): void
+    public function test_get_balance_reads_the_balance_over_a_post_with_the_key_in_the_body(): void
     {
         Http::fake([
-            'api.smspool.net/request/balance*' => Http::response(['balance' => 4.45]),
+            'api.smspool.net/request/balance' => Http::response(['balance' => 4.45]),
         ]);
 
         $this->assertSame(4.45, $this->provider()->getBalance());
 
-        // GET (not POST), with the key on the query string, that's where
-        // SMSPool's request/balance expects it.
-        Http::assertSent(fn ($request) => $request->method() === 'GET'
+        // POST with the key in the form body, SMSPool rejects the key on the
+        // query string as "Invalid API key".
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
             && str_contains((string) $request->url(), 'request/balance')
             && $request['key'] === 'test-key');
     }
 
     /**
      * A balance response with NO numeric balance field must THROW, never
-     * silently coerce to 0.0. A missing field masquerading as $0.00 is exactly
-     * what made the admin check report an empty wallet for a funded account
-     * (and raise a false out-of-funds alert).
+     * silently coerce to 0.0 (which the admin check would read as an empty
+     * wallet). SMSPool's own error message is surfaced so the real cause,
+     * e.g. an invalid key, is visible instead of a generic parse failure.
      */
-    public function test_get_balance_throws_when_the_balance_field_is_missing(): void
+    public function test_get_balance_throws_and_surfaces_smspools_error_message(): void
     {
         Http::fake([
-            'api.smspool.net/request/balance*' => Http::response(['success' => 0, 'message' => 'Nope']),
+            'api.smspool.net/request/balance' => Http::response([
+                'success' => 0,
+                'errors' => [['message' => 'Invalid API key']],
+            ]),
         ]);
 
         $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Invalid API key');
 
         $this->provider()->getBalance();
     }

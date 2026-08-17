@@ -30,6 +30,7 @@ class OrderService
         private readonly WalletService $wallet,
         private readonly ProviderManager $providers,
         private readonly CanonicalCatalog $catalog,
+        private readonly PricingCalculator $pricing,
     ) {}
 
     /**
@@ -146,11 +147,20 @@ class OrderService
         // whole waterfall, the customer is charged this no matter who fulfils.
         $charged = $offers->first()->userPrice;
 
-        // Protect margin: only try providers whose cost still clears the
-        // charged price. cost <= charged keeps profit >= 0; the cheapest offer
-        // always satisfies it (charged = markup(cheapest cost) >= that cost).
-        // A tiny epsilon absorbs float noise at the exact break-even boundary.
-        $eligible = $offers->filter(fn ($offer) => $offer->cost <= $charged + 0.00001)->values();
+        // Optional minimum profit floor (admin Setting, in NGN, default 0). A
+        // provider may only fulfil if it still leaves at least this much profit,
+        // so a pricier fallback provider never quietly erodes the margin below
+        // the floor. cost <= charged (profit >= 0) is the floor=0 case; the
+        // cheapest offer always clears any floor up to the markup itself. A tiny
+        // epsilon absorbs float noise at the exact break-even boundary.
+        $minProfit = $this->pricing->convertNgnToUsd((float) Setting::get('min_profit_ngn', 0));
+        $eligible = $offers->filter(fn ($offer) => ($charged - $offer->cost) >= $minProfit - 0.00001)->values();
+
+        // With the floor set above the markup, even the cheapest can't clear it:
+        // fail cleanly BEFORE any debit rather than debiting then refunding.
+        if ($eligible->isEmpty()) {
+            throw new NoProviderAvailableException("No provider meets the minimum profit for {$canonical->name} ({$countryName}).");
+        }
 
         // Debit ONCE, up front, and let it commit before any provider is called.
         $debit = $this->wallet->debit(

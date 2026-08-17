@@ -35,6 +35,9 @@ class UpdateSettingsRequest extends FormRequest
             'usd_ngn_rate' => ['required', 'numeric', 'min:1', 'max:100000'],
             'usd_ngn_buffer_percent' => ['required', 'numeric', 'min:0', 'max:100'],
             'default_markup_percentage' => ['required', 'numeric', 'min:0', 'max:1000'],
+            // Minimum profit (NGN) the buy waterfall must keep on a rental, else
+            // it refuses that provider (and refunds if none qualify). 0 = off.
+            'min_profit_ngn' => ['nullable', 'numeric', 'min:0', 'max:100000'],
             // Ceiling multiplier for the max_price/maxPrice sent on every Daisy/Hero
             // rent call: cost × (1 + this/100). See OrderService::purchaseNumber().
             // Nullable (unlike the other rate fields) so existing settings-form

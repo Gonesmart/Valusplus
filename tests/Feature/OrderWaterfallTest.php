@@ -11,6 +11,7 @@ use App\Models\Country;
 use App\Models\Order;
 use App\Models\Service;
 use App\Models\ServicePricing;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -156,6 +157,64 @@ class OrderWaterfallTest extends TestCase
         $this->assertSame('10.0000', (string) $user->fresh()->balance);
         $this->assertSame(1, $user->transactions()->where('type', TransactionType::Purchase)->count());
         $this->assertSame(1, $user->transactions()->where('type', TransactionType::Refund)->count());
+    }
+
+    public function test_minimum_profit_floor_skips_a_thin_margin_fallback(): void
+    {
+        // Floor = ₦250 at ₦1000/$ => $0.25 minimum profit. Quoted price is 0.60
+        // (cheapest markup). The 0.50 fallback would net only 0.10 (< 0.25), so
+        // it's now ineligible; with the cheapest out of stock the buy fails
+        // rather than fulfilling at a thin margin.
+        Setting::set('usd_ngn_rate', '1000');
+        Setting::set('min_profit_ngn', '250');
+
+        $canonical = $this->canonicalWithOffers([
+            ['cost' => 0.30, 'user_price' => 0.60, 'code' => 'cheap'],
+            ['cost' => 0.50, 'user_price' => 0.80, 'code' => 'thin'],
+        ]);
+        $user = User::factory()->create(['balance' => 10]);
+
+        Http::preventStrayRequests();
+        Http::fake(['api.smspool.net/purchase/sms' => $this->smspoolOutOfStock()]);
+
+        try {
+            $this->buy($user, $canonical);
+            $this->fail('Expected NoProviderAvailableException.');
+        } catch (NoProviderAvailableException) {
+            // expected
+        }
+
+        // Only the cheapest (eligible) was attempted; the thin-margin one skipped.
+        Http::assertSentCount(1);
+        $this->assertSame(0, Order::count());
+        $this->assertSame('10.0000', (string) $user->fresh()->balance);
+        $this->assertSame(1, $user->transactions()->where('type', TransactionType::Refund)->count());
+    }
+
+    public function test_minimum_profit_floor_above_markup_fails_without_debiting(): void
+    {
+        // Floor $0.40 > the cheapest's 0.30 margin: nothing qualifies, so the buy
+        // is refused BEFORE any debit or provider call.
+        Setting::set('usd_ngn_rate', '1000');
+        Setting::set('min_profit_ngn', '400');
+
+        $canonical = $this->canonicalWithOffers([
+            ['cost' => 0.30, 'user_price' => 0.60, 'code' => 'cheap'],
+        ]);
+        $user = User::factory()->create(['balance' => 10]);
+
+        Http::preventStrayRequests();
+
+        try {
+            $this->buy($user, $canonical);
+            $this->fail('Expected NoProviderAvailableException.');
+        } catch (NoProviderAvailableException) {
+            // expected
+        }
+
+        Http::assertNothingSent();
+        $this->assertSame('10.0000', (string) $user->fresh()->balance);
+        $this->assertSame(0, $user->transactions()->count());
     }
 
     public function test_refunds_once_and_throws_when_every_eligible_provider_fails(): void

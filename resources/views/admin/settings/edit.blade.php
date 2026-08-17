@@ -41,11 +41,20 @@
             <div class="accent-card fade-in">
                 <h2 class="text-base font-semibold text-slate-900">Default Markup</h2>
                 <p class="mt-1 text-sm text-slate-500">Applied to every service's provider cost, unless a per-service override is set.</p>
-                <div class="mt-4 max-w-xs">
-                    <label for="default_markup_percentage" class="field-label">Global markup (%)</label>
-                    <input id="default_markup_percentage" type="number" step="0.01" name="default_markup_percentage"
-                           value="{{ old('default_markup_percentage', $markup) }}" class="field-input">
-                    @error('default_markup_percentage') <p class="field-error">{{ $message }}</p> @enderror
+                <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="default_markup_percentage" class="field-label">Global markup (%)</label>
+                        <input id="default_markup_percentage" type="number" step="0.01" name="default_markup_percentage"
+                               value="{{ old('default_markup_percentage', $markup) }}" class="field-input">
+                        @error('default_markup_percentage') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="min_profit_ngn" class="field-label">Minimum profit per rental (₦)</label>
+                        <input id="min_profit_ngn" type="number" step="0.01" min="0" name="min_profit_ngn"
+                               value="{{ old('min_profit_ngn', $minProfitNgn) }}" class="field-input">
+                        <p class="mt-1 text-xs text-slate-400">The buy waterfall won't fulfil a rental below this profit; if no provider qualifies the customer is refunded and sees "temporarily unavailable". 0 = off (always fulfil).</p>
+                        @error('min_profit_ngn') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
                 </div>
             </div>
 

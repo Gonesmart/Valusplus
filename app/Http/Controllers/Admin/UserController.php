@@ -23,6 +23,9 @@ class UserController extends Controller
                 $q->where(fn ($s) => $s->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%"));
             })
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+            // "Deletion requested" quick filter, and sort pending requests first
+            // so they're easy to action.
+            ->when($request->input('filter') === 'deletion_requested', fn ($q) => $q->whereNotNull('deletion_requested_at'))
             ->withCount('orders')
             // Total Spent = sum(user_price) over the user's orders, the SAME
             // aggregate AdminMetrics::userTotalSpentUsd()/topUsersBySpendUsd() use,
@@ -40,6 +43,9 @@ class UserController extends Controller
             'kpiActiveUsers' => $this->metrics->activeUsers(),
             'kpiTotalBalanceUsd' => $this->metrics->totalUserBalanceUsd(),
             'kpiAdmins' => $this->metrics->adminCount(),
+            // Count of open deletion requests, drives the filter chip.
+            'kpiDeletionRequests' => User::whereNotNull('deletion_requested_at')->count(),
+            'activeFilter' => $request->input('filter'),
             'toNgn' => fn (float $usd) => $this->metrics->toNgn($usd),
         ]);
     }
@@ -92,6 +98,41 @@ class UserController extends Controller
         }
 
         return back()->with('status', 'Balance adjusted and recorded in the ledger.');
+    }
+
+    /**
+     * Approve a customer's account-deletion request: de-identify + ban (via
+     * User::anonymizeAndBan), preserving the financial ledger. Refuses admins,
+     * and refuses while the wallet still holds money so a balance is never
+     * silently wiped, zero it with an adjustment first.
+     */
+    public function approveDeletion(Request $request, User $user): RedirectResponse
+    {
+        if ($user->isAdmin()) {
+            return back()->with('error', "Admin accounts can't be deleted here.");
+        }
+
+        if ((float) $user->balance > 0) {
+            return back()->with('error', 'This user still has a wallet balance. Zero it (adjust to 0) before approving deletion.');
+        }
+
+        $email = $user->email;
+        $user->anonymizeAndBan();
+
+        AuditLog::record($request->user(), 'user.deletion_approved', $email);
+
+        return back()->with('status', "Deletion approved. {$email} has been de-identified and their login disabled.");
+    }
+
+    /** Dismiss a deletion request without deleting the account. */
+    public function dismissDeletion(Request $request, User $user): RedirectResponse
+    {
+        if ($user->hasRequestedDeletion()) {
+            $user->forceFill(['deletion_requested_at' => null])->save();
+            AuditLog::record($request->user(), 'user.deletion_dismissed', $user->email);
+        }
+
+        return back()->with('status', 'Deletion request dismissed.');
     }
 
     /**

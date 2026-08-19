@@ -4,6 +4,7 @@
              every 2s (app.js), pauses on hover, dots added by app.js. Slide 1's
              copy + link stay admin-editable via the Advert settings. --}}
         @php
+            $advertOn = \App\Support\Advert::enabled();
             $promo = \App\Support\Advert::data();
             $marketplaceOn = (bool) config('marketplace.feature_enabled');
         @endphp
@@ -11,15 +12,17 @@
             <div class="relative overflow-hidden rounded-[var(--radius-card)] shadow-sm">
                 <div class="flex touch-pan-y select-none" data-carousel-track>
 
-                    {{-- 1 · Start your own reselling business (emerald) --}}
-                    <div class="promo-slide" style="background-color:#0b3b31; background-image:linear-gradient(135deg,#0b3b31 0%,#17604f 100%);">
-                        <span class="promo-badge"><x-icon.sparkles class="h-5 w-5 sm:h-6 sm:w-6" /></span>
-                        <h2 class="mt-3 text-base font-extrabold uppercase leading-tight tracking-tight sm:mt-4 sm:text-xl">{{ $promo['heading'] }}</h2>
-                        <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-white/70 sm:mt-2 sm:text-sm">{{ $promo['body'] }}</p>
-                        <a href="{{ $promo['button_url'] }}" target="_blank" rel="noopener" class="promo-btn">
-                            <x-icon.whatsapp class="h-4 w-4 text-[#25D366]" /> {{ $promo['button_text'] }}
-                        </a>
-                    </div>
+                    {{-- 1 · Start your own reselling business (emerald) — admin-toggled --}}
+                    @if ($advertOn)
+                        <div class="promo-slide" style="background-color:#0b3b31; background-image:linear-gradient(135deg,#0b3b31 0%,#17604f 100%);">
+                            <span class="promo-badge"><x-icon.sparkles class="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                            <h2 class="mt-3 text-base font-extrabold uppercase leading-tight tracking-tight sm:mt-4 sm:text-xl">{{ $promo['heading'] }}</h2>
+                            <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-white/70 sm:mt-2 sm:text-sm">{{ $promo['body'] }}</p>
+                            <a href="{{ $promo['button_url'] }}" target="_blank" rel="noopener" class="promo-btn">
+                                <x-icon.whatsapp class="h-4 w-4 text-[#25D366]" /> {{ $promo['button_text'] }}
+                            </a>
+                        </div>
+                    @endif
 
                     {{-- 2 · Digital marketplace (violet) --}}
                     <div class="promo-slide" style="background-color:#5b21b6; background-image:linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%);">

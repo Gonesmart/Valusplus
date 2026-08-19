@@ -49,6 +49,32 @@
                 </form>
             </div>
 
+            @if ($user->hasRequestedDeletion())
+                <!-- Pending deletion request -->
+                <div class="card ring-1 ring-amber-200" style="background-color:#fffbeb;">
+                    <h2 class="text-base font-semibold text-amber-800">Deletion requested</h2>
+                    <p class="mt-1 text-xs text-amber-700">
+                        {{ $user->email }} requested account deletion on
+                        <span class="font-semibold">{{ $user->deletion_requested_at->format('M j, Y g:ia') }}</span>.
+                        Approving de-identifies the account and disables login (their orders/deposits stay in the ledger).
+                        Zero any wallet balance first.
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <form method="POST" action="{{ route('admin.users.approve-deletion', $user) }}"
+                              onsubmit="return confirm('Approve deletion for {{ $user->email }}? This de-identifies the account and disables login.');">
+                            @csrf
+                            <button type="submit" class="inline-flex items-center gap-2 rounded-[var(--radius-control)] bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700">
+                                Approve &amp; delete
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.users.dismiss-deletion', $user) }}">
+                            @csrf
+                            <button type="submit" class="btn-secondary">Dismiss request</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             @unless ($user->isAdmin())
                 <!-- Danger zone -->
                 <div class="card ring-1 ring-rose-100">

@@ -2,25 +2,19 @@
 
 namespace App\Http\Controllers\Settings;
 
-use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
- * Self-service account deletion (on request). Password-confirmed. To keep the
- * financial ledger sound (orders/deposits/transactions must not be orphaned),
- * deletion de-identifies the account and disables login rather than dropping
- * the row: personal details are scrubbed, the password is randomised, and the
- * account is banned, so the user is effectively gone and their data removed,
- * while anonymised accounting records remain.
+ * Account deletion is request-and-approve. A customer submits a
+ * password-confirmed request; the account stays fully usable until an admin
+ * reviews it and performs the deletion (User::anonymizeAndBan via the admin
+ * panel). The customer can cancel their own pending request at any time.
  */
 class AccountController extends Controller
 {
-    public function destroy(Request $request): RedirectResponse
+    public function requestDeletion(Request $request): RedirectResponse
     {
         $user = $request->user();
 
@@ -28,29 +22,26 @@ class AccountController extends Controller
             'password' => ['required', 'current_password'],
         ]);
 
-        // Admins can't self-delete here (avoid locking out the panel); do it
-        // from another admin account or via the DB.
+        // Admins can't request self-deletion here (avoid locking out the panel).
         if ($user->isAdmin()) {
             return back()->with('error', 'Admin accounts cannot be deleted from here.');
         }
 
-        // Protect the customer's money: make them empty the wallet first.
-        if ((float) $user->balance > 0) {
-            return back()->with('error', 'Please spend or withdraw your wallet balance before deleting your account.');
+        if (! $user->hasRequestedDeletion()) {
+            $user->forceFill(['deletion_requested_at' => now()])->save();
         }
 
-        $user->forceFill([
-            'name' => 'Deleted account',
-            'email' => 'deleted_'.$user->id.'@deleted.'.(parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'valusplus.online'),
-            'email_verified_at' => null,
-            'password' => Hash::make(Str::random(48)),
-            'status' => UserStatus::Banned,
-        ])->save();
+        return back()->with('status', 'Your account deletion request has been submitted. An admin will review it shortly. You can keep using your account until then, or cancel the request.');
+    }
 
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+    public function cancelDeletion(Request $request): RedirectResponse
+    {
+        $user = $request->user();
 
-        return redirect('/')->with('status', 'Your account has been deleted. We\'re sorry to see you go.');
+        if ($user->hasRequestedDeletion()) {
+            $user->forceFill(['deletion_requested_at' => null])->save();
+        }
+
+        return back()->with('status', 'Your account deletion request has been cancelled.');
     }
 }

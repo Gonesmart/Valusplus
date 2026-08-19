@@ -38,7 +38,34 @@ class User extends Authenticatable
             'balance' => 'decimal:4',
             'role' => UserRole::class,
             'status' => UserStatus::class,
+            'deletion_requested_at' => 'datetime',
         ];
+    }
+
+    /** A customer has an open account-deletion request awaiting admin approval. */
+    public function hasRequestedDeletion(): bool
+    {
+        return $this->deletion_requested_at !== null;
+    }
+
+    /**
+     * Perform the actual deletion: de-identify + disable login rather than
+     * dropping the row, so the financial ledger (orders/deposits/transactions)
+     * is never orphaned. Personal details are scrubbed, the password is
+     * randomised, the account is banned, and any pending request is cleared.
+     */
+    public function anonymizeAndBan(): void
+    {
+        $host = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'valusplus.online';
+
+        $this->forceFill([
+            'name' => 'Deleted account',
+            'email' => 'deleted_'.$this->id.'@deleted.'.$host,
+            'email_verified_at' => null,
+            'password' => \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(48)),
+            'status' => UserStatus::Banned,
+            'deletion_requested_at' => null,
+        ])->save();
     }
 
     /** @return HasMany<Order, $this> */

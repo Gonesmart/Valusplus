@@ -57,7 +57,10 @@ Route::middleware(['auth'])->group(function () {
     // Change own password, available to both customers and admins.
     Route::get('/account/password', [\App\Http\Controllers\Settings\PasswordController::class, 'edit'])->name('account.password.edit');
     Route::put('/account/password', [\App\Http\Controllers\Settings\PasswordController::class, 'update'])->name('account.password.update');
-    Route::delete('/account', [\App\Http\Controllers\Settings\AccountController::class, 'destroy'])->name('account.destroy');
+    // Account deletion is request-and-approve: the customer requests, an admin
+    // approves and deletes. The customer can cancel their own pending request.
+    Route::post('/account/deletion-request', [\App\Http\Controllers\Settings\AccountController::class, 'requestDeletion'])->name('account.deletion.request');
+    Route::delete('/account/deletion-request', [\App\Http\Controllers\Settings\AccountController::class, 'cancelDeletion'])->name('account.deletion.cancel');
 
     // Clear the notification badge ("mark all as read").
     Route::post('/account/notifications/read', [\App\Http\Controllers\Settings\NotificationController::class, 'markRead'])->name('account.notifications.read');
@@ -202,6 +205,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
     Route::get('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'show'])->name('users.show');
     Route::post('/users/{user}/adjust', [\App\Http\Controllers\Admin\UserController::class, 'adjustBalance'])->name('users.adjust');
+    // Approve a customer's deletion request (de-identify + ban), or dismiss it.
+    Route::post('/users/{user}/approve-deletion', [\App\Http\Controllers\Admin\UserController::class, 'approveDeletion'])->name('users.approve-deletion');
+    Route::post('/users/{user}/dismiss-deletion', [\App\Http\Controllers\Admin\UserController::class, 'dismissDeletion'])->name('users.dismiss-deletion');
     Route::delete('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('users.destroy');
 
     Route::get('/services', [\App\Http\Controllers\Admin\ServiceController::class, 'index'])->name('services.index');

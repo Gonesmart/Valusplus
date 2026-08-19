@@ -23,6 +23,19 @@
         </x-admin.kpi>
     </div>
 
+    @if ($kpiDeletionRequests > 0 || $activeFilter === 'deletion_requested')
+        <div class="mb-5 flex flex-wrap items-center gap-3 rounded-[var(--radius-card)] bg-amber-50 px-4 py-3 ring-1 ring-amber-200">
+            <span class="text-sm font-medium text-amber-800">
+                {{ number_format($kpiDeletionRequests) }} account deletion {{ \Illuminate\Support\Str::plural('request', $kpiDeletionRequests) }} awaiting review
+            </span>
+            @if ($activeFilter === 'deletion_requested')
+                <a href="{{ route('admin.users.index') }}" class="ml-auto text-sm font-semibold text-amber-800 underline">Show all users</a>
+            @else
+                <a href="{{ route('admin.users.index', ['filter' => 'deletion_requested']) }}" class="ml-auto text-sm font-semibold text-amber-800 underline">Review requests</a>
+            @endif
+        </div>
+    @endif
+
     <x-list-card search-placeholder="Search name or email..."
         :statuses="['active' => 'Active', 'suspended' => 'Suspended', 'banned' => 'Banned']">
 
@@ -38,7 +51,12 @@
                         @foreach ($users as $u)
                             <tr>
                                 <td class="table-ref-id">{{ $u->id }}</td>
-                                <td class="font-medium text-slate-800">{{ $u->name }}</td>
+                                <td class="font-medium text-slate-800">
+                                    {{ $u->name }}
+                                    @if ($u->deletion_requested_at)
+                                        <span class="ml-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 align-middle">Deletion requested</span>
+                                    @endif
+                                </td>
                                 <td class="text-slate-600">{{ $u->email }}</td>
                                 <td><span class="pill {{ $u->role->value === 'admin' ? 'pill-rose' : 'pill-slate' }}">{{ ucfirst($u->role->value) }}</span></td>
                                 <td class="font-semibold text-slate-800">{{ \App\Support\Money::ngn($toNgn((float) $u->balance)) }}</td>

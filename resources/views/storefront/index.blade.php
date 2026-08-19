@@ -8,12 +8,12 @@
             $marketplaceOn = (bool) config('marketplace.feature_enabled');
         @endphp
         <div class="mb-6" data-carousel data-carousel-interval="2000">
-            <div class="overflow-hidden rounded-[var(--radius-card)] shadow-sm">
-                <div class="flex transition-transform duration-500 ease-out" data-carousel-track>
+            <div class="relative overflow-hidden rounded-[var(--radius-card)] shadow-sm">
+                <div class="flex touch-pan-y select-none transition-transform duration-500 ease-out" data-carousel-track>
 
-                    {{-- 1 · Start your own reselling business (pine) --}}
-                    <div class="promo-slide" style="background-color:#122f29;">
-                        <span class="advert-glow-badge"><x-icon.sparkles class="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                    {{-- 1 · Start your own reselling business (emerald) --}}
+                    <div class="promo-slide" style="background-color:#0b3b31; background-image:linear-gradient(135deg,#0b3b31 0%,#17604f 100%);">
+                        <span class="promo-badge"><x-icon.sparkles class="h-5 w-5 sm:h-6 sm:w-6" /></span>
                         <h2 class="mt-3 text-base font-extrabold uppercase leading-tight tracking-tight sm:mt-4 sm:text-xl">{{ $promo['heading'] }}</h2>
                         <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-white/70 sm:mt-2 sm:text-sm">{{ $promo['body'] }}</p>
                         <a href="{{ $promo['button_url'] }}" target="_blank" rel="noopener" class="promo-btn">
@@ -21,9 +21,9 @@
                         </a>
                     </div>
 
-                    {{-- 2 · Digital marketplace (bronze) --}}
-                    <div class="promo-slide" style="background-color:#7a4a1f;">
-                        <span class="advert-glow-badge"><x-icon.grid class="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                    {{-- 2 · Digital marketplace (violet) --}}
+                    <div class="promo-slide" style="background-color:#5b21b6; background-image:linear-gradient(135deg,#5b21b6 0%,#7c3aed 100%);">
+                        <span class="promo-badge"><x-icon.grid class="h-5 w-5 sm:h-6 sm:w-6" /></span>
                         <h2 class="mt-3 text-base font-extrabold uppercase leading-tight tracking-tight sm:mt-4 sm:text-xl">Shop the digital marketplace</h2>
                         <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-white/70 sm:mt-2 sm:text-sm">Vetted accounts, subscriptions and digital goods, delivered instantly to your wallet.</p>
                         @if ($marketplaceOn)
@@ -35,17 +35,17 @@
                         @endif
                     </div>
 
-                    {{-- 3 · Travel eSIM (teal) — coming soon --}}
-                    <div class="promo-slide" style="background-color:#1f4e5f;">
-                        <span class="advert-glow-badge"><x-icon.globe class="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                    {{-- 3 · Travel eSIM (ocean blue) — coming soon --}}
+                    <div class="promo-slide" style="background-color:#075985; background-image:linear-gradient(135deg,#075985 0%,#0e7490 100%);">
+                        <span class="promo-badge"><x-icon.globe class="h-5 w-5 sm:h-6 sm:w-6" /></span>
                         <h2 class="mt-3 text-base font-extrabold uppercase leading-tight tracking-tight sm:mt-4 sm:text-xl">Travel eSIMs, data anywhere</h2>
                         <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-white/70 sm:mt-2 sm:text-sm">Stay connected in 190+ countries. No physical SIM, instant activation.</p>
                         <span class="promo-soon">Coming soon</span>
                     </div>
 
-                    {{-- 4 · Verification numbers (plum) --}}
-                    <div class="promo-slide" style="background-color:#4a2c5e;">
-                        <span class="advert-glow-badge"><x-icon.device-phone class="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                    {{-- 4 · Verification numbers (amber) --}}
+                    <div class="promo-slide" style="background-color:#9a3412; background-image:linear-gradient(135deg,#9a3412 0%,#c2410c 100%);">
+                        <span class="promo-badge"><x-icon.device-phone class="h-5 w-5 sm:h-6 sm:w-6" /></span>
                         <h2 class="mt-3 text-base font-extrabold uppercase leading-tight tracking-tight sm:mt-4 sm:text-xl">Get any country number</h2>
                         <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-white/70 sm:mt-2 sm:text-sm">Verify any app with a temporary number. Automatic refund if no code arrives.</p>
                         <a href="#buy-search" class="promo-btn">
@@ -54,6 +54,14 @@
                     </div>
 
                 </div>
+
+                {{-- Manual controls (arrows on sm+, swipe on mobile) --}}
+                <button type="button" data-carousel-prev aria-label="Previous slide" class="promo-arrow left-2">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button type="button" data-carousel-next aria-label="Next slide" class="promo-arrow right-2">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
             </div>
             <div class="mt-3 flex justify-center gap-2" data-carousel-dots></div>
         </div>

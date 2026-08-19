@@ -136,30 +136,54 @@ document.querySelectorAll('[data-carousel]').forEach((root) => {
     let index = 0;
     const interval = parseInt(root.dataset.carouselInterval || '2000', 10);
 
+    const render = () => {
+        track.style.transform = `translateX(-${index * 100}%)`;
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
+    };
+    const goTo = (i) => { index = (i + slides.length) % slides.length; render(); restart(); };
+    const next = () => goTo(index + 1);
+    const prev = () => goTo(index - 1);
+
     const dots = slides.map((_, i) => {
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.className = 'carousel-dot';
         dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
-        dot.addEventListener('click', () => { index = i; render(); restart(); });
+        dot.addEventListener('click', () => goTo(i));
         dotsWrap?.appendChild(dot);
         return dot;
     });
 
-    const render = () => {
-        track.style.transform = `translateX(-${index * 100}%)`;
-        dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
-    };
-    const next = () => { index = (index + 1) % slides.length; render(); };
+    let timer = null;
+    const start = () => { timer = setInterval(next, interval); };
+    const stop = () => { clearInterval(timer); timer = null; };
+    const restart = () => { stop(); start(); };
 
-    let timer = setInterval(next, interval);
-    const restart = () => { clearInterval(timer); timer = setInterval(next, interval); };
+    // Prev/next arrows.
+    root.querySelector('[data-carousel-next]')?.addEventListener('click', next);
+    root.querySelector('[data-carousel-prev]')?.addEventListener('click', prev);
 
     // Pause while the pointer is over the carousel so a reader isn't rushed.
-    root.addEventListener('mouseenter', () => clearInterval(timer));
-    root.addEventListener('mouseleave', restart);
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+
+    // Manual drag / swipe (pointer events cover both mouse and touch).
+    let startX = null;
+    let dragging = false;
+    track.addEventListener('pointerdown', (e) => { startX = e.clientX; dragging = true; stop(); });
+    window.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 40) {
+            dx < 0 ? next() : prev();
+        } else {
+            start(); // treated as a tap, not a swipe; resume auto-play
+        }
+    });
 
     render();
+    start();
 });
 
 // Admin-editable announcement popup: dismiss posts to the server so the

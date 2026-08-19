@@ -521,6 +521,29 @@
         @apply w-5;
         background: var(--zone-primary);
     }
+    /* Frosted-white icon badge that reads well on ANY slide colour (the old
+       gold badge clashed with the blue/purple slides). Soft white pulse. */
+    .promo-badge {
+        @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-white sm:h-11 sm:w-11;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(4px);
+        animation: promo-glow 2.6s ease-in-out infinite;
+    }
+    @keyframes promo-glow {
+        0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 0 0 0 rgba(255, 255, 255, 0); }
+        50% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 18px 3px rgba(255, 255, 255, 0.25); }
+    }
+    /* Prev/next arrows, frosted white circles. Shown from sm up; on mobile the
+       user swipes instead. */
+    .promo-arrow {
+        @apply absolute top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-white transition sm:inline-flex;
+        background: rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(4px);
+    }
+    .promo-arrow:hover { background: rgba(255, 255, 255, 0.32); }
+    @media (prefers-reduced-motion: reduce) {
+        .promo-badge { animation: none; }
+    }
 
     /* Admin page header, icon tile + title + subtitle */
     .admin-header-icon {

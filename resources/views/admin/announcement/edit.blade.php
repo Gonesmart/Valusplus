@@ -35,11 +35,11 @@
             <div class="accent-card fade-in">
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="text-base font-semibold text-slate-900">Require consent</h2>
-                    <span class="switch">
+                    <label class="switch">
                         <input type="hidden" name="require_consent" value="0">
                         <input type="checkbox" name="require_consent" value="1" @checked(old('require_consent', $announcement->require_consent))>
                         <span class="track"></span>
-                    </span>
+                    </label>
                 </div>
                 <p class="mt-1 text-sm text-slate-500">
                     When on, the popup has no close button, the customer must tick a checkbox to consent before it can be

@@ -124,65 +124,104 @@ document.addEventListener('click', () => {
 });
 
 // Auto-rotating promo carousel (Buy a Number). Advances every N ms
-// (data-carousel-interval), loops, pauses on hover, and builds clickable dots.
-// No-ops with 0/1 slides.
+// (data-carousel-interval); arrows/swipe move exactly one step in the visual
+// direction (seamless infinite loop via first/last clones); pauses while
+// hovered (desktop) or touched (mobile). No-ops with 0/1 slides.
 document.querySelectorAll('[data-carousel]').forEach((root) => {
     const track = root.querySelector('[data-carousel-track]');
     const dotsWrap = root.querySelector('[data-carousel-dots]');
     if (!track) return;
-    const slides = Array.from(track.children);
-    if (slides.length <= 1) return;
+    const realSlides = Array.from(track.children);
+    const count = realSlides.length;
+    if (count <= 1) return;
 
-    let index = 0;
     const interval = parseInt(root.dataset.carouselInterval || '2000', 10);
+    const TRANSITION = 'transform 500ms ease-out';
 
-    const render = () => {
-        track.style.transform = `translateX(-${index * 100}%)`;
-        dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
+    // Clone first + last so moving past either end can snap back invisibly,
+    // every arrow press then moves ONE slide in the arrow's direction, never
+    // flying back through the whole strip on a wrap.
+    const firstClone = realSlides[0].cloneNode(true);
+    const lastClone = realSlides[count - 1].cloneNode(true);
+    [firstClone, lastClone].forEach((c) => c.setAttribute('aria-hidden', 'true'));
+    track.appendChild(firstClone);
+    track.insertBefore(lastClone, realSlides[0]);
+
+    // Track layout is now [lastClone, s0..s(n-1), firstClone]; real slide i is
+    // at position i+1. Start on the first real slide.
+    let pos = 1;
+
+    const paint = (animate) => {
+        track.style.transition = animate ? TRANSITION : 'none';
+        track.style.transform = `translateX(-${pos * 100}%)`;
+        if (!animate) void track.offsetWidth; // flush the instant jump
     };
-    const goTo = (i) => { index = (i + slides.length) % slides.length; render(); restart(); };
-    const next = () => goTo(index + 1);
-    const prev = () => goTo(index - 1);
+    const realIndex = () => (((pos - 1) % count) + count) % count;
 
-    const dots = slides.map((_, i) => {
+    const dots = realSlides.map((_, i) => {
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.className = 'carousel-dot';
         dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
-        dot.addEventListener('click', () => goTo(i));
+        dot.addEventListener('click', () => { pos = i + 1; paint(true); syncDots(); restart(); });
         dotsWrap?.appendChild(dot);
         return dot;
     });
+    const syncDots = () => dots.forEach((d, i) => d.classList.toggle('is-active', i === realIndex()));
 
+    // Snap a clone-edge position back to its real slide (no animation). Belt +
+    // braces: called both on transitionend AND before the next move, so a click
+    // faster than the 500ms slide can never leave the strip stranded on a clone.
+    const normalize = () => {
+        if (pos === 0) { pos = count; paint(false); }
+        else if (pos === count + 1) { pos = 1; paint(false); }
+    };
+    const go = (delta) => { normalize(); pos += delta; paint(true); syncDots(); restart(); };
+    const next = () => go(1);
+    const prev = () => go(-1);
+
+    track.addEventListener('transitionend', normalize);
+
+    // --- Play/pause model -------------------------------------------------
+    // `paused` is true while the pointer hovers (desktop) or is held (mobile),
+    // and start() refuses to run then, so a tap on a slide can't resume it.
     let timer = null;
-    const start = () => { timer = setInterval(next, interval); };
+    let paused = false;
+    const start = () => { if (paused || timer) return; timer = setInterval(next, interval); };
     const stop = () => { clearInterval(timer); timer = null; };
     const restart = () => { stop(); start(); };
 
-    // Prev/next arrows.
+    // Hover pause on devices that actually hover (mouse/trackpad).
+    if (window.matchMedia('(hover: hover)').matches) {
+        root.addEventListener('mouseenter', () => { paused = true; stop(); });
+        root.addEventListener('mouseleave', () => { paused = false; start(); });
+    }
+
     root.querySelector('[data-carousel-next]')?.addEventListener('click', next);
     root.querySelector('[data-carousel-prev]')?.addEventListener('click', prev);
 
-    // Pause while the pointer is over the carousel so a reader isn't rushed.
-    root.addEventListener('mouseenter', stop);
-    root.addEventListener('mouseleave', start);
-
-    // Manual drag / swipe (pointer events cover both mouse and touch).
+    // Manual drag / swipe + touch-hold pause (pointer covers mouse and touch).
     let startX = null;
     let dragging = false;
-    track.addEventListener('pointerdown', (e) => { startX = e.clientX; dragging = true; stop(); });
+    track.addEventListener('pointerdown', (e) => { startX = e.clientX; dragging = true; paused = true; stop(); });
     window.addEventListener('pointerup', (e) => {
         if (!dragging) return;
         dragging = false;
         const dx = e.clientX - startX;
+        // On touch, releasing ends the "hold"; on hover the mouse is still over
+        // it, so keep it paused until mouseleave fires.
+        paused = window.matchMedia('(hover: hover)').matches
+            ? root.matches(':hover')
+            : false;
         if (Math.abs(dx) > 40) {
-            dx < 0 ? next() : prev();
+            if (dx < 0) next(); else prev();
         } else {
-            start(); // treated as a tap, not a swipe; resume auto-play
+            start();
         }
     });
 
-    render();
+    syncDots();
+    paint(false);
     start();
 });
 

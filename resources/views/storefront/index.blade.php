@@ -9,7 +9,7 @@
         @endphp
         <div class="mb-6" data-carousel data-carousel-interval="2000">
             <div class="relative overflow-hidden rounded-[var(--radius-card)] shadow-sm">
-                <div class="flex touch-pan-y select-none transition-transform duration-500 ease-out" data-carousel-track>
+                <div class="flex touch-pan-y select-none" data-carousel-track>
 
                     {{-- 1 · Start your own reselling business (emerald) --}}
                     <div class="promo-slide" style="background-color:#0b3b31; background-image:linear-gradient(135deg,#0b3b31 0%,#17604f 100%);">

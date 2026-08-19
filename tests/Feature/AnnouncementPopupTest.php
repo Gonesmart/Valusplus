@@ -96,6 +96,54 @@ class AnnouncementPopupTest extends TestCase
         $this->assertStringContainsString('New message.', $html);
     }
 
+    public function test_consent_required_popup_has_no_close_button_and_shows_the_consent_box(): void
+    {
+        Announcement::current()->update([
+            'body' => 'You must accept the new terms.',
+            'is_active' => true,
+            'require_consent' => true,
+            'consent_text' => 'I accept the updated terms.',
+        ]);
+
+        $html = $this->actingAs($this->user())->get(route('dashboard'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-require-consent="1"', $html);
+        $this->assertStringContainsString('data-announcement-consent', $html);
+        $this->assertStringContainsString('I accept the updated terms.', $html);
+        // No X close button when consent is required.
+        $this->assertStringNotContainsString('aria-label="Dismiss"', $html);
+    }
+
+    public function test_consent_off_popup_keeps_its_close_button(): void
+    {
+        Announcement::current()->update([
+            'body' => 'Just an FYI.',
+            'is_active' => true,
+            'require_consent' => false,
+        ]);
+
+        $html = $this->actingAs($this->user())->get(route('dashboard'))->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('data-require-consent', $html);
+        $this->assertStringContainsString('aria-label="Dismiss"', $html);
+    }
+
+    public function test_admin_can_enable_consent_gate(): void
+    {
+        $admin = User::factory()->create(['role' => \App\Enums\UserRole::Admin, 'email_verified_at' => now()]);
+
+        $this->actingAs($admin)->put(route('admin.announcement.update'), [
+            'body' => 'Policy update.',
+            'is_active' => '1',
+            'require_consent' => '1',
+            'consent_text' => 'I understand.',
+        ])->assertRedirect();
+
+        $a = Announcement::current();
+        $this->assertTrue($a->require_consent);
+        $this->assertSame('I understand.', $a->consent_text);
+    }
+
     public function test_dismiss_requires_authentication(): void
     {
         $this->post(route('announcement.dismiss'))->assertRedirect(route('login'));

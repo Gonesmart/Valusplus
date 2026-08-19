@@ -59,22 +59,34 @@ class UserController extends Controller
     }
 
     /**
-     * Manual balance adjustment, always through WalletService so it locks the
-     * row and writes an audited Adjustment ledger entry with the admin's note
-     * and identity. Never a direct balance edit.
+     * Manual balance adjustment, entered by the admin in NAIRA (the only owner
+     * currency for now). The amount is converted to USD at the current
+     * effective rate before it touches the wallet, since balances are stored
+     * in USD internally. Always through WalletService so it locks the row and
+     * writes an audited Adjustment ledger entry with the admin's note and
+     * identity. Never a direct balance edit.
      */
-    public function adjustBalance(Request $request, User $user, WalletService $wallet): RedirectResponse
+    public function adjustBalance(Request $request, User $user, WalletService $wallet, \App\Services\PricingCalculator $pricing): RedirectResponse
     {
         $validated = $request->validate([
-            'amount_usd' => ['required', 'numeric', 'not_in:0'],
+            'amount_ngn' => ['required', 'numeric', 'not_in:0'],
             'note' => ['required', 'string', 'max:255'],
         ]);
 
+        $amountNgn = (float) $validated['amount_ngn'];
+        $amountUsd = $pricing->convertNgnToUsd($amountNgn);
+
+        if ($amountUsd === 0.0) {
+            return back()->with('error', 'That amount is too small to adjust at the current rate.');
+        }
+
         $admin = $request->user();
-        $description = "Admin adjustment by {$admin->name} (#{$admin->id}): {$validated['note']}";
+        // Note records the NGN the admin actually entered, for the ledger.
+        $description = 'Admin adjustment by '.$admin->name.' (#'.$admin->id.'): '
+            .\App\Support\Money::ngn($amountNgn).' - '.$validated['note'];
 
         try {
-            $wallet->adjust($user, (float) $validated['amount_usd'], $description);
+            $wallet->adjust($user, $amountUsd, $description);
         } catch (\App\Exceptions\InsufficientBalanceException) {
             return back()->with('error', 'That debit would overdraw the user, adjustment not applied.');
         }

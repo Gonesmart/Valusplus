@@ -127,7 +127,13 @@ document.addEventListener('click', () => {
 // session remembers it (keyed to the announcement's version, see
 // AnnouncementDismissalController), then removes the popup from the DOM.
 document.querySelectorAll('[data-announcement-popup]').forEach((popup) => {
+    const requireConsent = popup.dataset.requireConsent === '1';
+    const consent = popup.querySelector('[data-announcement-consent]');
+    const dismissBtn = popup.querySelector('[data-announcement-dismiss]');
+
     const dismiss = () => {
+        // Consent gate: never remove the popup until the box is ticked.
+        if (requireConsent && !consent?.checked) return;
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
         popup.remove();
         fetch('/announcement/dismiss', {
@@ -136,9 +142,15 @@ document.querySelectorAll('[data-announcement-popup]').forEach((popup) => {
         });
     };
 
-    popup.querySelector('[data-announcement-dismiss]')?.addEventListener('click', dismiss);
+    // Enable the Continue button only once consent is given.
+    if (requireConsent && consent && dismissBtn) {
+        consent.addEventListener('change', () => { dismissBtn.disabled = !consent.checked; });
+    }
+
+    dismissBtn?.addEventListener('click', dismiss);
+    // Backdrop click dismisses only when consent isn't required.
     popup.addEventListener('click', (event) => {
-        if (event.target === popup) dismiss();
+        if (event.target === popup && !requireConsent) dismiss();
     });
 });
 

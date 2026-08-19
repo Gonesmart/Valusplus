@@ -134,14 +134,41 @@ class GetATextProvider implements SmsProviderInterface, SupportsCatalogSync
         // Take whichever of our own TTL ceiling and the provider's own
         // end_time is sooner, never extend past the provider's window, or
         // we'd hold a number they've already released.
-        $providerExpiry = Carbon::parse($response['end_time']);
         $ourExpiry = Carbon::now()->addMinutes((int) config('providers.getatext.rental_ttl_minutes', 20));
+
+        // A number we JUST rented cannot already be expired. If end_time is
+        // missing, unparseable, or resolves to a time that is not in the
+        // future (a bad format or timezone), we must NOT let it stand, an
+        // expires_at in the past makes the very first status poll treat the
+        // order as expired and refund + release it seconds after purchase,
+        // which is exactly the "GetAText auto-cancels every order" symptom.
+        // In that case fall back to our own TTL instead.
+        $providerExpiry = null;
+        try {
+            $end = $response['end_time'] ?? null;
+            $parsed = $end !== null ? Carbon::parse($end) : null;
+            if ($parsed !== null && $parsed->isFuture()) {
+                $providerExpiry = $parsed;
+            } elseif ($parsed !== null) {
+                Log::warning('getatext.end_time_not_in_future', [
+                    'provider_order_id' => $response['id'] ?? null,
+                    'end_time' => $end,
+                    'parsed' => $parsed->toIso8601String(),
+                ]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('getatext.end_time_unparseable', [
+                'provider_order_id' => $response['id'] ?? null,
+                'end_time' => $response['end_time'] ?? null,
+                'message' => $e->getMessage(),
+            ]);
+        }
 
         return new PurchasedNumber(
             providerOrderId: (string) $response['id'],
             phoneNumber: (string) $response['number'],
             cost: (float) $response['price'],
-            expiresAt: $providerExpiry->min($ourExpiry),
+            expiresAt: $providerExpiry ? $providerExpiry->min($ourExpiry) : $ourExpiry,
         );
     }
 
@@ -155,6 +182,18 @@ class GetATextProvider implements SmsProviderInterface, SupportsCatalogSync
             ($response['status'] ?? null) === 'expired' => OrderStatus::Expired,
             default => OrderStatus::Pending,
         };
+
+        // A poll that turns an order terminal (cancelled/expired) is the thing
+        // to investigate when "GetAText auto-cancels" is reported: capture the
+        // exact status GetAText returned and the full body, so the cause is
+        // visible without waiting to reproduce it.
+        if (in_array($status, [OrderStatus::Cancelled, OrderStatus::Expired], true)) {
+            Log::warning('getatext.poll_reported_terminal', [
+                'provider_order_id' => $providerOrderId,
+                'reported_status' => $response['status'] ?? null,
+                'body' => $response,
+            ]);
+        }
 
         return new OrderStatusResult(
             status: $status,

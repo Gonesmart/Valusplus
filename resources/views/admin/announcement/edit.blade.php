@@ -33,6 +33,28 @@
             </div>
 
             <div class="accent-card fade-in">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-base font-semibold text-slate-900">Require consent</h2>
+                    <span class="switch">
+                        <input type="hidden" name="require_consent" value="0">
+                        <input type="checkbox" name="require_consent" value="1" @checked(old('require_consent', $announcement->require_consent))>
+                        <span class="track"></span>
+                    </span>
+                </div>
+                <p class="mt-1 text-sm text-slate-500">
+                    When on, the popup has no close button, the customer must tick a checkbox to consent before it can be
+                    dismissed. Use for policy notices they must acknowledge.
+                </p>
+                <div class="mt-4">
+                    <label for="consent_text" class="field-label">Checkbox label <span class="font-normal text-slate-400">(optional)</span></label>
+                    <input id="consent_text" type="text" name="consent_text" maxlength="255"
+                           placeholder="I have read and understood this announcement."
+                           value="{{ old('consent_text', $announcement->consent_text) }}" class="field-input">
+                    @error('consent_text') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="accent-card fade-in">
                 <h2 class="text-base font-semibold text-slate-900">Buttons</h2>
                 <p class="mt-1 text-sm text-slate-500">Up to two optional call-to-action buttons. Only http(s) links are accepted.</p>
 

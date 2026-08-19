@@ -32,7 +32,7 @@ class WalletController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'amount_ngn' => ['required', 'numeric', 'min:100', 'max:10000000'],
+            'amount_ngn' => ['required', 'numeric', 'min:500', 'max:10000000'],
             // TransactPay's create-payment-link call requires a customer mobile.
             // A user who already has one on file isn't asked again, the form
             // omits the field entirely for them, so it's only required here

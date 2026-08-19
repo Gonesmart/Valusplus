@@ -20,7 +20,7 @@
                     <label for="amount_ngn" class="field-label">Amount (₦)</label>
                     <div class="relative">
                         <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">₦</span>
-                        <input id="amount_ngn" type="number" name="amount_ngn" min="100" step="50"
+                        <input id="amount_ngn" type="number" name="amount_ngn" min="500" step="50"
                                value="{{ old('amount_ngn', 5000) }}" required
                                class="field-input pl-8" data-deposit-amount>
                     </div>

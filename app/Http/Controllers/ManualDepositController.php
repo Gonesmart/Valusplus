@@ -39,7 +39,7 @@ class ManualDepositController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'amount_ngn' => ['required', 'numeric', 'min:100', 'max:10000000'],
+            'amount_ngn' => ['required', 'numeric', 'min:500', 'max:10000000'],
         ]);
 
         $deposit = $this->deposits->initiateManual($request->user(), (float) $validated['amount_ngn']);

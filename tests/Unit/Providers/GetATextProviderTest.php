@@ -147,6 +147,34 @@ class GetATextProviderTest extends TestCase
         $this->assertTrue($purchased->expiresAt->greaterThan(now()->addMinutes(4)));
     }
 
+    /**
+     * A past / bad end_time must NOT be honoured, a number we just rented can't
+     * already be expired. Left unguarded, expires_at in the past makes the very
+     * first status poll expire+refund+release the number seconds after purchase
+     * (the "GetAText auto-cancels every order" bug). It must fall back to our
+     * own TTL instead.
+     */
+    public function test_purchase_number_ignores_a_past_end_time_and_uses_our_ttl(): void
+    {
+        Http::fake([
+            'getatext.com/api/v1/rent-a-number' => Http::response([
+                'id' => 'abc123',
+                'status' => 'success',
+                'errors' => null,
+                'end_time' => now()->subHour()->toIso8601String(), // already in the past
+                'number' => '15551234567',
+                'price' => 0.60,
+            ]),
+        ]);
+
+        $purchased = $this->provider()->purchaseNumber('US', 'whatsapp');
+
+        // Falls back to the ~20-minute ceiling, never a past expiry.
+        $this->assertTrue($purchased->expiresAt->isFuture());
+        $this->assertTrue($purchased->expiresAt->greaterThan(now()->addMinutes(19)));
+        $this->assertTrue($purchased->expiresAt->lessThanOrEqualTo(now()->addMinutes(21)));
+    }
+
     public function test_purchase_number_throws_on_failure(): void
     {
         Http::fake([

@@ -25,6 +25,10 @@ class UpdateAnnouncementRequest extends FormRequest
             'button_2_label' => ['nullable', 'string', 'max:40', 'required_with:button_2_url'],
             'button_2_url' => [...$safeUrl, 'required_with:button_2_label'],
             'is_active' => ['nullable', 'boolean'],
+            // Consent gate: when on, the customer must tick a box before the
+            // popup can be closed. consent_text is the box's label (optional).
+            'require_consent' => ['nullable', 'boolean'],
+            'consent_text' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

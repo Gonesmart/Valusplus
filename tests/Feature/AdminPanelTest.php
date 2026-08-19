@@ -66,8 +66,12 @@ class AdminPanelTest extends TestCase
         $customer = $this->customer();
         $customer->forceFill(['balance' => 10])->save();
 
+        // Admin enters NAIRA; effective rate 1000 => ₦5,250 credits $5.25.
+        Setting::set('usd_ngn_rate', '1000');
+        Setting::set('usd_ngn_buffer_percent', '0');
+
         $this->actingAs($admin)->post(route('admin.users.adjust', $customer), [
-            'amount_usd' => '5.25',
+            'amount_ngn' => '5250',
             'note' => 'goodwill credit',
         ])->assertRedirect();
 
@@ -77,6 +81,7 @@ class AdminPanelTest extends TestCase
         $this->assertSame('5.2500', (string) $txn->amount);
         $this->assertStringContainsString('goodwill credit', $txn->description);
         $this->assertStringContainsString($admin->name, $txn->description); // audited: who did it
+        $this->assertStringContainsString('5,250', $txn->description); // the NGN the admin entered
     }
 
     public function test_negative_adjustment_debits_and_is_blocked_when_it_would_overdraw(): void
@@ -85,9 +90,12 @@ class AdminPanelTest extends TestCase
         $customer = $this->customer();
         $customer->forceFill(['balance' => 2])->save();
 
-        // Overdraw attempt, refused, balance untouched, no ledger row.
+        Setting::set('usd_ngn_rate', '1000');
+        Setting::set('usd_ngn_buffer_percent', '0');
+
+        // Overdraw attempt (₦-5,000 => -$5), refused, balance untouched, no ledger row.
         $this->actingAs($admin)->post(route('admin.users.adjust', $customer), [
-            'amount_usd' => '-5',
+            'amount_ngn' => '-5000',
             'note' => 'clawback',
         ])->assertRedirect();
 

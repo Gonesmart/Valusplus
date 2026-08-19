@@ -32,9 +32,13 @@
                 <form method="POST" action="{{ route('admin.users.adjust', $user) }}" class="mt-4 space-y-3">
                     @csrf
                     <div>
-                        <label for="amount_usd" class="field-label">Amount (USD, +/−)</label>
-                        <input id="amount_usd" type="number" step="0.0001" name="amount_usd" placeholder="e.g. 5 or -2.50" class="field-input" required>
-                        @error('amount_usd') <p class="field-error">{{ $message }}</p> @enderror
+                        <label for="amount_ngn" class="field-label">Amount (₦, +/−)</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">₦</span>
+                            <input id="amount_ngn" type="number" step="1" name="amount_ngn" placeholder="e.g. 5000 or -2500" class="field-input pl-8" required>
+                        </div>
+                        <p class="mt-1 text-xs text-slate-400">Converted to the wallet's USD balance at the current rate.</p>
+                        @error('amount_ngn') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="note" class="field-label">Reason / note</label>

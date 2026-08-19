@@ -123,6 +123,45 @@ document.addEventListener('click', () => {
     document.querySelectorAll('[data-dropdown-panel]').forEach((p) => p.classList.add('hidden'));
 });
 
+// Auto-rotating promo carousel (Buy a Number). Advances every N ms
+// (data-carousel-interval), loops, pauses on hover, and builds clickable dots.
+// No-ops with 0/1 slides.
+document.querySelectorAll('[data-carousel]').forEach((root) => {
+    const track = root.querySelector('[data-carousel-track]');
+    const dotsWrap = root.querySelector('[data-carousel-dots]');
+    if (!track) return;
+    const slides = Array.from(track.children);
+    if (slides.length <= 1) return;
+
+    let index = 0;
+    const interval = parseInt(root.dataset.carouselInterval || '2000', 10);
+
+    const dots = slides.map((_, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'carousel-dot';
+        dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+        dot.addEventListener('click', () => { index = i; render(); restart(); });
+        dotsWrap?.appendChild(dot);
+        return dot;
+    });
+
+    const render = () => {
+        track.style.transform = `translateX(-${index * 100}%)`;
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
+    };
+    const next = () => { index = (index + 1) % slides.length; render(); };
+
+    let timer = setInterval(next, interval);
+    const restart = () => { clearInterval(timer); timer = setInterval(next, interval); };
+
+    // Pause while the pointer is over the carousel so a reader isn't rushed.
+    root.addEventListener('mouseenter', () => clearInterval(timer));
+    root.addEventListener('mouseleave', restart);
+
+    render();
+});
+
 // Admin-editable announcement popup: dismiss posts to the server so the
 // session remembers it (keyed to the announcement's version, see
 // AnnouncementDismissalController), then removes the popup from the DOM.

@@ -485,6 +485,43 @@
         }
     }
 
+    /* Auto-rotating promo carousel on Buy a Number. Slides are full-width and
+       sit side by side in a flex track that app.js translates every 2s. Smaller
+       on mobile (was too tall), roomier from sm up. */
+    .promo-slide {
+        @apply relative w-full shrink-0 overflow-hidden px-5 py-5 text-white sm:px-6 sm:py-6;
+        min-height: 148px;
+    }
+    @media (min-width: 640px) {
+        .promo-slide { min-height: 188px; }
+    }
+    .promo-slide::before {
+        content: '';
+        @apply pointer-events-none absolute inset-x-0 top-0 h-1/2;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
+    }
+    .promo-slide::after {
+        content: '';
+        @apply pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full;
+        background: rgba(255, 255, 255, 0.10);
+    }
+    .promo-slide > * { @apply relative; }
+    .promo-btn {
+        @apply mt-3 inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-pine shadow-sm transition hover:-translate-y-0.5 hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:translate-y-0 sm:mt-4 sm:px-4 sm:py-2.5 sm:text-sm;
+    }
+    .promo-soon {
+        @apply mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold text-white sm:mt-4 sm:text-sm;
+        background: rgba(255, 255, 255, 0.16);
+    }
+    .carousel-dot {
+        @apply h-2 w-2 rounded-full transition-all;
+        background: #cbd5e1;
+    }
+    .carousel-dot.is-active {
+        @apply w-5;
+        background: var(--zone-primary);
+    }
+
     /* Admin page header, icon tile + title + subtitle */
     .admin-header-icon {
         @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-white;

@@ -1,32 +1,71 @@
 <x-layouts.dashboard title="Buy a Number">
     <div class="mx-auto max-w-5xl">
+        {{-- Auto-rotating promo carousel, sits ABOVE the page title. Advances
+             every 2s (app.js), pauses on hover, dots added by app.js. Slide 1's
+             copy + link stay admin-editable via the Advert settings. --}}
+        @php
+            $promo = \App\Support\Advert::data();
+            $marketplaceOn = (bool) config('marketplace.feature_enabled');
+        @endphp
+        <div class="mb-6" data-carousel data-carousel-interval="2000">
+            <div class="overflow-hidden rounded-[var(--radius-card)] shadow-sm">
+                <div class="flex transition-transform duration-500 ease-out" data-carousel-track>
+
+                    {{-- 1 · Start your own reselling business (pine) --}}
+                    <div class="promo-slide" style="background-color:#122f29;">
+                        <span class="advert-glow-badge"><x-icon.sparkles class="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                        <h2 class="mt-3 text-base font-extrabold uppercase leading-tight tracking-tight sm:mt-4 sm:text-xl">{{ $promo['heading'] }}</h2>
+                        <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-white/70 sm:mt-2 sm:text-sm">{{ $promo['body'] }}</p>
+                        <a href="{{ $promo['button_url'] }}" target="_blank" rel="noopener" class="promo-btn">
+                            <x-icon.whatsapp class="h-4 w-4 text-[#25D366]" /> {{ $promo['button_text'] }}
+                        </a>
+                    </div>
+
+                    {{-- 2 · Digital marketplace (bronze) --}}
+                    <div class="promo-slide" style="background-color:#7a4a1f;">
+                        <span class="advert-glow-badge"><x-icon.grid class="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                        <h2 class="mt-3 text-base font-extrabold uppercase leading-tight tracking-tight sm:mt-4 sm:text-xl">Shop the digital marketplace</h2>
+                        <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-white/70 sm:mt-2 sm:text-sm">Vetted accounts, subscriptions and digital goods, delivered instantly to your wallet.</p>
+                        @if ($marketplaceOn)
+                            <a href="{{ route('marketplace.index') }}" class="promo-btn">
+                                <x-icon.grid class="h-4 w-4" /> Visit Marketplace
+                            </a>
+                        @else
+                            <span class="promo-soon">Coming soon</span>
+                        @endif
+                    </div>
+
+                    {{-- 3 · Travel eSIM (teal) — coming soon --}}
+                    <div class="promo-slide" style="background-color:#1f4e5f;">
+                        <span class="advert-glow-badge"><x-icon.globe class="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                        <h2 class="mt-3 text-base font-extrabold uppercase leading-tight tracking-tight sm:mt-4 sm:text-xl">Travel eSIMs, data anywhere</h2>
+                        <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-white/70 sm:mt-2 sm:text-sm">Stay connected in 190+ countries. No physical SIM, instant activation.</p>
+                        <span class="promo-soon">Coming soon</span>
+                    </div>
+
+                    {{-- 4 · Verification numbers (plum) --}}
+                    <div class="promo-slide" style="background-color:#4a2c5e;">
+                        <span class="advert-glow-badge"><x-icon.device-phone class="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                        <h2 class="mt-3 text-base font-extrabold uppercase leading-tight tracking-tight sm:mt-4 sm:text-xl">Get any country number</h2>
+                        <p class="mt-1.5 max-w-xl text-xs leading-relaxed text-white/70 sm:mt-2 sm:text-sm">Verify any app with a temporary number. Automatic refund if no code arrives.</p>
+                        <a href="#buy-search" class="promo-btn">
+                            <x-icon.search class="h-4 w-4" /> Browse numbers
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+            <div class="mt-3 flex justify-center gap-2" data-carousel-dots></div>
+        </div>
+
         <div class="mb-6">
             <h1 class="text-xl font-bold text-slate-900">Buy a Number</h1>
             <p class="text-sm text-slate-500">Pick a country and service, we automatically use the best available option. One price, no guesswork.</p>
         </div>
 
-        {{-- Admin-managed promo banner. Styled like the analytics KPI tile
-             (solid pine, top sheen + corner bloom) with a glowing badge. --}}
-        @if ($advert)
-            <div class="kpi-card fade-in mb-6" style="background-color:#122f29;">
-                <div class="relative flex items-start justify-between gap-3">
-                    <span class="advert-glow-badge">
-                        <x-icon.sparkles class="h-5 w-5 sm:h-6 sm:w-6" />
-                    </span>
-                </div>
-                <h2 class="relative mt-3 text-lg font-extrabold uppercase leading-tight tracking-tight text-white sm:mt-4 sm:text-xl">{{ $advert['heading'] }}</h2>
-                <p class="relative mt-2 max-w-xl text-sm leading-relaxed text-white/70 sm:text-[15px]">{{ $advert['body'] }}</p>
-                <a href="{{ $advert['button_url'] }}" target="_blank" rel="noopener"
-                   class="relative mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-pine shadow-sm transition hover:-translate-y-0.5 hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:translate-y-0">
-                    <x-icon.whatsapp class="h-4 w-4 text-[#25D366]" />
-                    {{ $advert['button_text'] }}
-                </a>
-            </div>
-        @endif
-
         {{-- Country + service toolbar. GET so the selection is shareable and
              survives a Buy error redirect. --}}
-        <form method="GET" action="{{ route('dashboard') }}" class="surface mb-6 flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+        <form method="GET" action="{{ route('dashboard') }}" id="buy-search" class="surface mb-6 flex scroll-mt-24 flex-col gap-3 p-3 sm:flex-row sm:items-center">
             <label class="relative sm:w-56">
                 <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"><x-icon.globe class="h-4 w-4" /></span>
                 <select name="country" class="field-select w-full pl-10" onchange="this.form.submit()" data-searchable data-search-placeholder="Search country...">

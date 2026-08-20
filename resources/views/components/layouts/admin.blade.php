@@ -82,6 +82,9 @@
             <a href="{{ route('admin.rentals.index') }}" class="sidebar-link {{ request()->routeIs('admin.rentals.*') ? 'is-active' : '' }}">
                 <x-icon.device-phone /> <span>SMS Rentals</span>
             </a>
+            <a href="{{ route('admin.provider-performance.index') }}" class="sidebar-link {{ request()->routeIs('admin.provider-performance.*') ? 'is-active' : '' }}">
+                <x-icon.chart /> <span>Provider Performance</span>
+            </a>
             <a href="{{ route('admin.services.index') }}" class="sidebar-link {{ request()->routeIs('admin.services.*') ? 'is-active' : '' }}">
                 <x-icon.device-phone /> <span>SMS Services</span>
             </a>

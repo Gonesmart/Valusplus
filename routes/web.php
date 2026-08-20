@@ -198,6 +198,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/analytics/esim', [\App\Http\Controllers\Admin\EsimAnalyticsController::class, 'index'])->name('analytics.esim');
     Route::get('/analytics/marketplace', [\App\Http\Controllers\Admin\MarketplaceAnalyticsController::class, 'index'])->name('analytics.marketplace');
 
+    // Provider code-delivery performance (success/cancel rates, deprioritisation).
+    Route::get('/provider-performance', [\App\Http\Controllers\Admin\ProviderPerformanceController::class, 'index'])->name('provider-performance.index');
+    Route::post('/provider-performance/refresh', [\App\Http\Controllers\Admin\ProviderPerformanceController::class, 'refresh'])->name('provider-performance.refresh');
+
     Route::get('/rentals', [\App\Http\Controllers\Admin\RentalController::class, 'index'])->name('rentals.index');
     Route::get('/rentals/{order}', [\App\Http\Controllers\Admin\RentalController::class, 'show'])->name('rentals.show');
     Route::post('/rentals/{order}/cancel', [\App\Http\Controllers\Admin\RentalController::class, 'cancel'])->name('rentals.cancel');

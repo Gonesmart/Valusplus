@@ -118,15 +118,17 @@ class CanonicalCatalogTest extends TestCase
 
     public function test_cheapest_offer_picks_the_lowest_cost_active_provider(): void
     {
+        // Uses non-backup providers so this exercises pure cost ordering; the
+        // Hero-is-US-backup routing is covered by ProviderRoutingTest.
         $c = CanonicalService::create(['name' => 'WhatsApp', 'slug' => 'whatsapp']);
         $this->offerRow($c, 'smspool', 'US', cost: 0.40, userPrice: 0.50);
-        $this->offerRow($c, 'hero', 'US', cost: 0.30, userPrice: 0.38);   // cheapest cost
+        $this->offerRow($c, 'getatext', 'US', cost: 0.30, userPrice: 0.38);   // cheapest cost
         $this->offerRow($c, 'daisy', 'US', cost: 0.60, userPrice: 0.75);
 
         $offer = app(CanonicalCatalog::class)->cheapestOffer($c, 'United States');
 
         $this->assertNotNull($offer);
-        $this->assertSame('hero', $offer->provider);
+        $this->assertSame('getatext', $offer->provider);
         $this->assertSame(0.30, $offer->cost);
         // Shown price is the cheapest-cost row's precomputed user_price.
         $this->assertSame(0.38, $offer->userPrice);
@@ -134,15 +136,17 @@ class CanonicalCatalogTest extends TestCase
 
     public function test_offers_are_sorted_cheapest_first_and_exclude_inactive(): void
     {
+        // Active providers here are non-backup, so ordering is pure cost-first;
+        // the Hero-is-US-backup routing is covered by ProviderRoutingTest.
         $c = CanonicalService::create(['name' => 'WhatsApp', 'slug' => 'whatsapp']);
         $this->offerRow($c, 'smspool', 'US', cost: 0.40, userPrice: 0.50);
-        $this->offerRow($c, 'hero', 'US', cost: 0.30, userPrice: 0.38);
+        $this->offerRow($c, 'getatext', 'US', cost: 0.30, userPrice: 0.38);
         $this->offerRow($c, 'daisy', 'US', cost: 0.20, userPrice: 0.25, serviceActive: false); // inactive service
-        $this->offerRow($c, 'getatext', 'US', cost: 0.10, userPrice: 0.13, countryActive: false); // inactive country
+        $this->offerRow($c, 'hero', 'US', cost: 0.10, userPrice: 0.13, countryActive: false); // inactive country
 
         $offers = app(CanonicalCatalog::class)->offersFor($c, 'United States');
 
-        $this->assertSame(['hero', 'smspool'], $offers->pluck('provider')->all());
+        $this->assertSame(['getatext', 'smspool'], $offers->pluck('provider')->all());
     }
 
     public function test_cheapest_offer_is_null_when_no_active_provider_offers_it(): void

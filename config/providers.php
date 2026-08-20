@@ -102,4 +102,38 @@ return [
         'intl2' => ['tab' => 'Intl S2', 'sidebar' => 'All Country 2'],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Routing priority (backup providers + performance deprioritisation)
+    |--------------------------------------------------------------------------
+    |
+    | A provider marked "backup" for a country is tried LAST in the buy
+    | waterfall (after every other provider, regardless of price) and is
+    | excluded from the storefront quote when a non-backup alternative exists,
+    | so what's shown is what's charged. `backup_only` is the static rule:
+    | Hero has a poor US code-delivery rate, so for the United States we prefer
+    | Get A Text / Daisy even when Hero is cheaper; for every other country Hero
+    | stays a normal provider (it's the only alternative there for now).
+    |
+    | `performance` drives the DYNAMIC rule: every `refresh_hours`, the last
+    | `window_hours` of terminal orders are scored per provider; a provider that
+    | falls below `success_threshold` (with at least `min_sample` judged orders)
+    | is deprioritised to backup across all countries, so a provider that keeps
+    | delivering codes late (customers cancel after `late_cancel_minutes`) or not
+    | at all is not preferred on price alone. It's still used when it's the only
+    | option for a service/country.
+    |
+    */
+    'backup_only' => [
+        'hero' => ['United States'],
+    ],
+
+    'performance' => [
+        'window_hours' => 24,
+        'refresh_hours' => 48,
+        'min_sample' => 8,
+        'late_cancel_minutes' => 6,
+        'success_threshold' => 0.60,
+    ],
+
 ];

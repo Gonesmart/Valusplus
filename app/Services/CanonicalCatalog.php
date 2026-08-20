@@ -27,16 +27,24 @@ use Illuminate\Support\Collection;
  */
 class CanonicalCatalog
 {
+    public function __construct(private readonly ProviderPerformance $performance) {}
+
     /**
      * Every active provider offer for this canonical service in this country
-     * (by name), cheapest cost first. Only counts rows where BOTH the provider
-     * service and the country are active. Empty if nobody currently offers it.
+     * (by name). Only counts rows where BOTH the provider service and the
+     * country are active. Empty if nobody currently offers it.
+     *
+     * Ordered PREFERRED-cheapest first, then BACKUP providers last (see
+     * ProviderPerformance::orderOffers): a backup provider (Hero for the US, or
+     * one deprioritised for poor recent delivery) is only reached after every
+     * preferred provider, regardless of price. cheapestOffer() and the buy
+     * waterfall both read this, so the quoted price equals the charged price.
      *
      * @return Collection<int, CanonicalOffer>
      */
     public function offersFor(CanonicalService $canonical, string $country): Collection
     {
-        return ServicePricing::query()
+        $offers = ServicePricing::query()
             ->select('service_pricing.*', 'services.provider as provider_key', 'countries.name as country_name')
             ->join('services', 'services.id', '=', 'service_pricing.service_id')
             ->join('countries', 'countries.id', '=', 'service_pricing.country_id')
@@ -44,12 +52,12 @@ class CanonicalCatalog
             ->where('services.is_active', true)
             ->where('countries.is_active', true)
             ->whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(TRIM(countries.name))'), \App\Support\CountryNormalizer::aliases($country))
-            // Cost is the sort key (cheapest supplier first); id is a
-            // deterministic tiebreak so two equal-cost providers order stably.
             ->orderBy('service_pricing.cost')
             ->orderBy('service_pricing.id')
             ->get()
             ->map(fn (ServicePricing $row) => $this->makeOffer($row, $canonical->id));
+
+        return $this->performance->orderOffers($offers, $country);
     }
 
     /**
@@ -84,8 +92,14 @@ class CanonicalCatalog
             ->orderBy('service_pricing.id')
             ->get();
 
-        // Rows are cost-ordered, so the first row per canonical is its cheapest.
-        $cheapestByCanonical = $rows->groupBy('cs_id')->map->first();
+        // Per canonical, pick the PREFERRED-cheapest offer (backup providers
+        // last, regardless of price), the same ordering the buy waterfall uses,
+        // so the "from ₦X" shown here is exactly what a buy would charge.
+        $cheapestByCanonical = $rows->groupBy('cs_id')->map(function (Collection $group) use ($country) {
+            $offers = $group->map(fn (ServicePricing $row) => $this->makeOffer($row, (int) $row->cs_id));
+
+            return $this->performance->orderOffers($offers, $country)->first();
+        });
 
         $canonicals = CanonicalService::query()
             ->whereIn('id', $cheapestByCanonical->keys()->all())
@@ -95,7 +109,7 @@ class CanonicalCatalog
 
         return $canonicals->map(fn (CanonicalService $canonical) => [
             'canonical' => $canonical,
-            'offer' => $this->makeOffer($cheapestByCanonical->get($canonical->id), $canonical->id),
+            'offer' => $cheapestByCanonical->get($canonical->id),
         ])->values();
     }
 

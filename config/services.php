@@ -31,6 +31,13 @@ return [
         'events_api_token' => env('TIKTOK_EVENTS_API_TOKEN'),
     ],
 
+    // Snapchat browser pixel. Admin-editable on the Settings page (Setting
+    // `snapchat_pixel_id`); this env/default is the fallback when no Setting is
+    // saved. See resources/views/partials/snapchat-pixel.
+    'snapchat' => [
+        'pixel_id' => env('SNAPCHAT_PIXEL_ID', '712dc1ce-5089-483d-b371-497dfe3cf21a'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

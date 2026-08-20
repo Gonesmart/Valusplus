@@ -17,15 +17,24 @@ class UpdateSettingsRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if (! $this->has('tiktok_pixel_id')) {
-            return;
+        if ($this->has('tiktok_pixel_id')) {
+            $raw = (string) $this->input('tiktok_pixel_id', '');
+            if (preg_match('/ttq\.load\(\s*[\'"]([A-Za-z0-9]+)[\'"]/', $raw, $m)) {
+                $this->merge(['tiktok_pixel_id' => $m[1]]);
+            } else {
+                $this->merge(['tiktok_pixel_id' => trim($raw)]);
+            }
         }
 
-        $raw = (string) $this->input('tiktok_pixel_id', '');
-        if (preg_match('/ttq\.load\(\s*[\'"]([A-Za-z0-9]+)[\'"]/', $raw, $m)) {
-            $this->merge(['tiktok_pixel_id' => $m[1]]);
-        } else {
-            $this->merge(['tiktok_pixel_id' => trim($raw)]);
+        // Same convenience for Snapchat: accept the whole snippet and pull the
+        // pixel ID out of snaptr('init', '...'), else just trim.
+        if ($this->has('snapchat_pixel_id')) {
+            $raw = (string) $this->input('snapchat_pixel_id', '');
+            if (preg_match('/snaptr\(\s*[\'"]init[\'"]\s*,\s*[\'"]([A-Za-z0-9-]+)[\'"]/', $raw, $m)) {
+                $this->merge(['snapchat_pixel_id' => $m[1]]);
+            } else {
+                $this->merge(['snapchat_pixel_id' => trim($raw)]);
+            }
         }
     }
 
@@ -47,6 +56,9 @@ class UpdateSettingsRequest extends FormRequest
             // TikTok Pixel ID for marketing analytics. Alphanumeric only (kept
             // safe to interpolate into the pixel <script>). Blank clears it.
             'tiktok_pixel_id' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9]*$/'],
+            // Snapchat Pixel ID (a UUID: letters, digits, hyphens). Kept safe to
+            // interpolate into the pixel <script>. Blank disables it.
+            'snapchat_pixel_id' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9-]*$/'],
             // TikTok Events API access token, server-side conversion tracking.
             // Encrypted secret (blank keeps existing); never echoed back.
             'tiktok_events_api_token' => ['nullable', 'string', 'max:255'],

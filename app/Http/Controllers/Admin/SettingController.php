@@ -38,6 +38,7 @@ class SettingController extends Controller
         return view('admin.settings.edit', [
             'siteName' => Setting::get('site_name', config('app.name')),
             'tiktokPixelId' => Setting::get('tiktok_pixel_id', ''),
+            'snapchatPixelId' => Setting::get('snapchat_pixel_id', config('services.snapchat.pixel_id')),
             'tiktokEventsTokenHint' => Setting::maskedSecret('tiktok_events_api_token'),
             'usdNgnRate' => Setting::get('usd_ngn_rate', '0'),
             'buffer' => Setting::get('usd_ngn_buffer_percent', '0'),

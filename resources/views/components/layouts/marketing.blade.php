@@ -46,6 +46,7 @@
   .prose-legal .lead { font-size: 1.05rem; color: #4a5a54; }
 </style>
 @include('partials.tiktok-pixel')
+@include('partials.snapchat-pixel')
 </head>
 <body class="font-sans text-pine antialiased flex min-h-screen flex-col">
 

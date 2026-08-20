@@ -583,6 +583,26 @@
                 </div>
             </div>
 
+            <!-- Snapchat -->
+            <div class="accent-card fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-base font-semibold text-slate-900">Snapchat tracking</h2>
+                    @if (old('snapchat_pixel_id', $snapchatPixelId))
+                        <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">Pixel active</span>
+                    @else
+                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">Off</span>
+                    @endif
+                </div>
+                <p class="mt-1 text-sm text-slate-500">The Snapchat browser pixel, loaded on all customer-facing pages. Fires <span class="font-mono text-xs">PAGE_VIEW</span> and passes the signed-in user's email for advanced matching.</p>
+
+                <div class="mt-4 max-w-md">
+                    <label for="snapchat_pixel_id" class="field-label">Snapchat Pixel ID</label>
+                    <input id="snapchat_pixel_id" type="text" name="snapchat_pixel_id" value="{{ old('snapchat_pixel_id', $snapchatPixelId) }}" placeholder="e.g. 712dc1ce-5089-483d-b371-497dfe3cf21a" class="field-input">
+                    <p class="mt-1 text-xs text-slate-400">Paste your Pixel ID (or the whole pixel snippet, we'll pull the ID out). Leave blank to disable.</p>
+                    @error('snapchat_pixel_id') <p class="field-error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
             <div class="flex justify-end">
                 <button type="submit" class="btn-primary">Save settings</button>
             </div>

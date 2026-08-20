@@ -43,6 +43,7 @@
   .btn-primary:hover { background:#1e463c; }
 </style>
 @include('partials.tiktok-pixel')
+@include('partials.snapchat-pixel')
 </head>
 <body class="font-sans text-pine antialiased min-h-screen flex flex-col">
 

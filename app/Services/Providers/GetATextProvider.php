@@ -131,44 +131,22 @@ class GetATextProvider implements SmsProviderInterface, SupportsCatalogSync
             throw new RuntimeException($response['errors'] ?? $response['message'] ?? 'Get A Text rental failed.');
         }
 
-        // Take whichever of our own TTL ceiling and the provider's own
-        // end_time is sooner, never extend past the provider's window, or
-        // we'd hold a number they've already released.
-        $ourExpiry = Carbon::now()->addMinutes((int) config('providers.getatext.rental_ttl_minutes', 20));
-
-        // A number we JUST rented cannot already be expired. If end_time is
-        // missing, unparseable, or resolves to a time that is not in the
-        // future (a bad format or timezone), we must NOT let it stand, an
-        // expires_at in the past makes the very first status poll treat the
-        // order as expired and refund + release it seconds after purchase,
-        // which is exactly the "GetAText auto-cancels every order" symptom.
-        // In that case fall back to our own TTL instead.
-        $providerExpiry = null;
-        try {
-            $end = $response['end_time'] ?? null;
-            $parsed = $end !== null ? Carbon::parse($end) : null;
-            if ($parsed !== null && $parsed->isFuture()) {
-                $providerExpiry = $parsed;
-            } elseif ($parsed !== null) {
-                Log::warning('getatext.end_time_not_in_future', [
-                    'provider_order_id' => $response['id'] ?? null,
-                    'end_time' => $end,
-                    'parsed' => $parsed->toIso8601String(),
-                ]);
-            }
-        } catch (\Throwable $e) {
-            Log::warning('getatext.end_time_unparseable', [
-                'provider_order_id' => $response['id'] ?? null,
-                'end_time' => $response['end_time'] ?? null,
-                'message' => $e->getMessage(),
-            ]);
-        }
+        // GetAText's `end_time` is DELIBERATELY IGNORED. It comes back in a
+        // different timezone from ours, so parsing it naively lands in the past
+        // and makes the very first status poll expire + release the number
+        // seconds after purchase (the "GetAText auto-cancels every order" bug).
+        // Their clock is unreliable in either direction (a DST/timezone shift
+        // could just as easily push it into the near future and expire numbers
+        // early), and it gives us nothing we want: GetAText is US-only and we
+        // already cap every rental at our own fixed TTL. So we always use our
+        // own window and never depend on their timestamp.
+        $expiresAt = Carbon::now()->addMinutes((int) config('providers.getatext.rental_ttl_minutes', 20));
 
         return new PurchasedNumber(
             providerOrderId: (string) $response['id'],
             phoneNumber: (string) $response['number'],
             cost: (float) $response['price'],
-            expiresAt: $providerExpiry ? $providerExpiry->min($ourExpiry) : $ourExpiry,
+            expiresAt: $expiresAt,
         );
     }
 

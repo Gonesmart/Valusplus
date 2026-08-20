@@ -126,9 +126,11 @@ class GetATextProviderTest extends TestCase
     }
 
     /**
-     * The provider's own end_time must win when it's SOONER than our ceiling.
+     * GetAText's own end_time is IGNORED entirely (its timezone is unreliable),
+     * so even a sooner-looking end_time never shortens the window, we always
+     * use our own ~20-minute TTL.
      */
-    public function test_purchase_number_uses_providers_end_time_when_it_is_sooner(): void
+    public function test_purchase_number_ignores_the_providers_end_time_even_when_sooner(): void
     {
         Http::fake([
             'getatext.com/api/v1/rent-a-number' => Http::response([
@@ -143,8 +145,9 @@ class GetATextProviderTest extends TestCase
 
         $purchased = $this->provider()->purchaseNumber('US', 'whatsapp');
 
-        $this->assertTrue($purchased->expiresAt->lessThanOrEqualTo(now()->addMinutes(6)));
-        $this->assertTrue($purchased->expiresAt->greaterThan(now()->addMinutes(4)));
+        // Our 20-minute window, not the provider's 5-minute end_time.
+        $this->assertTrue($purchased->expiresAt->greaterThan(now()->addMinutes(19)));
+        $this->assertTrue($purchased->expiresAt->lessThanOrEqualTo(now()->addMinutes(21)));
     }
 
     /**

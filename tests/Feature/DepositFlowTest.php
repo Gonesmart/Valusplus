@@ -238,6 +238,23 @@ class DepositFlowTest extends TestCase
         $this->assertSame(1, $user->transactions()->where('type', TransactionType::Deposit)->count());
     }
 
+    public function test_successful_callback_flashes_a_snapchat_purchase_event(): void
+    {
+        [$user, $deposit] = $this->pendingDeposit();
+
+        Http::fake([self::BASE.'/payment/order/verify' => $this->verifyResponse(5, 'Successful', 5000)]);
+
+        // Real money in => a one-off Snapchat PURCHASE is flashed for the pixel
+        // to fire on the wallet page, carrying the NGN paid and the reference.
+        $this->actingAs($user)
+            ->get(route('wallet.callback', ['reference' => $deposit->gateway_reference]))
+            ->assertRedirect(route('wallet.index'))
+            ->assertSessionHas('snapchat_track', 'PURCHASE')
+            ->assertSessionHas('snapchat_price', 5000.0)
+            ->assertSessionHas('snapchat_currency', 'NGN')
+            ->assertSessionHas('snapchat_transaction_id', $deposit->gateway_reference);
+    }
+
     public function test_checkout_return_route_with_pending_verify_credits_nothing_and_does_not_claim_success(): void
     {
         // Wrong: if the return route's message doesn't actually depend on the

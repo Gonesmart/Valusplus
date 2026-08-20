@@ -11,6 +11,15 @@
     snaptr('init', '{{ $snapPixelId }}'@auth, { 'user_email': @json(auth()->user()->email) }@endauth);
 
     snaptr('track', 'PAGE_VIEW');
+    @if (session('snapchat_track') === 'PURCHASE')
+      {{-- Fired once when a deposit is confirmed (real money in). Flashed by
+           WalletController::callback so it only fires on the browser return. --}}
+      snaptr('track', 'PURCHASE', {
+        'currency': @json(session('snapchat_currency', 'NGN')),
+        'price': {{ (float) session('snapchat_price', 0) }},
+        'transaction_id': @json(session('snapchat_transaction_id', ''))
+      });
+    @endif
     </script>
     <!-- End Snap Pixel Code -->
 @endif

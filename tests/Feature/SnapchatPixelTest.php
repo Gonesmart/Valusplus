@@ -58,6 +58,33 @@ class SnapchatPixelTest extends TestCase
         $this->assertSame('11112222-3333-4444-5555-666677778888', Setting::get('snapchat_pixel_id'));
     }
 
+    public function test_purchase_event_renders_when_flashed(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+
+        $this->actingAs($user)
+            ->withSession([
+                'snapchat_track' => 'PURCHASE',
+                'snapchat_price' => 5000.0,
+                'snapchat_currency' => 'NGN',
+                'snapchat_transaction_id' => 'REF-XYZ',
+            ])
+            ->get(route('wallet.index'))
+            ->assertOk()
+            ->assertSee("snaptr('track', 'PURCHASE'", false)
+            ->assertSee("'price': 5000", false)
+            ->assertSee('"REF-XYZ"', false);
+    }
+
+    public function test_no_purchase_event_on_a_normal_page_load(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+
+        $this->actingAs($user)->get(route('wallet.index'))
+            ->assertOk()
+            ->assertDontSee("snaptr('track', 'PURCHASE'", false);
+    }
+
     public function test_invalid_pixel_id_is_rejected(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin, 'email_verified_at' => now()]);

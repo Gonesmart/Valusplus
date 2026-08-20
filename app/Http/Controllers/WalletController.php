@@ -114,11 +114,26 @@ class WalletController extends Controller
         $deposit = Deposit::where('gateway_reference', $reference)->first();
         abort_unless(! $deposit || $deposit->user_id === $request->user()->id, 403);
 
+        // Status before we confirm, so we only fire the marketing PURCHASE event
+        // on the transition to Completed, never again on a page refresh.
+        $wasCompleted = $deposit?->status === DepositStatus::Completed;
+
         $confirmed = null;
         try {
             $confirmed = $this->deposits->confirm((string) $reference);
         } catch (Throwable $e) {
             report($e);
+        }
+
+        // Real money in: flash a one-off Snapchat PURCHASE for the pixel to fire
+        // on the wallet page we redirect to (browser conversion, using the NGN
+        // actually paid). Only on the just-completed transition, and only for
+        // this rail's NGN deposits (amount_ngn present).
+        if ($confirmed?->status === DepositStatus::Completed && ! $wasCompleted && $confirmed->amount_ngn !== null) {
+            session()->flash('snapchat_track', 'PURCHASE');
+            session()->flash('snapchat_price', (float) $confirmed->amount_ngn);
+            session()->flash('snapchat_currency', 'NGN');
+            session()->flash('snapchat_transaction_id', $confirmed->gateway_reference);
         }
 
         $message = $confirmed?->status === DepositStatus::Completed

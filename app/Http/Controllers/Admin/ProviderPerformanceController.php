@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\Provider;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Services\ProviderPerformance;
+use App\Support\ProviderPause;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -30,6 +33,7 @@ class ProviderPerformanceController extends Controller
             $s = $stats[$p->value] ?? [];
 
             return [
+                'key' => $p->value,
                 'name' => $p->adminLabel(),
                 'judged' => (int) ($s['judged'] ?? 0),
                 'completed' => (int) ($s['completed'] ?? 0),
@@ -39,6 +43,7 @@ class ProviderPerformanceController extends Controller
                 'success_rate' => $s['success_rate'] ?? null,
                 'deprioritized' => (bool) ($s['deprioritized'] ?? false),
                 'backup_countries' => (array) ($backupConfig[$p->value] ?? []),
+                'paused' => ProviderPause::isPaused($p->value),
             ];
         });
 
@@ -58,5 +63,29 @@ class ProviderPerformanceController extends Controller
         $this->performance->refresh();
 
         return back()->with('status', 'Provider performance recalculated from the last '.config('providers.performance.window_hours', 24).' hours.');
+    }
+
+    /**
+     * Pause or resume one provider. Paused providers are excluded from every
+     * new quote/rental (CanonicalCatalog); in-flight orders keep polling. The
+     * others are unaffected.
+     */
+    public function togglePause(Request $request, string $provider): RedirectResponse
+    {
+        abort_unless(Provider::tryFrom($provider) !== null, 404);
+
+        $name = Provider::adminName($provider);
+
+        if (ProviderPause::isPaused($provider)) {
+            ProviderPause::resume($provider);
+            AuditLog::record($request->user(), 'provider.resumed', $name);
+
+            return back()->with('status', "{$name} resumed, it can take new rentals again.");
+        }
+
+        ProviderPause::pause($provider);
+        AuditLog::record($request->user(), 'provider.paused', $name);
+
+        return back()->with('status', "{$name} paused, no new rentals will be routed to it. In-flight orders keep polling.");
     }
 }

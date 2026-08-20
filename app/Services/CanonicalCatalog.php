@@ -55,7 +55,11 @@ class CanonicalCatalog
             ->orderBy('service_pricing.cost')
             ->orderBy('service_pricing.id')
             ->get()
-            ->map(fn (ServicePricing $row) => $this->makeOffer($row, $canonical->id));
+            ->map(fn (ServicePricing $row) => $this->makeOffer($row, $canonical->id))
+            // Admin-paused providers are removed entirely, they can never be
+            // quoted or routed to for a new rental until resumed.
+            ->reject(fn (CanonicalOffer $o): bool => \App\Support\ProviderPause::isPaused($o->provider))
+            ->values();
 
         return $this->performance->orderOffers($offers, $country);
     }
@@ -96,10 +100,12 @@ class CanonicalCatalog
         // last, regardless of price), the same ordering the buy waterfall uses,
         // so the "from ₦X" shown here is exactly what a buy would charge.
         $cheapestByCanonical = $rows->groupBy('cs_id')->map(function (Collection $group) use ($country) {
-            $offers = $group->map(fn (ServicePricing $row) => $this->makeOffer($row, (int) $row->cs_id));
+            $offers = $group->map(fn (ServicePricing $row) => $this->makeOffer($row, (int) $row->cs_id))
+                ->reject(fn (CanonicalOffer $o): bool => \App\Support\ProviderPause::isPaused($o->provider))
+                ->values();
 
             return $this->performance->orderOffers($offers, $country)->first();
-        });
+        })->filter(); // drop services whose only provider(s) are paused
 
         $canonicals = CanonicalService::query()
             ->whereIn('id', $cheapestByCanonical->keys()->all())

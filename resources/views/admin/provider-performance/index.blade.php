@@ -26,6 +26,14 @@
         </span>
     </div>
 
+    @php $pausedNames = $rows->where('paused', true)->pluck('name'); @endphp
+    @if ($pausedNames->isNotEmpty())
+        <div class="mb-6 flex items-start gap-2 rounded-[var(--radius-card)] bg-rose-50 px-4 py-3 text-sm text-rose-800 ring-1 ring-rose-200">
+            <x-icon.close class="h-4 w-4 shrink-0" />
+            <span><strong>Paused:</strong> {{ $pausedNames->implode(', ') }}. No new rentals are routed to {{ $pausedNames->count() === 1 ? 'it' : 'them' }} (in-flight orders keep polling). Resume below.</span>
+        </div>
+    @endif
+
     <div class="accent-card fade-in p-0">
         <div class="overflow-x-auto">
             <table class="data-table">
@@ -39,11 +47,12 @@
                         <th>Provider refunds</th>
                         <th>Success rate</th>
                         <th>Routing</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($rows as $row)
-                        <tr>
+                        <tr class="{{ $row['paused'] ? 'opacity-60' : '' }}">
                             <td class="font-semibold text-slate-800">{{ $row['name'] }}</td>
                             <td class="text-slate-600">{{ number_format($row['judged']) }}</td>
                             <td class="font-medium text-emerald-600">{{ number_format($row['completed']) }}</td>
@@ -60,16 +69,29 @@
                             </td>
                             <td>
                                 <div class="flex flex-wrap gap-1.5">
-                                    @if ($row['deprioritized'])
+                                    @if ($row['paused'])
+                                        <span class="pill pill-slate">Paused</span>
+                                    @elseif ($row['deprioritized'])
                                         <span class="pill pill-rose">Deprioritised (poor delivery)</span>
                                     @endif
                                     @foreach ($row['backup_countries'] as $country)
                                         <span class="pill pill-amber">Backup for {{ $country }}</span>
                                     @endforeach
-                                    @if (! $row['deprioritized'] && empty($row['backup_countries']))
+                                    @if (! $row['paused'] && ! $row['deprioritized'] && empty($row['backup_countries']))
                                         <span class="pill pill-green">Preferred</span>
                                     @endif
                                 </div>
+                            </td>
+                            <td class="text-right">
+                                <form method="POST" action="{{ route('admin.provider-performance.toggle-pause', $row['key']) }}"
+                                      @if (! $row['paused']) onsubmit="return confirm('Pause {{ $row['name'] }}? No new rentals will be routed to it until you resume.');" @endif>
+                                    @csrf
+                                    @if ($row['paused'])
+                                        <button type="submit" class="btn-primary">Resume</button>
+                                    @else
+                                        <button type="submit" class="btn-secondary">Pause</button>
+                                    @endif
+                                </form>
                             </td>
                         </tr>
                     @endforeach

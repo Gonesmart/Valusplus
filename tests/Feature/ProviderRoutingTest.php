@@ -142,4 +142,51 @@ class ProviderRoutingTest extends TestCase
             ->assertSee('Provider Performance')
             ->assertSee('Success rate');
     }
+
+    public function test_a_paused_provider_is_excluded_from_offers_but_others_are_not(): void
+    {
+        $this->offer('smspool', 'Nigeria', 0.30, 1.30);   // cheapest, will be paused
+        $this->offer('hero', 'Nigeria', 0.60, 1.60);
+
+        \App\Support\ProviderPause::pause('smspool');
+
+        // smspool is gone entirely; hero (untouched) is what's quoted/routed.
+        $this->assertSame(['hero'], $this->providersInOrder('Nigeria'));
+        $this->assertSame('hero', app(CanonicalCatalog::class)->cheapestOffer($this->canonical, 'Nigeria')->provider);
+
+        // Resuming brings it back.
+        \App\Support\ProviderPause::resume('smspool');
+        $this->assertSame(['smspool', 'hero'], $this->providersInOrder('Nigeria'));
+    }
+
+    public function test_service_disappears_when_its_only_provider_is_paused(): void
+    {
+        $this->offer('hero', 'Nigeria', 0.60, 1.60); // the only provider for this service
+
+        \App\Support\ProviderPause::pause('hero');
+
+        $this->assertTrue($this->providersInOrder('Nigeria') === []);
+        $this->assertNull(app(CanonicalCatalog::class)->cheapestOffer($this->canonical, 'Nigeria'));
+        // Storefront list drops the service too (nothing buyable).
+        $available = app(CanonicalCatalog::class)->availableForCountry('Nigeria');
+        $this->assertCount(0, $available);
+    }
+
+    public function test_admin_can_pause_and_resume_a_provider(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin, 'email_verified_at' => now()]);
+
+        $this->actingAs($admin)->post(route('admin.provider-performance.toggle-pause', 'hero'))->assertRedirect();
+        $this->assertTrue(\App\Support\ProviderPause::isPaused('hero'));
+
+        $this->actingAs($admin)->post(route('admin.provider-performance.toggle-pause', 'hero'))->assertRedirect();
+        $this->assertFalse(\App\Support\ProviderPause::isPaused('hero'));
+    }
+
+    public function test_pausing_an_unknown_provider_is_rejected(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin, 'email_verified_at' => now()]);
+
+        $this->actingAs($admin)->post(route('admin.provider-performance.toggle-pause', 'not-a-provider'))->assertNotFound();
+    }
 }

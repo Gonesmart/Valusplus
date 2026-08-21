@@ -50,20 +50,6 @@
 
 <main class="flex-1">
 
-  <!-- LIVE NUMBER PRICING (first, so visitors see prices immediately) -->
-  <section class="mx-auto max-w-5xl px-5 pt-6 sm:pt-10">
-    <div class="rounded-[1.5rem] bg-white border border-pine/5 card-soft p-4 sm:p-8">
-      <div class="max-w-xl">
-        <span class="inline-flex items-center gap-2 rounded-full bg-sand text-gold-deep px-3 py-1 text-xs font-600 uppercase tracking-wide">Pricing</span>
-        <h2 class="mt-3 font-700 text-xl sm:text-3xl tracking-tight">See number prices before you sign up</h2>
-        <p class="mt-2 text-muted text-sm">Choose a destination to see current prices per number, shown in Naira. You only pay when you get one.</p>
-      </div>
-      <div class="mt-5">
-        @include('partials.public-pricing', ['countries' => $countries ?? collect(), 'selected' => $defaultCountry ?? '', 'limit' => 9, 'registerUrl' => route('get-started.register')])
-      </div>
-    </div>
-  </section>
-
   <!-- HERO -->
   <section class="mx-auto max-w-5xl px-5 pt-8 sm:pt-12">
     <div class="relative overflow-hidden rounded-[1.75rem] bg-pine grain-dark text-cream card-soft">
@@ -84,6 +70,20 @@
           </a>
           <a href="{{ route('get-started.login') }}" class="text-sm text-cream/70 hover:text-cream transition-colors">Already have an account? <span class="font-600 text-cream underline underline-offset-2">Sign In</span></a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE NUMBER PRICING (directly under the hero) -->
+  <section class="mx-auto max-w-5xl px-5 mt-6 sm:mt-8">
+    <div class="rounded-[1.5rem] bg-white border border-pine/5 card-soft p-4 sm:p-8">
+      <div class="max-w-xl">
+        <span class="inline-flex items-center gap-2 rounded-full bg-sand text-gold-deep px-3 py-1 text-xs font-600 uppercase tracking-wide">Pricing</span>
+        <h2 class="mt-3 font-700 text-xl sm:text-3xl tracking-tight">See number prices before you sign up</h2>
+        <p class="mt-2 text-muted text-sm">Choose a destination to see current prices per number, shown in Naira. You only pay when you get one.</p>
+      </div>
+      <div class="mt-5">
+        @include('partials.public-pricing', ['countries' => $countries ?? collect(), 'selected' => $defaultCountry ?? '', 'limit' => 9, 'registerUrl' => route('get-started.register')])
       </div>
     </div>
   </section>

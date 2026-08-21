@@ -25,6 +25,10 @@ Route::get('/', function () {
 // Conversion landing page (done-for-you reseller website offer). Standalone,
 // no nav, WhatsApp CTA. Copy/link are in the view.
 Route::view('/reseller', 'reseller')->name('reseller');
+// Paid-advertising destination. A concise, neutral introduction to the
+// platform whose only job is: ad -> here -> Create Your Account. Deliberately
+// light on product detail; the full homepage lives at '/'.
+Route::view('/get-started', 'get-started')->name('get-started');
 Route::view('/faq', 'legal.faq')->name('faq');
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/anti-fraud-policy', 'legal.anti-fraud')->name('policy');

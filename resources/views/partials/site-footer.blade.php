@@ -5,12 +5,12 @@
       <a href="/" class="inline-flex items-center">
         <x-brand-logo :dark="true" img-class="h-6 w-auto sm:h-7" />
       </a>
-      <p class="mt-4 text-sm text-cream/60 max-w-xs">SMS verification, travel eSIMs, and a vetted digital marketplace, all from one Naira wallet. Fast, private, fairly priced.</p>
+      <p class="mt-4 text-sm text-cream/60 max-w-xs">Virtual numbers, travel eSIMs, and a vetted digital marketplace, all from one account. Fast, private, fairly priced.</p>
     </div>
     <div>
       <h4 class="font-600 text-cream">Product</h4>
       <ul class="mt-4 space-y-2.5 text-sm text-cream/60">
-        <li><a href="{{ url('/#products') }}" class="hover:text-gold transition-colors">SMS Verification</a></li>
+        <li><a href="{{ url('/#products') }}" class="hover:text-gold transition-colors">Virtual Numbers</a></li>
         <li><a href="{{ url('/#products') }}" class="hover:text-gold transition-colors">Travel eSIMs</a></li>
         <li><a href="{{ url('/#products') }}" class="hover:text-gold transition-colors">Digital Marketplace</a></li>
         <li><a href="{{ url('/#how') }}" class="hover:text-gold transition-colors">How it works</a></li>
@@ -47,7 +47,7 @@
   <div class="border-t border-cream/10">
     <div class="mx-auto max-w-6xl px-5 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-cream/50">
       <p>&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
-      <p>Verification · eSIM data · Digital marketplace</p>
+      <p>Virtual numbers · eSIM data · Digital marketplace</p>
     </div>
   </div>
 </footer>

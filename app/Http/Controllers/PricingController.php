@@ -47,8 +47,6 @@ class PricingController extends Controller
         return view('pricing.index', [
             'countries' => $countries,
             'selectedCountry' => $selected,
-            'items' => $selected === '' ? collect() : $this->pricesFor($selected),
-            'feedUrl' => route('pricing.feed'),
         ]);
     }
 
@@ -71,8 +69,10 @@ class PricingController extends Controller
             'items' => $selected === ''
                 ? []
                 : $this->pricesFor($selected)->map(fn (array $row) => [
+                    'canonical_service_id' => $row['canonical_service_id'],
                     'name' => $row['name'],
                     'price_ngn' => $row['price_ngn'],
+                    'logo' => $row['logo'],
                 ])->values(),
         ]);
     }
@@ -93,8 +93,12 @@ class PricingController extends Controller
             return $this->catalog->availableForCountry($country)
                 ->take(self::MAX_ITEMS)
                 ->map(fn (array $row) => [
+                    'canonical_service_id' => (int) $row['canonical']->id,
                     'name' => (string) $row['canonical']->name,
                     'price_ngn' => round($this->pricing->convertUsdToNgn($row['offer']->userPrice), 2),
+                    // Same brand logo the dashboard storefront shows, over a
+                    // letter-avatar fallback. Null when we have no logo.
+                    'logo' => \App\Support\ServiceLogo::url((string) $row['canonical']->name),
                 ])
                 ->values()
                 ->all();

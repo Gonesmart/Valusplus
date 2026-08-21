@@ -1,6 +1,7 @@
-<x-layouts.public title="Create account">
+@php($funnel = $funnel ?? false)
+<x-layouts.public :funnel="$funnel" title="Create account">
     <h2 class="text-xl font-semibold text-slate-900">Create your account</h2>
-    <p class="mt-1 text-sm text-slate-500">Fund your wallet and start receiving codes in minutes.</p>
+    <p class="mt-1 text-sm text-slate-500">Create your account to access your digital services.</p>
 
     <form method="POST" action="{{ route('register') }}" class="mt-6 space-y-5">
         @csrf
@@ -38,7 +39,7 @@
 
         <p class="text-center text-sm text-slate-500">
             Already have an account?
-            <a href="{{ route('login') }}" class="font-semibold" style="color: var(--zone-accent);">Log in</a>
+            <a href="{{ $funnel ? route('get-started.login') : route('login') }}" class="font-semibold" style="color: var(--zone-accent);">Log in</a>
         </p>
     </form>
 </x-layouts.public>

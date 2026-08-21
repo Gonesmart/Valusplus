@@ -22,8 +22,10 @@ class GetStartedLandingTest extends TestCase
             ->assertOk()
             ->assertSee('Your Digital Services,', false)
             ->assertSee('Create Your Account')
-            ->assertSee(route('register'), false)
-            ->assertSee(route('login'), false);
+            // The funnel keeps signup/login inside itself (minimal chrome), so
+            // the CTAs point at the funnel routes, not the plain auth routes.
+            ->assertSee(route('get-started.register'), false)
+            ->assertSee(route('get-started.login'), false);
     }
 
     public function test_it_avoids_sensitive_marketing_language(): void

@@ -15,9 +15,34 @@ use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
-    public function create(): View
+    public function create(\Illuminate\Http\Request $request): View
     {
+        $this->stashBuyIntent($request);
+
         return view('auth.register');
+    }
+
+    /** Same page inside the ad funnel: minimal chrome, funnel-internal links. */
+    public function createFunnel(\Illuminate\Http\Request $request): View
+    {
+        $this->stashBuyIntent($request);
+
+        return view('auth.register', ['funnel' => true]);
+    }
+
+    /**
+     * Carry a "buy this" intent from the public pricing widgets through signup:
+     * the storefront pre-selects this country + service on the first dashboard
+     * load so the visitor doesn't repeat the pick.
+     */
+    private function stashBuyIntent(\Illuminate\Http\Request $request): void
+    {
+        if ($request->filled('ic')) {
+            session(['buy_intent' => [
+                'country' => (string) $request->query('ic'),
+                'service' => (string) $request->query('is', ''),
+            ]]);
+        }
     }
 
     public function store(RegisterRequest $request): RedirectResponse

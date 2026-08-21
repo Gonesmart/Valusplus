@@ -43,14 +43,23 @@ class StorefrontController extends Controller
     {
         $countries = $this->countryOptions();
 
+        // A "buy this" intent carried from a public pricing card through signup
+        // (RegisteredUserController / AuthenticatedSessionController stash it).
+        // Consume it ONCE, only when the user hasn't picked a country/search of
+        // their own, so the first storefront load pre-selects what they chose.
+        $intent = null;
+        if (session()->has('buy_intent') && ! $request->hasAny(['country', 'q'])) {
+            $intent = session()->pull('buy_intent');
+        }
+
         // Default to the first country if the requested one isn't a real,
         // active option (or none was given).
-        $selectedCountry = (string) $request->query('country', '');
+        $selectedCountry = (string) $request->query('country', $intent['country'] ?? '');
         if (! $countries->contains($selectedCountry)) {
             $selectedCountry = (string) ($countries->first() ?? '');
         }
 
-        $search = $request->query('q');
+        $search = $request->query('q', $intent['service'] ?? null);
 
         $all = $selectedCountry === ''
             ? collect()

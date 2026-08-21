@@ -13,6 +13,11 @@ Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
+    // Ad-funnel login / register: identical forms + POST endpoints, but rendered
+    // with the minimal funnel chrome (no marketing footer back to the homepage).
+    Route::get('get-started/login', [AuthenticatedSessionController::class, 'createFunnel'])->name('get-started.login');
+    Route::get('get-started/register', [RegisteredUserController::class, 'createFunnel'])->name('get-started.register');
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
     Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
 

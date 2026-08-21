@@ -1,4 +1,4 @@
-@props(['title' => null, 'heading' => null, 'subtitle' => null, 'updated' => null])
+@props(['title' => null, 'heading' => null, 'subtitle' => null, 'updated' => null, 'funnel' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
@@ -50,14 +50,14 @@
 </head>
 <body class="font-sans text-pine antialiased flex min-h-screen flex-col">
 
-@include('partials.site-header')
+@include($funnel ? 'partials.funnel-header' : 'partials.site-header')
 
 <main class="flex-1">
   <!-- Page hero -->
   <section class="mx-auto max-w-4xl px-5 pt-12 sm:pt-16">
-    <a href="/" class="inline-flex items-center gap-1.5 text-sm font-500 text-muted hover:text-pine transition-colors">
+    <a href="{{ $funnel ? route('get-started') : url('/') }}" class="inline-flex items-center gap-1.5 text-sm font-500 text-muted hover:text-pine transition-colors">
       <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5l-5 5 5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Back to home
+      {{ $funnel ? 'Back' : 'Back to home' }}
     </a>
     <h1 class="mt-4 font-800 tracking-tight text-3xl sm:text-4xl text-pine">{{ $heading ?? $title }}</h1>
     @if ($subtitle)
@@ -78,7 +78,7 @@
   </section>
 </main>
 
-@include('partials.site-footer')
+@include($funnel ? 'partials.funnel-footer' : 'partials.site-footer')
 
 </body>
 </html>

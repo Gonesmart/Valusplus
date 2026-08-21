@@ -1,4 +1,5 @@
 <x-layouts.marketing
+    :funnel="$funnel ?? false"
     title="Anti-Fraud Policy"
     heading="Anti-Fraud Policy"
     subtitle="{{ config('app.name') }} is a platform for legitimate verification, connectivity, and digital trade. This policy explains what is not allowed, and what happens when it is broken."

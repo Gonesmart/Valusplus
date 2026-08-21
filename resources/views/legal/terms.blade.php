@@ -1,4 +1,5 @@
 <x-layouts.marketing
+    :funnel="$funnel ?? false"
     title="Terms of Service"
     heading="Terms of Service"
     subtitle="The rules for using {{ config('app.name') }}. Please read them before you create an account or fund your wallet."

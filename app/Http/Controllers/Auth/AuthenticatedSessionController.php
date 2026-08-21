@@ -11,9 +11,34 @@ use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
+        $this->stashBuyIntent($request);
+
         return view('auth.login');
+    }
+
+    /** Same page inside the ad funnel: minimal chrome, funnel-internal links. */
+    public function createFunnel(Request $request): View
+    {
+        $this->stashBuyIntent($request);
+
+        return view('auth.login', ['funnel' => true]);
+    }
+
+    /**
+     * Same "buy this" intent the register page captures, so a visitor who
+     * already has an account and logs in from a pricing card lands on the
+     * storefront with that country + service pre-selected.
+     */
+    private function stashBuyIntent(Request $request): void
+    {
+        if ($request->filled('ic')) {
+            session(['buy_intent' => [
+                'country' => (string) $request->query('ic'),
+                'service' => (string) $request->query('is', ''),
+            ]]);
+        }
     }
 
     public function store(LoginRequest $request): RedirectResponse

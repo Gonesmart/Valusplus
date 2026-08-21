@@ -6,6 +6,7 @@ use App\Models\CanonicalService;
 use App\Models\Country;
 use App\Models\Service;
 use App\Models\ServicePricing;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
@@ -52,9 +53,9 @@ class PublicPricingTest extends TestCase
         $this->get(route('pricing'))
             ->assertOk()
             ->assertSee('Virtual number pricing')
-            ->assertSee('United States')
-            ->assertSee('Messaging')
-            ->assertSee('Acceptable Use'); // anti-illegal-usage notice
+            ->assertSee('United States')           // an option in the flag picker
+            ->assertSee('data-public-pricing', false)
+            ->assertSee('Acceptable use');         // anti-illegal-usage notice
     }
 
     public function test_feed_returns_prices_for_a_country_without_a_provider_name(): void
@@ -65,7 +66,8 @@ class PublicPricingTest extends TestCase
             ->assertOk()
             ->assertJsonPath('country', 'United States')
             ->assertJsonPath('currency', 'NGN')
-            ->assertJsonFragment(['name' => 'Messaging']);
+            ->assertJsonFragment(['name' => 'Messaging'])
+            ->assertJsonStructure(['items' => [['canonical_service_id', 'name', 'price_ngn', 'logo']]]);
 
         // The masked business rule: no raw provider name anywhere in the payload.
         $this->assertStringNotContainsStringIgnoringCase('smspool', $res->getContent());
@@ -75,7 +77,7 @@ class PublicPricingTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('id="homePricingCountry"', false)
+            ->assertSee('data-public-pricing', false)
             ->assertSee(route('pricing.feed'), false)
             ->assertSee(route('pricing'), false);
     }
@@ -84,10 +86,11 @@ class PublicPricingTest extends TestCase
     {
         $this->get(route('get-started'))
             ->assertOk()
-            ->assertSee('id="landingPricingCountry"', false)
+            ->assertSee('data-public-pricing', false)
             ->assertSee(route('pricing.feed'), false)
             ->assertSee('Acceptable use')
-            ->assertSee(route('policy'), false);
+            // Funnel-internal Anti-Fraud Policy link (not the homepage one).
+            ->assertSee(route('get-started.policy'), false);
     }
 
     /**
@@ -110,11 +113,34 @@ class PublicPricingTest extends TestCase
         $this->getJson(route('pricing.feed', ['country' => 'United States']))->assertOk();
     }
 
-    public function test_country_selector_shows_a_flag_emoji(): void
+    public function test_country_selector_shows_image_flags(): void
     {
         $this->seedOffer('Messaging');
 
-        // United States -> the two regional-indicator symbols for "US".
-        $this->get(route('pricing'))->assertOk()->assertSee('🇺🇸 United States');
+        // The same flagcdn image the dashboard uses, not an emoji in a <select>.
+        $this->get(route('pricing'))->assertOk()->assertSee('flagcdn.com/w40/us.png', false);
+    }
+
+    public function test_signup_intent_from_a_pricing_card_preselects_the_storefront(): void
+    {
+        $this->seedOffer('Messaging');
+
+        // Landing on register from a "Get" card stashes the intent.
+        $this->get(route('register', ['ic' => 'United States', 'is' => 'Messaging']))
+            ->assertOk();
+        $this->assertSame(
+            ['country' => 'United States', 'service' => 'Messaging'],
+            session('buy_intent'),
+        );
+
+        // First storefront load consumes it: country pre-selected, search filled.
+        $user = User::factory()->create(['email_verified_at' => now()]);
+        $this->actingAs($user)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Messaging')
+            ->assertSee('United States');
+
+        // Consumed once, not sticky.
+        $this->assertNull(session('buy_intent'));
     }
 }

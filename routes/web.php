@@ -50,6 +50,10 @@ Route::get('/pricing/feed', [\App\Http\Controllers\PricingController::class, 'fe
 Route::view('/faq', 'legal.faq')->name('faq');
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/anti-fraud-policy', 'legal.anti-fraud')->name('policy');
+// Funnel copies of the legal pages: same content, minimal funnel chrome so an
+// ad visitor never lands on the full homepage from the footer.
+Route::view('/get-started/terms', 'legal.terms', ['funnel' => true])->name('get-started.terms');
+Route::view('/get-started/anti-fraud-policy', 'legal.anti-fraud', ['funnel' => true])->name('get-started.policy');
 Route::view('/contact', 'legal.contact')->name('contact');
 Route::post('/newsletter', [\App\Http\Controllers\NewsletterController::class, 'store'])->name('newsletter.subscribe');
 

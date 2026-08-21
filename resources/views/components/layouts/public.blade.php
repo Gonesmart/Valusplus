@@ -1,3 +1,4 @@
+@props(['title' => null, 'funnel' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
@@ -47,7 +48,7 @@
 </head>
 <body class="font-sans text-pine antialiased min-h-screen flex flex-col">
 
-@include('partials.site-header')
+@include($funnel ? 'partials.funnel-header' : 'partials.site-header')
 
 <main class="flex-1 flex items-center justify-center px-4 py-14">
   <div class="w-full max-w-md">
@@ -57,7 +58,7 @@
   </div>
 </main>
 
-@include('partials.site-footer')
+@include($funnel ? 'partials.funnel-footer' : 'partials.site-footer')
 
 <script>
   // Show/hide password toggle (delegated; works for any password-input field).

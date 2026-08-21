@@ -45,38 +45,7 @@
 
   <section class="mx-auto max-w-4xl px-5 py-8 sm:py-10">
     <div class="rounded-[1.5rem] bg-white border border-pine/5 card-soft p-5 sm:p-7">
-      <div class="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
-        <label class="flex-1">
-          <span class="block text-sm font-600 text-pine">Destination</span>
-          <select id="countrySelect" class="mt-1.5 w-full rounded-xl border border-pine/15 bg-cream/40 px-4 py-2.5 text-pine focus:outline-none focus:ring-2 focus:ring-gold/40">
-            @foreach ($countries as $country)
-              <option value="{{ $country }}" @selected($country === $selectedCountry)>{{ trim(\App\Support\CountryFlag::emoji($country).' '.$country) }}</option>
-            @endforeach
-          </select>
-        </label>
-        <a href="{{ route('register') }}" class="inline-flex items-center justify-center gap-2 rounded-full bg-pine text-cream font-600 px-5 py-2.5 hover:bg-pine-600 transition-colors">Create account to buy</a>
-      </div>
-
-      <div class="mt-6 overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead>
-            <tr class="text-left text-xs uppercase tracking-wide text-muted border-b border-pine/10">
-              <th class="py-2.5 pr-4 font-600">Service</th>
-              <th class="py-2.5 pl-4 text-right font-600">From</th>
-            </tr>
-          </thead>
-          <tbody id="priceRows" class="divide-y divide-pine/5">
-            @forelse ($items as $row)
-              <tr>
-                <td class="py-3 pr-4 font-500 text-pine">{{ $row['name'] }}</td>
-                <td class="py-3 pl-4 text-right font-700 text-pine tabnum">from &#8358;{{ number_format($row['price_ngn'], 2) }}</td>
-              </tr>
-            @empty
-              <tr><td colspan="2" class="py-6 text-center text-muted">No prices to show for this destination yet.</td></tr>
-            @endforelse
-          </tbody>
-        </table>
-      </div>
+      @include('partials.public-pricing', ['countries' => $countries, 'selected' => $selectedCountry, 'limit' => 60])
     </div>
 
     {{-- Anti-illegal-usage notice --}}
@@ -92,42 +61,5 @@
 
 @include('partials.site-footer')
 
-<script>window.__PRICING_FEED = "{{ $feedUrl }}";</script>
-@verbatim
-<script>
-  (function () {
-    var sel = document.getElementById('countrySelect');
-    var rows = document.getElementById('priceRows');
-    var FEED_URL = window.__PRICING_FEED;
-    var naira = function (n) { return '₦' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-    function render(items) {
-      if (!items || !items.length) {
-        rows.innerHTML = '<tr><td colspan="2" class="py-6 text-center text-muted">No prices to show for this destination yet.</td></tr>';
-        return;
-      }
-      // Build empty rows, then fill text via textContent so a service name can
-      // never inject markup.
-      rows.innerHTML = items.map(function () {
-        return '<tr><td class="py-3 pr-4 font-500 text-pine"></td><td class="py-3 pl-4 text-right font-700 text-pine tabnum"></td></tr>';
-      }).join('');
-      var trs = rows.querySelectorAll('tr');
-      items.forEach(function (it, i) {
-        var tds = trs[i].children;
-        tds[0].textContent = it.name;
-        tds[1].textContent = 'from ' + naira(it.price_ngn);
-      });
-    }
-    if (sel && rows && FEED_URL) {
-      sel.addEventListener('change', function () {
-        rows.innerHTML = '<tr><td colspan="2" class="py-6 text-center text-muted">Loading prices…</td></tr>';
-        fetch(FEED_URL + '?country=' + encodeURIComponent(sel.value), { headers: { 'Accept': 'application/json' } })
-          .then(function (r) { return r.json(); })
-          .then(function (data) { render(data.items); })
-          .catch(function () { rows.innerHTML = '<tr><td colspan="2" class="py-6 text-center text-muted">Could not load prices. Please try again.</td></tr>'; });
-      });
-    }
-  })();
-</script>
-@endverbatim
 </body>
 </html>

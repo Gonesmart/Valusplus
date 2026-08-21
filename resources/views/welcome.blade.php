@@ -68,10 +68,10 @@
     <div class="relative overflow-hidden rounded-[1.75rem] bg-pine grain-dark text-cream card-soft">
       <div class="relative z-10 grid lg:grid-cols-[1.1fr_.9fr] gap-5 sm:gap-8 p-5 sm:p-10 lg:p-12 items-center">
         <div>
-          <span class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-cream/10 border border-cream/15 px-2.5 py-1 text-[10.5px] sm:text-xs text-cream/80">
+          <span class="inline-flex items-center gap-2 rounded-full bg-cream/10 border border-cream/15 px-2.5 py-1 text-[10.5px] sm:text-xs text-cream/80">
             <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-gold blip"></span> Virtual numbers · Travel eSIMs · Digital marketplace
           </span>
-          <h1 class="mt-4 sm:mt-5 font-800 leading-[1.05] tracking-tight text-[1.9rem] sm:text-5xl lg:text-[3.4rem]">
+          <h1 class="mt-4 sm:mt-5 font-800 leading-[1.05] tracking-tight break-words text-[clamp(1.45rem,6.2vw,3.4rem)]">
             One simple platform.<br><span class="text-gold">Your digital services, simplified.</span>
           </h1>
           <p class="mt-3 sm:mt-5 max-w-md text-sm sm:text-base text-cream/70 leading-relaxed">

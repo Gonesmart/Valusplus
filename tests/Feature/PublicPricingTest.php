@@ -89,4 +89,32 @@ class PublicPricingTest extends TestCase
             ->assertSee('Acceptable use')
             ->assertSee(route('policy'), false);
     }
+
+    /**
+     * Regression: the public pricing surfaces cached Collections, which the
+     * database cache store deserialises to __PHP_Incomplete_Class in
+     * production, 500ing every cache-HIT request. Force the database store and
+     * hit each route twice to prove the second (cached) read still 200s.
+     */
+    public function test_cached_reads_do_not_break_with_the_database_cache_store(): void
+    {
+        config(['cache.default' => 'database']);
+        $this->seedOffer('Messaging'); // flushes cache
+
+        foreach (['/', route('pricing'), route('get-started')] as $url) {
+            $this->get($url)->assertOk();      // cache miss (writes)
+            $this->get($url)->assertOk();      // cache hit (reads back)
+        }
+
+        $this->getJson(route('pricing.feed', ['country' => 'United States']))->assertOk();
+        $this->getJson(route('pricing.feed', ['country' => 'United States']))->assertOk();
+    }
+
+    public function test_country_selector_shows_a_flag_emoji(): void
+    {
+        $this->seedOffer('Messaging');
+
+        // United States -> the two regional-indicator symbols for "US".
+        $this->get(route('pricing'))->assertOk()->assertSee('🇺🇸 United States');
+    }
 }

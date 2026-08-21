@@ -28,10 +28,15 @@ class PublicCatalog
      */
     public static function countryNames(): Collection
     {
+        // Cache a plain ARRAY of strings, never a Collection: the database
+        // cache store serialises the value, and reading an object back can
+        // deserialise to __PHP_Incomplete_Class in production (see memory
+        // [[valusplus-cache-objects]]). We re-wrap in collect() after reading.
+        //
         // A public marketing page must never hard-fail on a catalogue read, so
         // a DB hiccup (or an un-migrated environment) degrades to an empty list
         // and the pricing widget simply shows nothing, rather than a 500.
-        return rescue(fn () => Cache::remember('public.catalog.countries', now()->addMinutes(self::CACHE_MINUTES), function () {
+        $names = rescue(fn () => Cache::remember('public.catalog.countries', now()->addMinutes(self::CACHE_MINUTES), function () {
             return Country::query()
                 ->where('is_active', true)
                 ->whereNotNull('name')
@@ -42,7 +47,10 @@ class PublicCatalog
                 ->map(fn (string $name) => CountryNormalizer::canonical($name))
                 ->unique(fn (string $name) => mb_strtolower(trim($name)))
                 ->sort(SORT_NATURAL | SORT_FLAG_CASE)
-                ->values();
-        }), collect(), false);
+                ->values()
+                ->all();
+        }), [], false);
+
+        return collect(is_array($names) ? $names : []);
     }
 }

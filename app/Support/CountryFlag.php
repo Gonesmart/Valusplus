@@ -51,6 +51,23 @@ class CountryFlag
         return $iso ? 'https://flagcdn.com/w40/'.strtolower($iso).'.png' : null;
     }
 
+    /**
+     * Flag EMOJI for a country name (built from the two regional-indicator
+     * symbols of its ISO code), or '' when unknown. Used to prefix options in
+     * the native <select> country pickers, where an <img> flag can't render.
+     * Falls back to no glyph on platforms without flag emoji.
+     */
+    public static function emoji(?string $name, ?string $code = null): string
+    {
+        $iso = self::iso2($code, $name);
+        if ($iso === null || strlen($iso) !== 2) {
+            return '';
+        }
+
+        return mb_chr(0x1F1E6 + (ord($iso[0]) - 65), 'UTF-8')
+            .mb_chr(0x1F1E6 + (ord($iso[1]) - 65), 'UTF-8');
+    }
+
     /** Display country name for an ISO alpha-2 code, e.g. "BE" -> "Belgium". */
     public static function name(?string $iso): ?string
     {

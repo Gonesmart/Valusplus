@@ -86,15 +86,21 @@ class PricingController extends Controller
     {
         $key = 'pricing.feed.'.mb_strtolower(trim($country));
 
-        return Cache::remember($key, now()->addMinutes(self::CACHE_MINUTES), function () use ($country) {
+        // Cache a plain ARRAY (never a Collection): the database cache store can
+        // deserialise a cached object to __PHP_Incomplete_Class in production
+        // (see memory [[valusplus-cache-objects]]). Re-wrap after reading.
+        $rows = rescue(fn () => Cache::remember($key, now()->addMinutes(self::CACHE_MINUTES), function () use ($country) {
             return $this->catalog->availableForCountry($country)
                 ->take(self::MAX_ITEMS)
                 ->map(fn (array $row) => [
-                    'name' => $row['canonical']->name,
+                    'name' => (string) $row['canonical']->name,
                     'price_ngn' => round($this->pricing->convertUsdToNgn($row['offer']->userPrice), 2),
                 ])
-                ->values();
-        });
+                ->values()
+                ->all();
+        }), [], false);
+
+        return collect(is_array($rows) ? $rows : []);
     }
 
     /**

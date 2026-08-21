@@ -163,7 +163,7 @@
         <span class="block text-sm font-600 text-pine">Destination</span>
         <select id="homePricingCountry" class="mt-1.5 w-full rounded-xl border border-pine/15 bg-cream/40 px-4 py-2.5 text-pine focus:outline-none focus:ring-2 focus:ring-gold/40">
           @foreach ($countries ?? collect() as $country)
-            <option value="{{ $country }}" @selected($country === ($defaultCountry ?? ''))>{{ $country }}</option>
+            <option value="{{ $country }}" @selected($country === ($defaultCountry ?? ''))>{{ trim(\App\Support\CountryFlag::emoji($country).' '.$country) }}</option>
           @endforeach
         </select>
       </label>

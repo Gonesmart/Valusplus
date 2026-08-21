@@ -43,7 +43,7 @@
         </div>
     </div>
 
-    <div data-cp-grid class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+    <div data-cp-grid class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
         <p class="text-sm text-muted">Loading prices…</p>
     </div>
 </div>
@@ -85,9 +85,9 @@
       // ---- results ----
       function card(it) {
         var wrap = document.createElement('div');
-        wrap.className = 'flex items-center gap-3 rounded-2xl bg-white border border-pine/5 card-soft p-4';
+        wrap.className = 'flex items-center gap-2.5 sm:gap-3 rounded-2xl bg-white border border-pine/5 card-soft p-3.5 sm:p-4';
         var av = document.createElement('span');
-        av.className = 'relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold/15 text-sm font-700 text-gold-deep';
+        av.className = 'relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gold/15 text-sm font-700 text-gold-deep';
         av.textContent = (it.name || '?').charAt(0).toUpperCase();
         if (it.logo) {
           var img = document.createElement('img');
@@ -103,7 +103,7 @@
         var a = document.createElement('a');
         var params = new URLSearchParams({ ic: cp.dataset.value, is: it.name });
         a.href = REG + (REG.indexOf('?') !== -1 ? '&' : '?') + params.toString();
-        a.className = 'press shrink-0 inline-flex items-center rounded-full bg-pine text-cream text-sm font-600 px-4 py-2 hover:bg-pine-600 transition-colors';
+        a.className = 'press shrink-0 inline-flex items-center rounded-full bg-pine text-cream text-sm font-600 px-3.5 sm:px-4 py-2 hover:bg-pine-600 transition-colors';
         a.textContent = 'Get';
         wrap.appendChild(av); wrap.appendChild(mid); wrap.appendChild(a);
         return wrap;

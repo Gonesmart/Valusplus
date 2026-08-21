@@ -17,7 +17,13 @@ use App\Http\Controllers\Webhooks\TransactPayWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    $countries = \App\Support\PublicCatalog::countryNames();
+
+    return view('welcome', [
+        // Powers the homepage's live pricing widget (country picker -> feed).
+        'countries' => $countries,
+        'defaultCountry' => (string) ($countries->first(fn ($c) => in_array(mb_strtolower($c), ['united states', 'usa', 'us'], true)) ?? $countries->first() ?? ''),
+    ]);
 });
 
 // Public info pages (header/footer marketing layout). Static content, so a
@@ -28,7 +34,19 @@ Route::view('/reseller', 'reseller')->name('reseller');
 // Paid-advertising destination. A concise, neutral introduction to the
 // platform whose only job is: ad -> here -> Create Your Account. Deliberately
 // light on product detail; the full homepage lives at '/'.
-Route::view('/get-started', 'get-started')->name('get-started');
+Route::get('/get-started', function () {
+    $countries = \App\Support\PublicCatalog::countryNames();
+
+    return view('get-started', [
+        'countries' => $countries,
+        'defaultCountry' => (string) ($countries->first(fn ($c) => in_array(mb_strtolower($c), ['united states', 'usa', 'us'], true)) ?? $countries->first() ?? ''),
+    ]);
+})->name('get-started');
+// Public pricing: a standalone page plus a JSON feed. Unauthenticated, reuses
+// the storefront's price conversion, never exposes a provider name (country +
+// service + Naira only). Powers the homepage and landing-page pricing widgets.
+Route::get('/pricing', [\App\Http\Controllers\PricingController::class, 'index'])->name('pricing');
+Route::get('/pricing/feed', [\App\Http\Controllers\PricingController::class, 'feed'])->name('pricing.feed');
 Route::view('/faq', 'legal.faq')->name('faq');
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/anti-fraud-policy', 'legal.anti-fraud')->name('policy');

@@ -108,6 +108,28 @@
     </div>
   </section>
 
+  <!-- LIVE NUMBER PRICING -->
+  <section class="mx-auto max-w-5xl px-5 mt-12 sm:mt-16">
+    <div class="rounded-[1.5rem] bg-white border border-pine/5 card-soft p-6 sm:p-8">
+      <div class="max-w-xl">
+        <span class="inline-flex items-center gap-2 rounded-full bg-sand text-gold-deep px-3 py-1 text-xs font-600 uppercase tracking-wide">Pricing</span>
+        <h2 class="mt-3 font-700 text-2xl sm:text-3xl tracking-tight">See number prices before you sign up</h2>
+        <p class="mt-2 text-muted text-sm">Choose a destination to see current prices per number, shown in Naira. You only pay when you get one.</p>
+      </div>
+      <label class="mt-5 block max-w-xs">
+        <span class="block text-sm font-600 text-pine">Destination</span>
+        <select id="landingPricingCountry" class="mt-1.5 w-full rounded-xl border border-pine/15 bg-cream/40 px-4 py-2.5 text-pine focus:outline-none focus:ring-2 focus:ring-gold/40">
+          @foreach ($countries ?? collect() as $country)
+            <option value="{{ $country }}" @selected($country === ($defaultCountry ?? ''))>{{ $country }}</option>
+          @endforeach
+        </select>
+      </label>
+      <div id="landingPriceGrid" class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-live="polite">
+        <p class="text-sm text-muted">Loading prices…</p>
+      </div>
+    </div>
+  </section>
+
   <!-- MAIN CTA -->
   <section class="mx-auto max-w-5xl px-5 mt-12 sm:mt-16 mb-6">
     <div class="rounded-[1.5rem] bg-sand/70 border border-gold/20 p-8 sm:p-12 text-center">
@@ -121,6 +143,29 @@
         By creating an account you agree to our
         <a href="{{ route('terms') }}" class="text-gold-deep font-600 underline underline-offset-2">Terms</a>.
       </p>
+    </div>
+  </section>
+
+  <!-- ANTI-ILLEGAL-USAGE POLICY -->
+  <section class="mx-auto max-w-5xl px-5 mt-6 mb-10">
+    <div class="rounded-2xl border border-gold/25 bg-sand/50 p-6 sm:p-7">
+      <div class="flex items-start gap-3">
+        <span class="grid place-items-center h-9 w-9 shrink-0 rounded-xl bg-pine text-gold"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div class="text-sm text-pine/80 leading-relaxed">
+          <h2 class="font-700 text-pine text-base">Acceptable use</h2>
+          <p class="mt-1.5">
+            {{ config('app.name') }} is for lawful, personal use only. Virtual numbers are provided so you can protect your own privacy when receiving one-time messages for services and accounts that belong to you.
+          </p>
+          <p class="mt-2">
+            You may not use {{ config('app.name') }} for fraud, impersonation, spam, resale of unauthorised goods, or to access, create, or take over accounts that you do not own or are not permitted to use. Accounts found breaking these rules are suspended, and we cooperate with lawful requests.
+          </p>
+          <p class="mt-2">
+            Full details are in our
+            <a href="{{ route('policy') }}" class="text-gold-deep font-600 underline underline-offset-2">Acceptable Use &amp; Anti-Fraud Policy</a>
+            and <a href="{{ route('terms') }}" class="text-gold-deep font-600 underline underline-offset-2">Terms</a>.
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -137,5 +182,48 @@
   </div>
 </footer>
 
+<script>
+  window.__PRICING_FEED = "{{ route('pricing.feed') }}";
+  window.__REGISTER_URL = "{{ route('register') }}";
+</script>
+@verbatim
+<script>
+  (function () {
+    const sel = document.getElementById('landingPricingCountry');
+    const grid = document.getElementById('landingPriceGrid');
+    const FEED = window.__PRICING_FEED, REG = window.__REGISTER_URL || '/register';
+    if (!grid || !FEED) return;
+    const naira = n => '₦' + Number(n).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function card(it) {
+      const wrap = document.createElement('div');
+      wrap.className = 'rounded-2xl bg-cream/50 border border-pine/5 p-5 flex flex-col';
+      const name = document.createElement('h3');
+      name.className = 'font-600 text-pine'; name.textContent = it.name;
+      const row = document.createElement('div');
+      row.className = 'mt-4 flex items-center justify-between';
+      const price = document.createElement('span');
+      price.className = 'font-700 text-pine'; price.style.fontVariantNumeric = 'tabular-nums';
+      price.textContent = 'from ' + naira(it.price_ngn);
+      const btn = document.createElement('a');
+      btn.href = REG; btn.className = 'press inline-flex items-center rounded-full bg-gold hover:bg-gold-bright text-pine text-sm font-600 px-3.5 py-2 transition-colors'; btn.textContent = 'Get';
+      row.appendChild(price); row.appendChild(btn);
+      wrap.appendChild(name); wrap.appendChild(row);
+      return wrap;
+    }
+    function render(items) {
+      grid.innerHTML = '';
+      if (!items || !items.length) { grid.innerHTML = '<p class="text-sm text-muted">No prices to show for this destination yet.</p>'; return; }
+      items.slice(0, 6).forEach(it => grid.appendChild(card(it)));
+    }
+    function load(country) {
+      grid.innerHTML = '<p class="text-sm text-muted">Loading prices…</p>';
+      fetch(FEED + '?country=' + encodeURIComponent(country), { headers: { 'Accept': 'application/json' } })
+        .then(r => r.json()).then(d => render(d.items))
+        .catch(() => { grid.innerHTML = '<p class="text-sm text-muted">Could not load prices. Please try again.</p>'; });
+    }
+    if (sel) { sel.addEventListener('change', () => load(sel.value)); load(sel.value); }
+  })();
+</script>
+@endverbatim
 </body>
 </html>

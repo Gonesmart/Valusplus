@@ -6,6 +6,7 @@
     </a>
     <div class="hidden md:flex items-center gap-8 text-sm font-500 text-muted">
       <a href="{{ url('/#products') }}" class="hover:text-pine transition-colors">Products</a>
+      <a href="{{ route('pricing') }}" class="hover:text-pine transition-colors">Pricing</a>
       <a href="{{ url('/#how') }}" class="hover:text-pine transition-colors">How it works</a>
       <a href="{{ url('/#why') }}" class="hover:text-pine transition-colors">Why us</a>
       <a href="{{ url('/#faq') }}" class="hover:text-pine transition-colors">FAQ</a>
@@ -25,6 +26,7 @@
   <div data-mnav class="hidden md:hidden border-t border-pine/5 bg-cream">
     <nav class="mx-auto max-w-6xl px-5 py-4 flex flex-col gap-1 text-sm font-500 text-pine">
       <a href="{{ url('/#products') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">Products</a>
+      <a href="{{ route('pricing') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">Pricing</a>
       <a href="{{ url('/#how') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">How it works</a>
       <a href="{{ url('/#why') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">Why us</a>
       <a href="{{ url('/#faq') }}" class="rounded-lg px-2 py-2 hover:bg-pine/5">FAQ</a>

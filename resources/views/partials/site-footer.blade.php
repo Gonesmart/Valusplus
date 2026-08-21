@@ -13,6 +13,7 @@
         <li><a href="{{ url('/#products') }}" class="hover:text-gold transition-colors">Virtual Numbers</a></li>
         <li><a href="{{ url('/#products') }}" class="hover:text-gold transition-colors">Travel eSIMs</a></li>
         <li><a href="{{ url('/#products') }}" class="hover:text-gold transition-colors">Digital Marketplace</a></li>
+        <li><a href="{{ route('pricing') }}" class="hover:text-gold transition-colors">Pricing</a></li>
         <li><a href="{{ url('/#how') }}" class="hover:text-gold transition-colors">How it works</a></li>
         <li><a href="{{ route('register') }}" class="hover:text-gold transition-colors">Get started</a></li>
       </ul>

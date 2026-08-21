@@ -147,17 +147,32 @@
     </div>
   </section>
 
-  <!-- POPULAR SERVICES -->
-  <section id="services" class="mt-14">
+  <!-- LIVE PRICING -->
+  <section id="pricing" class="mt-14 scroll-mt-20">
     <div class="flex items-end justify-between gap-4">
       <div class="reveal">
-        <span class="inline-flex items-center gap-2 rounded-full bg-sand text-gold-deep px-3 py-1 text-xs font-600 uppercase tracking-wide">Coverage</span>
-        <h2 class="mt-3 font-700 text-2xl sm:text-3xl tracking-tight">Popular destinations, live prices</h2>
+        <span class="inline-flex items-center gap-2 rounded-full bg-sand text-gold-deep px-3 py-1 text-xs font-600 uppercase tracking-wide">Live pricing</span>
+        <h2 class="mt-3 font-700 text-2xl sm:text-3xl tracking-tight">Number prices by destination</h2>
+        <p class="mt-2 text-muted text-sm">Pick a country to see current prices per number, in Naira. You only pay when you get one.</p>
       </div>
-      <a href="{{ route('register') }}" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-pine text-cream text-sm font-500 px-4 py-2 hover:bg-pine-600 transition-colors">View all</a>
+      <a href="{{ route('pricing') }}" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-pine text-cream text-sm font-500 px-4 py-2 hover:bg-pine-600 transition-colors">See full pricing</a>
     </div>
-    <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div id="popGrid" class="contents"></div>
+
+    <div class="reveal mt-6 rounded-2xl bg-white border border-pine/5 card-soft p-5 sm:p-6">
+      <label class="block max-w-xs">
+        <span class="block text-sm font-600 text-pine">Destination</span>
+        <select id="homePricingCountry" class="mt-1.5 w-full rounded-xl border border-pine/15 bg-cream/40 px-4 py-2.5 text-pine focus:outline-none focus:ring-2 focus:ring-gold/40">
+          @foreach ($countries ?? collect() as $country)
+            <option value="{{ $country }}" @selected($country === ($defaultCountry ?? ''))>{{ $country }}</option>
+          @endforeach
+        </select>
+      </label>
+      <div id="homePriceGrid" class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-live="polite">
+        <p class="text-sm text-muted">Loading prices…</p>
+      </div>
+      <div class="mt-5 sm:hidden">
+        <a href="{{ route('pricing') }}" class="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-pine text-cream text-sm font-500 px-4 py-2.5 hover:bg-pine-600 transition-colors">See full pricing</a>
+      </div>
     </div>
   </section>
 
@@ -276,30 +291,53 @@
 
 @include('partials.site-footer')
 
+<script>
+  window.__PRICING_FEED = "{{ route('pricing.feed') }}";
+  window.__REGISTER_URL = "{{ route('register') }}";
+</script>
 @verbatim
 <script>
   document.documentElement.classList.add('js');
-  // popular services
-  const pop = [
-    ["United States","US",911.70,"North America"],
-    ["United Kingdom","UK",695.40,"Europe"],
-    ["Canada","CA",911.70,"North America"],
-    ["Nigeria","NG",695.40,"Africa"],
-  ];
-  const naira = n => "₦"+n.toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
-  document.getElementById("popGrid").innerHTML = pop.map(([name,mono,price,region]) => `
-    <div class="reveal lift rounded-2xl bg-white border border-pine/5 card-soft p-5 flex flex-col">
-      <div class="flex items-center justify-between">
-        <span class="grid place-items-center h-11 w-11 rounded-xl bg-pine text-cream text-sm font-700">${mono}</span>
-        <span class="text-[11px] rounded-full bg-sand text-gold-deep px-2.5 py-1 font-600">Available</span>
-      </div>
-      <h3 class="mt-4 font-600 text-pine">${name}</h3>
-      <p class="text-xs text-muted mt-0.5">${region}</p>
-      <div class="mt-4 flex items-center justify-between">
-        <span class="font-700 text-pine tabnum">from ${naira(price)}</span>
-        <a href="/register" class="press inline-flex items-center gap-1.5 rounded-full bg-gold hover:bg-gold-bright text-pine text-sm font-600 px-3.5 py-2 transition-colors">View</a>
-      </div>
-    </div>`).join("");
+  const naira = n => "₦"+Number(n).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+  // Live pricing widget: pick a destination, fetch its prices, render cards.
+  (function () {
+    const sel = document.getElementById('homePricingCountry');
+    const grid = document.getElementById('homePriceGrid');
+    const FEED = window.__PRICING_FEED, REG = window.__REGISTER_URL || '/register';
+    if (!grid || !FEED) return;
+    function card(it) {
+      const wrap = document.createElement('div');
+      wrap.className = 'lift rounded-2xl bg-white border border-pine/5 card-soft p-5 flex flex-col';
+      const name = document.createElement('h3');
+      name.className = 'font-600 text-pine'; name.textContent = it.name;
+      const row = document.createElement('div');
+      row.className = 'mt-4 flex items-center justify-between';
+      const price = document.createElement('span');
+      price.className = 'font-700 text-pine tabnum'; price.textContent = 'from ' + naira(it.price_ngn);
+      const btn = document.createElement('a');
+      btn.href = REG; btn.className = 'press inline-flex items-center gap-1.5 rounded-full bg-gold hover:bg-gold-bright text-pine text-sm font-600 px-3.5 py-2 transition-colors'; btn.textContent = 'Get';
+      row.appendChild(price); row.appendChild(btn);
+      wrap.appendChild(name); wrap.appendChild(row);
+      return wrap;
+    }
+    function render(items) {
+      grid.innerHTML = '';
+      if (!items || !items.length) {
+        grid.innerHTML = '<p class="text-sm text-muted">No prices to show for this destination yet.</p>';
+        return;
+      }
+      items.slice(0, 6).forEach(it => grid.appendChild(card(it)));
+    }
+    function load(country) {
+      grid.innerHTML = '<p class="text-sm text-muted">Loading prices…</p>';
+      fetch(FEED + '?country=' + encodeURIComponent(country), { headers: { 'Accept': 'application/json' } })
+        .then(r => r.json()).then(d => render(d.items))
+        .catch(() => { grid.innerHTML = '<p class="text-sm text-muted">Could not load prices. Please try again.</p>'; });
+    }
+    if (sel) { sel.addEventListener('change', () => load(sel.value)); load(sel.value); }
+    else { grid.innerHTML = ''; }
+  })();
 
   const reveals = document.querySelectorAll('.reveal');
   const io = new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12,rootMargin:'0px 0px -8% 0px'});

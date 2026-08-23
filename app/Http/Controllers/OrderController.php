@@ -57,6 +57,10 @@ class OrderController extends Controller
         return view('orders.show', [
             'order' => $order,
             'canCancel' => $this->cancellationBlockReason($order) === null,
+            // When cancel is blocked ONLY because the 5-minute wait hasn't
+            // elapsed, the moment it becomes available, so the button can enable
+            // itself client-side without a refresh. Null otherwise.
+            'cancelAvailableAt' => $this->cancelAvailableAt($order),
         ]);
     }
 
@@ -68,10 +72,15 @@ class OrderController extends Controller
             return back()->with('error', $reason);
         }
 
-        $this->orders->cancelOrder($order, 'Cancelled by customer.');
+        // Customer-initiated: marks user_cancelled = true, cancels at the
+        // provider (provider_cancelled), and refunds in full.
+        $this->orders->cancelOrder($order, 'Cancelled by customer.', byCustomer: true);
 
         return back()->with('status', 'Cancelled successfully, your wallet has been refunded.');
     }
+
+    /** How long a number must be pending before the customer may cancel it. */
+    private const CANCEL_AFTER_MINUTES = 5;
 
     /**
      * Server-side source of truth for cancel eligibility, the Blade button
@@ -79,25 +88,53 @@ class OrderController extends Controller
      */
     private function cancellationBlockReason(Order $order): ?string
     {
+        // Once a code arrives the order is Completed (terminal), so Pending
+        // means no code, exactly when a cancel makes sense.
         if ($order->status !== OrderStatus::Pending) {
             return 'Only pending orders can be cancelled.';
         }
 
-        if ($order->created_at->gt(now()->subMinutes(3))) {
-            return 'You can cancel this order once it has been pending for at least 3 minutes.';
+        if ($order->code) {
+            return 'A code has already arrived for this number.';
         }
 
-        $recentCancellations = Order::query()
-            ->where('user_id', $order->user_id)
-            ->where('status', OrderStatus::Cancelled)
-            ->where('cancelled_at', '>=', now()->subHour())
-            ->count();
+        if ($order->created_at->gt(now()->subMinutes(self::CANCEL_AFTER_MINUTES))) {
+            return 'You can cancel this order once it has been pending for at least 5 minutes.';
+        }
 
-        if ($recentCancellations >= 3) {
+        if ($this->recentCancellationCount($order) >= 3) {
             return "You've reached the limit of 3 cancellations per hour. Please try again shortly.";
         }
 
         return null;
+    }
+
+    /**
+     * The instant the cancel button should become available, when the ONLY
+     * thing blocking cancellation is the 5-minute wait. Null when the order is
+     * fundamentally ineligible (not pending, already has a code, or the hourly
+     * cancel limit is hit), so the button never appears in those cases.
+     */
+    private function cancelAvailableAt(Order $order): ?\Illuminate\Support\Carbon
+    {
+        if ($order->status !== OrderStatus::Pending || $order->code) {
+            return null;
+        }
+
+        if ($this->recentCancellationCount($order) >= 3) {
+            return null;
+        }
+
+        return $order->created_at->copy()->addMinutes(self::CANCEL_AFTER_MINUTES);
+    }
+
+    private function recentCancellationCount(Order $order): int
+    {
+        return Order::query()
+            ->where('user_id', $order->user_id)
+            ->where('status', OrderStatus::Cancelled)
+            ->where('cancelled_at', '>=', now()->subHour())
+            ->count();
     }
 
     public function status(Order $order): JsonResponse

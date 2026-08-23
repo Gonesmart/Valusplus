@@ -374,10 +374,16 @@ class OrderService
      * changes what gets logged if the provider call fails, never the refund
      * outcome.
      */
-    public function cancelOrder(Order $order, string $reason, bool $isAdmin = false): Order
+    public function cancelOrder(Order $order, string $reason, bool $isAdmin = false, bool $byCustomer = false): Order
     {
         if ($this->isTerminal($order->status)) {
             return $order;
+        }
+
+        // Record that the customer pressed "Cancel this order" (vs an admin or
+        // system cancel), before the terminal refund locks/updates the row.
+        if ($byCustomer) {
+            $order->update(['user_cancelled' => true]);
         }
 
         $providerCancelled = $this->cancelAtProvider($order, $isAdmin);

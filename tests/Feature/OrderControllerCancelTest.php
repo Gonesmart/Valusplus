@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * Server-side enforcement of the customer self-cancel rules (3-minute wait,
+ * Server-side enforcement of the customer self-cancel rules (5-minute wait,
  * 3-per-rolling-hour cap, ownership), the Blade button only mirrors these,
  * it never enforces them, so every rule is exercised at the HTTP layer here.
  */
@@ -70,10 +70,11 @@ class OrderControllerCancelTest extends TestCase
         ]);
     }
 
-    public function test_cancelling_at_two_minutes_is_refused(): void
+    public function test_cancelling_at_four_minutes_is_refused(): void
     {
+        // Under the 5-minute wait, still too early.
         $user = User::factory()->create(['balance' => 8.50]);
-        $order = $this->makePendingOrder($user, now()->subMinutes(2));
+        $order = $this->makePendingOrder($user, now()->subMinutes(4));
 
         $this->actingAs($user)->post(route('orders.cancel', $order))
             ->assertRedirect()
@@ -82,18 +83,35 @@ class OrderControllerCancelTest extends TestCase
         $this->assertSame(OrderStatus::Pending, $order->fresh()->status);
     }
 
-    public function test_cancelling_at_four_minutes_is_allowed(): void
+    public function test_cancelling_after_five_minutes_is_allowed_and_sets_flags(): void
     {
         $user = User::factory()->create(['balance' => 8.50]);
-        $order = $this->makePendingOrder($user, now()->subMinutes(4));
+        $order = $this->makePendingOrder($user, now()->subMinutes(6));
         $this->fakeProviderCancel();
 
         $this->actingAs($user)->post(route('orders.cancel', $order))
             ->assertRedirect()
             ->assertSessionHas('status');
 
-        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
-        $this->assertSame('10.0000', $user->fresh()->balance);
+        $fresh = $order->fresh();
+        $this->assertSame(OrderStatus::Cancelled, $fresh->status);
+        $this->assertSame('10.0000', $user->fresh()->balance);       // refunded in full
+        $this->assertTrue($fresh->user_cancelled);                    // customer pressed cancel
+        $this->assertTrue($fresh->provider_cancelled);                // provider took the number back
+        $this->assertTrue($fresh->refund_processed);
+    }
+
+    public function test_cannot_cancel_once_a_code_has_arrived(): void
+    {
+        $user = User::factory()->create(['balance' => 8.50]);
+        $order = $this->makePendingOrder($user, now()->subMinutes(6));
+        $order->update(['code' => '123456']);
+
+        $this->actingAs($user)->post(route('orders.cancel', $order))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertSame(OrderStatus::Pending, $order->fresh()->status);
     }
 
     public function test_a_fourth_cancellation_within_an_hour_is_refused(): void
@@ -102,11 +120,11 @@ class OrderControllerCancelTest extends TestCase
         $this->fakeProviderCancel();
 
         for ($i = 0; $i < 3; $i++) {
-            $order = $this->makePendingOrder($user, now()->subMinutes(4));
+            $order = $this->makePendingOrder($user, now()->subMinutes(6));
             $this->actingAs($user)->post(route('orders.cancel', $order))->assertSessionHas('status');
         }
 
-        $fourth = $this->makePendingOrder($user, now()->subMinutes(4));
+        $fourth = $this->makePendingOrder($user, now()->subMinutes(6));
         $this->actingAs($user)->post(route('orders.cancel', $fourth))
             ->assertSessionHas('error');
 
@@ -127,13 +145,13 @@ class OrderControllerCancelTest extends TestCase
         $this->fakeProviderCancel();
 
         for ($i = 0; $i < 3; $i++) {
-            $order = $this->makePendingOrder($user, now()->subMinutes(4));
+            $order = $this->makePendingOrder($user, now()->subMinutes(6));
             $this->actingAs($user)->post(route('orders.cancel', $order))->assertSessionHas('status');
         }
 
         $this->travel(61)->minutes();
 
-        $fourth = $this->makePendingOrder($user, now()->subMinutes(4));
+        $fourth = $this->makePendingOrder($user, now()->subMinutes(6));
         $this->actingAs($user)->post(route('orders.cancel', $fourth))
             ->assertSessionHas('status');
 
@@ -166,18 +184,39 @@ class OrderControllerCancelTest extends TestCase
             $order->touch(); // bumps updated_at to right now; cancelled_at stays old
         }
 
-        $fourth = $this->makePendingOrder($user, now()->subMinutes(4));
+        $fourth = $this->makePendingOrder($user, now()->subMinutes(6));
         $this->actingAs($user)->post(route('orders.cancel', $fourth))
             ->assertSessionHas('status');
 
         $this->assertSame(OrderStatus::Cancelled, $fourth->fresh()->status);
     }
 
+    public function test_show_page_offers_a_countdown_button_before_five_minutes(): void
+    {
+        $user = User::factory()->create(['balance' => 8.50]);
+        $order = $this->makePendingOrder($user, now()->subMinutes(1));
+
+        $this->actingAs($user)->get(route('orders.show', $order))
+            ->assertOk()
+            ->assertSee('data-cancel-at', false)          // JS enables it at the 5-min mark
+            ->assertSee('Cancel available in');
+    }
+
+    public function test_show_page_offers_an_enabled_cancel_after_five_minutes(): void
+    {
+        $user = User::factory()->create(['balance' => 8.50]);
+        $order = $this->makePendingOrder($user, now()->subMinutes(6));
+
+        $this->actingAs($user)->get(route('orders.show', $order))
+            ->assertOk()
+            ->assertSee('Cancel this order');
+    }
+
     public function test_another_users_order_cannot_be_cancelled(): void
     {
         $owner = User::factory()->create(['balance' => 8.50]);
         $intruder = User::factory()->create();
-        $order = $this->makePendingOrder($owner, now()->subMinutes(4));
+        $order = $this->makePendingOrder($owner, now()->subMinutes(6));
 
         $this->actingAs($intruder)->post(route('orders.cancel', $order))->assertForbidden();
 

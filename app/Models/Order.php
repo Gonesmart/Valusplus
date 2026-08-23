@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
     'user_id', 'provider', 'provider_order_id', 'service_id', 'country_id',
     'phone_number', 'cost', 'user_price', 'profit', 'status', 'code', 'full_code',
     'expires_at', 'refund_pending', 'refund_processed', 'provider_refunded',
-    'provider_refund_amount', 'provider_cancelled', 'cancelled_at',
+    'provider_refund_amount', 'provider_cancelled', 'user_cancelled', 'cancelled_at',
 ])]
 class Order extends Model
 {
@@ -29,6 +29,7 @@ class Order extends Model
             'provider_refunded' => 'boolean',
             'provider_refund_amount' => 'decimal:4',
             'provider_cancelled' => 'boolean',
+            'user_cancelled' => 'boolean',
             'cancelled_at' => 'datetime',
         ];
     }

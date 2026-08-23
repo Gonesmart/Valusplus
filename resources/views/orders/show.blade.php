@@ -39,6 +39,21 @@
                         @csrf
                         <button type="submit" class="btn-secondary w-full justify-center">Cancel this order</button>
                     </form>
+                    <p class="mt-2 text-center text-xs text-slate-400">No code arrived? Cancel to get a full refund.</p>
+                @elseif ($cancelAvailableAt)
+                    {{-- Not yet 5 minutes: show the button disabled with a live
+                         countdown; the inline script enables it at the mark, so
+                         the option appears without a page refresh. The server
+                         still enforces the 5-minute rule on submit. --}}
+                    <form method="POST" action="{{ route('orders.cancel', $order) }}" class="mt-4"
+                          data-cancel-form data-cancel-at="{{ $cancelAvailableAt->toIso8601String() }}">
+                        @csrf
+                        <button type="submit" data-cancel-btn disabled
+                                class="btn-secondary w-full justify-center opacity-60 cursor-not-allowed">
+                            <span data-cancel-label>Cancel available in 5:00</span>
+                        </button>
+                    </form>
+                    <p class="mt-2 text-center text-xs text-slate-400">If no code arrives, you can cancel for a full refund after 5 minutes.</p>
                 @endif
             @elseif ($order->status === OrderStatus::Completed)
                 <div class="mt-6 rounded-[var(--radius-control)] bg-emerald-50 p-4 ring-1 ring-inset ring-emerald-200">
@@ -75,4 +90,29 @@
             </div>
         </div>
     </div>
+
+    <script>
+      (function () {
+        var form = document.querySelector('[data-cancel-form]');
+        if (!form) return;
+        var btn = form.querySelector('[data-cancel-btn]');
+        var label = form.querySelector('[data-cancel-label]');
+        var availableAt = new Date(form.dataset.cancelAt).getTime();
+
+        function enable() {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-not-allowed');
+          label.textContent = 'Cancel this order';
+        }
+        function tick() {
+          var remaining = availableAt - Date.now();
+          if (remaining <= 0) { enable(); clearInterval(timer); return; }
+          var m = Math.floor(remaining / 60000);
+          var s = Math.floor((remaining % 60000) / 1000);
+          label.textContent = 'Cancel available in ' + m + ':' + String(s).padStart(2, '0');
+        }
+        tick();
+        var timer = setInterval(tick, 1000);
+      })();
+    </script>
 </x-layouts.dashboard>

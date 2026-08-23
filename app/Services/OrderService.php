@@ -195,6 +195,17 @@ class OrderService
                     'message' => $e->getMessage(),
                 ]);
 
+                // Admin-visible reason (Provider Performance page), so "why did
+                // this fail" is answerable without SSH. Sentinel when we have a
+                // known SMS-Activate code, else a generic tag.
+                \App\Support\ProviderFailureLog::record(
+                    provider: $offer->provider,
+                    sentinel: $e instanceof ProviderApiException ? $e->sentinel : 'ERROR',
+                    message: $e->getMessage(),
+                    service: $service->name ?? $canonical->name,
+                    country: $country->name ?? $countryName,
+                );
+
                 // The provider said it can't fund the rental: flag it empty so
                 // the admin bell warns them to top up (cleared on the next sale).
                 if ($e instanceof ProviderApiException && in_array($e->sentinel, ['NO_MONEY', 'NO_BALANCE'], true)) {

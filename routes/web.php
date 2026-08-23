@@ -227,6 +227,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Provider code-delivery performance (success/cancel rates, deprioritisation).
     Route::get('/provider-performance', [\App\Http\Controllers\Admin\ProviderPerformanceController::class, 'index'])->name('provider-performance.index');
     Route::post('/provider-performance/refresh', [\App\Http\Controllers\Admin\ProviderPerformanceController::class, 'refresh'])->name('provider-performance.refresh');
+    Route::post('/provider-performance/clear-failures', [\App\Http\Controllers\Admin\ProviderPerformanceController::class, 'clearFailures'])->name('provider-performance.clear-failures');
     Route::post('/provider-performance/{provider}/toggle-pause', [\App\Http\Controllers\Admin\ProviderPerformanceController::class, 'togglePause'])->name('provider-performance.toggle-pause');
 
     Route::get('/rentals', [\App\Http\Controllers\Admin\RentalController::class, 'index'])->name('rentals.index');

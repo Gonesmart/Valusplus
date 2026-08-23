@@ -104,4 +104,63 @@
         Judged orders exclude quick "changed my mind" cancels (under {{ $lateMinutes }} minutes), which aren't a delivery-quality signal.
         A deprioritised or backup provider is still used when it's the only option for a service or country.
     </p>
+
+    {{-- Recent fulfilment failures: WHY a purchase said "temporarily
+         unavailable". Real supplier names + the provider's own reason code. --}}
+    <div class="mt-10 mb-4 flex flex-wrap items-center gap-3">
+        <h2 class="text-lg font-semibold text-slate-900">Recent fulfilment failures</h2>
+        @if (! empty($failures))
+            <form method="POST" action="{{ route('admin.provider-performance.clear-failures') }}" class="ml-auto"
+                  onsubmit="return confirm('Clear the provider failure log?');">
+                @csrf
+                <button type="submit" class="btn-secondary">Clear log</button>
+            </form>
+        @endif
+    </div>
+
+    <div class="mb-6 flex items-start gap-2 rounded-[var(--radius-control)] px-4 py-3 text-sm" style="background-color: var(--zone-accent-soft); color: var(--zone-accent);">
+        <x-icon.chart class="h-4 w-4 shrink-0" />
+        <span>
+            When a customer sees "temporarily unavailable", every provider for that country was rejected. Each attempt's reason is below.
+            <strong>MAX_PRICE_EXCEEDED</strong> = the provider surged past our max-price ceiling (raise the buffer in Settings).
+            <strong>NO_NUMBERS</strong> = out of stock. <strong>NO_MONEY</strong>/<strong>NO_BALANCE</strong> = top up that provider.
+        </span>
+    </div>
+
+    <div class="accent-card fade-in p-0">
+        <div class="overflow-x-auto">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>When</th>
+                        <th>Provider</th>
+                        <th>Country</th>
+                        <th>Service</th>
+                        <th>Reason</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($failures as $f)
+                        <tr>
+                            <td class="whitespace-nowrap text-slate-500">
+                                {{ $f['at'] ? \Illuminate\Support\Carbon::parse($f['at'])->diffForHumans() : '—' }}
+                            </td>
+                            <td class="font-semibold text-slate-800">{{ $f['provider'] }}</td>
+                            <td class="text-slate-600">{{ $f['country'] ?? '—' }}</td>
+                            <td class="text-slate-600">{{ $f['service'] ?? '—' }}</td>
+                            <td>
+                                <span class="pill {{ in_array($f['sentinel'], ['NO_MONEY', 'NO_BALANCE'], true) ? 'pill-rose' : 'pill-amber' }}">{{ $f['sentinel'] }}</span>
+                            </td>
+                            <td class="max-w-md truncate text-slate-500" title="{{ $f['message'] }}">{{ $f['message'] }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="py-8 text-center text-sm text-slate-400">No fulfilment failures recorded. Good sign.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 </x-layouts.admin>

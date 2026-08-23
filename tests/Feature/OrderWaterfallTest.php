@@ -240,6 +240,9 @@ class OrderWaterfallTest extends TestCase
         $this->assertSame(0, Order::count());
         $this->assertSame('10.0000', (string) $user->fresh()->balance);
         $this->assertSame(1, $user->transactions()->where('type', TransactionType::Refund)->count());
+
+        // Each failed attempt is recorded for the admin diagnostics panel.
+        $this->assertNotEmpty(\App\Support\ProviderFailureLog::recent());
     }
 
     public function test_throws_without_debiting_when_no_offer_exists(): void

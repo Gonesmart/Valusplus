@@ -6,6 +6,7 @@ use App\Enums\Provider;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Services\ProviderPerformance;
+use App\Support\ProviderFailureLog;
 use App\Support\ProviderPause;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,8 +48,22 @@ class ProviderPerformanceController extends Controller
             ];
         });
 
+        // Recent fulfilment failures (why a purchase said "temporarily
+        // unavailable"), resolved to real supplier names for this admin view.
+        $failures = collect(ProviderFailureLog::recent())->map(function (array $f): array {
+            return [
+                'at' => $f['at'] ?? null,
+                'provider' => Provider::adminName($f['provider'] ?? ''),
+                'sentinel' => $f['sentinel'] ?? 'ERROR',
+                'message' => $f['message'] ?? '',
+                'service' => $f['service'] ?? null,
+                'country' => $f['country'] ?? null,
+            ];
+        })->all();
+
         return view('admin.provider-performance.index', [
             'rows' => $rows,
+            'failures' => $failures,
             'computedAt' => $this->performance->computedAt(),
             'windowHours' => (int) config('providers.performance.window_hours', 24),
             'refreshHours' => (int) config('providers.performance.refresh_hours', 48),
@@ -63,6 +78,14 @@ class ProviderPerformanceController extends Controller
         $this->performance->refresh();
 
         return back()->with('status', 'Provider performance recalculated from the last '.config('providers.performance.window_hours', 24).' hours.');
+    }
+
+    /** Clear the recent-failures diagnostics log. */
+    public function clearFailures(): RedirectResponse
+    {
+        ProviderFailureLog::clear();
+
+        return back()->with('status', 'Provider failure log cleared.');
     }
 
     /**

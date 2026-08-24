@@ -6,11 +6,13 @@ use App\Enums\DepositMethod;
 use App\Enums\DepositStatus;
 use App\Enums\TransactionType;
 use App\Enums\UserRole;
+use App\Mail\DepositApprovedMail;
 use App\Models\Deposit;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -102,6 +104,43 @@ class ManualDepositTest extends TestCase
 
         $this->assertSame('2.9709', (string) $user->fresh()->balance);
         $this->assertSame(1, $user->transactions()->where('type', TransactionType::Deposit)->count());
+    }
+
+    public function test_approving_emails_the_customer_a_confirmation(): void
+    {
+        Mail::fake();
+        $user = $this->customer();
+        $deposit = $this->pendingManual($user);
+
+        $this->actingAs($this->admin())->post(route('admin.deposits.approve', $deposit))->assertRedirect();
+
+        Mail::assertSent(DepositApprovedMail::class, fn ($m) => $m->hasTo($user->email) && $m->deposit->is($deposit));
+    }
+
+    public function test_approving_an_already_completed_deposit_does_not_email(): void
+    {
+        Mail::fake();
+        $user = $this->customer();
+        // Already credited before this request: the transition has passed, so
+        // the guard (!$wasCompleted) must suppress the email.
+        $deposit = $this->pendingManual($user);
+        $deposit->update(['status' => DepositStatus::Completed, 'reviewed_at' => now()]);
+
+        $this->actingAs($this->admin())->post(route('admin.deposits.approve', $deposit))->assertRedirect();
+
+        Mail::assertNotSent(DepositApprovedMail::class);
+    }
+
+    public function test_rejecting_does_not_email_a_confirmation(): void
+    {
+        Mail::fake();
+        $user = $this->customer();
+        $deposit = $this->pendingManual($user);
+
+        $this->actingAs($this->admin())->post(route('admin.deposits.reject', $deposit), ['reason' => 'Receipt unreadable'])
+            ->assertRedirect();
+
+        Mail::assertNotSent(DepositApprovedMail::class);
     }
 
     public function test_rejecting_closes_the_deposit_without_crediting(): void

@@ -33,6 +33,14 @@ class EmailTemplates
             'body' => "Hi {{ name }},\n\nWe reviewed \"{{ product_name }}\" and it wasn't approved this time.\n\nReason: {{ reason }}\n\nYou can edit it and submit it again for review.",
             'action_text' => 'Edit product',
         ],
+        'deposit_approved' => [
+            'label' => 'Deposit approved (bank transfer)',
+            'description' => 'Sent to a customer when an admin approves their manual bank-transfer deposit and their wallet is credited.',
+            'placeholders' => ['name', 'amount', 'reference', 'new_balance', 'app_name'],
+            'subject' => 'Your wallet has been funded · {{ amount }}',
+            'body' => "Hi {{ name }},\n\nGood news, we have confirmed your bank transfer and credited your {{ app_name }} wallet.\n\nAmount funded: {{ amount }}\nReference: {{ reference }}\nNew wallet balance: {{ new_balance }}\n\nYou can now use your balance across the platform. Thank you for your payment.",
+            'action_text' => 'View your wallet',
+        ],
         'password_reset' => [
             'label' => 'Password reset',
             'description' => 'Sent when a user requests a link to reset their password.',

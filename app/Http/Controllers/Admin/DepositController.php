@@ -95,6 +95,11 @@ class DepositController extends Controller
     {
         abort_unless($deposit->isManual(), 404);
 
+        // Status BEFORE approval, so the confirmation email only fires on the
+        // real Pending -> Completed transition, never again on a re-approve of
+        // an already-credited deposit.
+        $wasCompleted = $deposit->status === DepositStatus::Completed;
+
         try {
             $result = $deposits->approveManual($deposit, $request->user());
         } catch (Throwable $e) {
@@ -105,7 +110,35 @@ class DepositController extends Controller
 
         AuditLog::record($request->user(), 'deposit.manual_approved', "Deposit #{$deposit->id} ({$deposit->gateway_reference})");
 
+        if ($result->status === DepositStatus::Completed && ! $wasCompleted) {
+            $this->emailDepositApproved($result);
+        }
+
         return back()->with('status', "Deposit #{$deposit->id} approved and credited ({$result->status->value}).");
+    }
+
+    /**
+     * Email the customer that their bank transfer was approved and the wallet
+     * credited. After the response (SMTP is slow, and there's no queue worker
+     * on shared hosting), and never lets a mail failure break the approval.
+     */
+    private function emailDepositApproved(Deposit $deposit): void
+    {
+        $email = $deposit->user?->email;
+        if (! $email) {
+            return;
+        }
+
+        dispatch(function () use ($email, $deposit) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($email)->send(new \App\Mail\DepositApprovedMail($deposit));
+            } catch (Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Deposit approval email failed', [
+                    'deposit_id' => $deposit->id,
+                    'message' => $e->getMessage(),
+                ]);
+            }
+        })->afterResponse();
     }
 
     /** Reject a still-pending manual bank transfer (no money moves). */

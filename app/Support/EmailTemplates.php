@@ -33,6 +33,22 @@ class EmailTemplates
             'body' => "Hi {{ name }},\n\nWe reviewed \"{{ product_name }}\" and it wasn't approved this time.\n\nReason: {{ reason }}\n\nYou can edit it and submit it again for review.",
             'action_text' => 'Edit product',
         ],
+        'vendor_approved' => [
+            'label' => 'Vendor approved',
+            'description' => 'Sent to an applicant when an admin approves their vendor application and they get seller access.',
+            'placeholders' => ['name', 'store_name', 'app_name'],
+            'subject' => 'You are approved to sell on {{ app_name }}',
+            'body' => "Hi {{ name }},\n\nGood news, your vendor application for \"{{ store_name }}\" has been approved. You now have seller access on {{ app_name }}.\n\nYou can head to your vendor dashboard to list products and start selling. Please make sure you only list digital goods you are authorised to resell.",
+            'action_text' => 'Go to your vendor dashboard',
+        ],
+        'vendor_rejected' => [
+            'label' => 'Vendor rejected',
+            'description' => 'Sent to an applicant when an admin does not approve their vendor application.',
+            'placeholders' => ['name', 'store_name', 'reason', 'app_name'],
+            'subject' => 'An update on your {{ app_name }} vendor application',
+            'body' => "Hi {{ name }},\n\nThank you for applying to sell on {{ app_name }}. We reviewed your application for \"{{ store_name }}\" and it was not approved this time.\n\nReason: {{ reason }}\n\nYou are welcome to address the above and apply again.",
+            'action_text' => 'Apply again',
+        ],
         'deposit_approved' => [
             'label' => 'Deposit approved (bank transfer)',
             'description' => 'Sent to a customer when an admin approves their manual bank-transfer deposit and their wallet is credited.',

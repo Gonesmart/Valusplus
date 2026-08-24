@@ -4,10 +4,13 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Enums\VendorApplicationStatus;
+use App\Mail\VendorApprovedMail;
+use App\Mail\VendorRejectedMail;
 use App\Models\User;
 use App\Models\Vendor;
 use App\Models\VendorApplication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 /**
@@ -76,6 +79,7 @@ class MarketplaceVendorTest extends TestCase
 
     public function test_admin_approval_creates_a_vendor_and_grants_access(): void
     {
+        Mail::fake();
         $user = User::factory()->create();
         $app = VendorApplication::create([
             'user_id' => $user->id, 'display_name' => 'Acme', 'product_type' => 'VPN',
@@ -87,6 +91,7 @@ class MarketplaceVendorTest extends TestCase
         $this->assertSame(VendorApplicationStatus::Approved, $app->fresh()->status);
         $this->assertTrue($user->fresh()->isVendor());
         $this->assertSame(1, Vendor::where('user_id', $user->id)->count());
+        Mail::assertSent(VendorApprovedMail::class, fn ($m) => $m->hasTo($user->email));
 
         // The newly-approved vendor can reach the vendor dashboard.
         $this->actingAs($user->fresh())->get(route('vendor.dashboard'))->assertOk();
@@ -94,6 +99,7 @@ class MarketplaceVendorTest extends TestCase
 
     public function test_rejection_leaves_the_user_a_normal_user(): void
     {
+        Mail::fake();
         $user = User::factory()->create();
         $app = VendorApplication::create([
             'user_id' => $user->id, 'display_name' => 'Acme', 'product_type' => 'VPN',
@@ -105,6 +111,23 @@ class MarketplaceVendorTest extends TestCase
 
         $this->assertSame(VendorApplicationStatus::Rejected, $app->fresh()->status);
         $this->assertFalse($user->fresh()->isVendor());
+        Mail::assertSent(VendorRejectedMail::class, fn ($m) => $m->hasTo($user->email));
+    }
+
+    public function test_reviewing_an_already_reviewed_application_does_not_email_again(): void
+    {
+        Mail::fake();
+        $user = User::factory()->create();
+        $app = VendorApplication::create([
+            'user_id' => $user->id, 'display_name' => 'Acme', 'product_type' => 'VPN',
+            'description' => 'x', 'rights_attested' => true, 'status' => VendorApplicationStatus::Approved,
+        ]);
+
+        // Already reviewed: the controller's isPending() guard blocks a second
+        // decision, so no decision email is queued.
+        $this->actingAs($this->admin())->post(route('admin.vendors.reject', $app), ['admin_notes' => 'x'])->assertRedirect();
+
+        Mail::assertNotSent(VendorRejectedMail::class);
     }
 
     public function test_a_non_vendor_cannot_reach_the_vendor_dashboard(): void

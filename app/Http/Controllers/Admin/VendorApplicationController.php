@@ -46,6 +46,8 @@ class VendorApplicationController extends Controller
 
         $this->vendors->approve($application, $request->user());
 
+        $this->emailApplicant($application, new \App\Mail\VendorApprovedMail($application));
+
         return back()->with('status', "Approved {$application->display_name} as a vendor.");
     }
 
@@ -59,6 +61,32 @@ class VendorApplicationController extends Controller
 
         $this->vendors->reject($application, $request->user(), $data['admin_notes'] ?? null);
 
+        // reject() sets admin_notes on the same instance, so the email reflects
+        // the reason the admin just entered.
+        $this->emailApplicant($application, new \App\Mail\VendorRejectedMail($application));
+
         return back()->with('status', 'Application rejected.');
+    }
+
+    /**
+     * Email the applicant the decision. After the response (SMTP is slow, no
+     * queue worker on shared hosting), and a mail failure never breaks the
+     * review action. Both callers already guard on isPending(), so this fires
+     * once per application, on the real decision.
+     */
+    private function emailApplicant(VendorApplication $application, \Illuminate\Mail\Mailable $mailable): void
+    {
+        $email = $application->user?->email;
+        if (! $email) {
+            return;
+        }
+
+        dispatch(function () use ($email, $mailable) {
+            try {
+                \Illuminate\Support\Facades\Mail::to($email)->send($mailable);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Vendor application decision email failed', ['message' => $e->getMessage()]);
+            }
+        })->afterResponse();
     }
 }

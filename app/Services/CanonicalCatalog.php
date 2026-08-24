@@ -56,9 +56,11 @@ class CanonicalCatalog
             ->orderBy('service_pricing.id')
             ->get()
             ->map(fn (ServicePricing $row) => $this->makeOffer($row, $canonical->id))
-            // Admin-paused providers are removed entirely, they can never be
-            // quoted or routed to for a new rental until resumed.
-            ->reject(fn (CanonicalOffer $o): bool => \App\Support\ProviderPause::isPaused($o->provider))
+            // Unavailable providers are removed entirely, they can never be
+            // quoted or routed to for a new rental. Admin-paused, OR flagged out
+            // of funds (rejected a rent with NO_MONEY), so a funded provider
+            // sets the quote and fulfils instead of a broke one poisoning it.
+            ->reject(fn (CanonicalOffer $o): bool => self::isUnavailable($o->provider))
             ->values();
 
         return $this->performance->orderOffers($offers, $country);
@@ -101,7 +103,7 @@ class CanonicalCatalog
         // so the "from ₦X" shown here is exactly what a buy would charge.
         $cheapestByCanonical = $rows->groupBy('cs_id')->map(function (Collection $group) use ($country) {
             $offers = $group->map(fn (ServicePricing $row) => $this->makeOffer($row, (int) $row->cs_id))
-                ->reject(fn (CanonicalOffer $o): bool => \App\Support\ProviderPause::isPaused($o->provider))
+                ->reject(fn (CanonicalOffer $o): bool => self::isUnavailable($o->provider))
                 ->values();
 
             return $this->performance->orderOffers($offers, $country)->first();
@@ -117,6 +119,19 @@ class CanonicalCatalog
             'canonical' => $canonical,
             'offer' => $cheapestByCanonical->get($canonical->id),
         ])->values();
+    }
+
+    /**
+     * A provider that can't take a new rental right now: admin-paused, or
+     * flagged out of funds. Excluding it from the offer set is what lets the
+     * waterfall "reroute" to a funded provider, the funded one becomes the
+     * cheapest quote and fulfils at its own margin (no loss), instead of a broke
+     * cheapest provider setting the price and then failing every attempt.
+     */
+    private static function isUnavailable(string $provider): bool
+    {
+        return \App\Support\ProviderPause::isPaused($provider)
+            || \App\Support\ProviderBalanceAlert::isEmpty($provider);
     }
 
     private function makeOffer(ServicePricing $row, int $canonicalServiceId): CanonicalOffer

@@ -149,6 +149,26 @@ class CanonicalCatalogTest extends TestCase
         $this->assertSame(['getatext', 'smspool'], $offers->pluck('provider')->all());
     }
 
+    public function test_a_provider_out_of_funds_is_excluded_so_a_funded_one_is_quoted(): void
+    {
+        // getatext is cheapest but broke; smspool is funded. Both non-backup.
+        $c = CanonicalService::create(['name' => 'WhatsApp', 'slug' => 'whatsapp']);
+        $this->offerRow($c, 'getatext', 'US', cost: 0.30, userPrice: 0.38);
+        $this->offerRow($c, 'smspool', 'US', cost: 0.50, userPrice: 0.63);
+
+        \App\Support\ProviderBalanceAlert::flagEmpty('getatext');
+
+        // The quote reroutes to the funded provider (at its own margin, no loss),
+        // instead of the broke cheapest provider setting the price.
+        $offer = app(CanonicalCatalog::class)->cheapestOffer($c, 'United States');
+        $this->assertSame('smspool', $offer->provider);
+        $this->assertSame(['smspool'], app(CanonicalCatalog::class)->offersFor($c, 'United States')->pluck('provider')->all());
+
+        // Funded again (flag cleared by a positive balance check): back as cheapest.
+        \App\Support\ProviderBalanceAlert::clear('getatext');
+        $this->assertSame('getatext', app(CanonicalCatalog::class)->cheapestOffer($c, 'United States')->provider);
+    }
+
     public function test_cheapest_offer_is_null_when_no_active_provider_offers_it(): void
     {
         $c = CanonicalService::create(['name' => 'WhatsApp', 'slug' => 'whatsapp']);

@@ -195,20 +195,30 @@ class OrderService
                     'message' => $e->getMessage(),
                 ]);
 
+                // Out-of-funds detection: a known sentinel (Daisy/Hero speak the
+                // SMS-Activate dialect) OR the message text, Get A Text throws a
+                // plain RuntimeException on low balance with no sentinel, so we
+                // also match its wording.
+                $noFunds = ($e instanceof ProviderApiException && in_array($e->sentinel, ['NO_MONEY', 'NO_BALANCE'], true))
+                    || (bool) preg_match('/no money|no funds|insufficient|not enough|balance too low|low balance|top ?up/i', $e->getMessage());
+
                 // Admin-visible reason (Provider Performance page), so "why did
                 // this fail" is answerable without SSH. Sentinel when we have a
-                // known SMS-Activate code, else a generic tag.
+                // known code, NO_MONEY for a detected funds problem, else generic.
                 \App\Support\ProviderFailureLog::record(
                     provider: $offer->provider,
-                    sentinel: $e instanceof ProviderApiException ? $e->sentinel : 'ERROR',
+                    sentinel: $e instanceof ProviderApiException ? $e->sentinel : ($noFunds ? 'NO_MONEY' : 'ERROR'),
                     message: $e->getMessage(),
                     service: $service->name ?? $canonical->name,
                     country: $country->name ?? $countryName,
                 );
 
-                // The provider said it can't fund the rental: flag it empty so
-                // the admin bell warns them to top up (cleared on the next sale).
-                if ($e instanceof ProviderApiException && in_array($e->sentinel, ['NO_MONEY', 'NO_BALANCE'], true)) {
+                // Flag the provider out of funds so it is EXCLUDED from the next
+                // quote/rental (CanonicalCatalog), which reroutes new orders to a
+                // funded provider instead of this one poisoning the quote. The
+                // flag clears on the next successful sale or a positive balance
+                // check (admin Readiness page / providers:check).
+                if ($noFunds) {
                     ProviderBalanceAlert::flagEmpty($offer->provider);
                 }
 

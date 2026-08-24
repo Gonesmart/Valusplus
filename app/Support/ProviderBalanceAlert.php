@@ -20,6 +20,17 @@ class ProviderBalanceAlert
         return "provider_empty_{$provider}";
     }
 
+    /**
+     * Is this provider currently flagged out of funds? A flagged provider is
+     * excluded from quoting/routing (CanonicalCatalog) so a funded provider
+     * fulfils instead, the flag clears on the next successful sale or a positive
+     * balance check (admin Readiness page / providers:check).
+     */
+    public static function isEmpty(string $provider): bool
+    {
+        return (string) Setting::get(self::key($provider), '') !== '';
+    }
+
     /** Mark a provider empty (keeps the original "since" timestamp if already set). */
     public static function flagEmpty(string $provider): void
     {

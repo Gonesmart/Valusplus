@@ -245,6 +245,32 @@ class OrderWaterfallTest extends TestCase
         $this->assertNotEmpty(\App\Support\ProviderFailureLog::recent());
     }
 
+    public function test_a_low_balance_failure_flags_the_provider_out_of_funds(): void
+    {
+        // A provider that rejects a rent for lack of funds (Get A Text throws a
+        // plain message, no sentinel) must still be flagged empty, so it is
+        // excluded from the NEXT quote and new orders reroute to a funded one.
+        $canonical = $this->canonicalWithOffers([
+            ['cost' => 0.30, 'user_price' => 0.60, 'code' => 'a'],
+        ]);
+        $user = User::factory()->create(['balance' => 10]);
+
+        Http::preventStrayRequests();
+        Http::fake(['api.smspool.net/purchase/sms' => Http::response(['success' => 0, 'message' => 'Insufficient balance to complete this order'], 422)]);
+
+        try {
+            $this->buy($user, $canonical);
+            $this->fail('Expected NoProviderAvailableException.');
+        } catch (NoProviderAvailableException) {
+            // expected
+        }
+
+        $this->assertTrue(\App\Support\ProviderBalanceAlert::isEmpty('smspool'));
+        // Refunded, and the reason is recorded as a funds problem.
+        $this->assertSame('10.0000', (string) $user->fresh()->balance);
+        $this->assertSame('NO_MONEY', \App\Support\ProviderFailureLog::recent()[0]['sentinel']);
+    }
+
     public function test_throws_without_debiting_when_no_offer_exists(): void
     {
         $canonical = CanonicalService::create(['name' => 'WhatsApp', 'slug' => 'whatsapp']);
